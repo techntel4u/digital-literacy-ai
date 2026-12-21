@@ -138,8 +138,8 @@ function wireClassify(id, items, moduleId, labels){
       b.classList.add(correct?"picked-right":"picked-wrong");
       var fb=body.querySelector(".feedback");
       fb.className="feedback show "+(correct?"good":"warn");
-      fb.innerHTML="<b>"+(correct?"Right. ":"Not quite. ")+(labels?(it.pro?L.yesNote:L.noNote):(it.pro?"Do this.":"Don't do this."))+"</b> "+esc(it.why);
-      if(window.Narr) Narr.tryitFeedback(id,i,correct,it.pro,fb);
+      fb.innerHTML="<b>"+(labels?(correct?"Right. ":"Not quite. ")+(it.pro?L.yesNote:L.noNote):(correct?(it.pro?"Right, do it.":"Right, don't do it."):(it.pro?"Not quite. You should do this.":"Not quite. You shouldn't do this.")))+"</b> "+esc(it.why);
+      if(window.Narr) Narr.tryitFeedback(id,i,correct,it.pro,fb,labels);
       var last=i===items.length-1;
       body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next one")+' →</button>';
       body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });

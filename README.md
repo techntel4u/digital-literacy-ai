@@ -16,7 +16,7 @@ Each module has about 20 short screens with one idea each. There are activities 
 
 The final check has 14 questions and the pass mark is 10. Anyone who doesn't pass gets a different set of questions next time. The certificate prints with their self-ratings and task records, so tutors can keep it as evidence.
 
-Every screen has a Listen button that uses the voice built into the learner's device. Recorded narration can be added later.
+Every screen has a Listen button. Until the narration is recorded, it uses the voice built into the learner's device.
 
 ## What it is and isn't
 
@@ -48,12 +48,17 @@ js/config.js        settings
 js/data.js          sectors, stages, module names, the progression plan
 js/stage-l1.js      all the Level 1 content: screens, activities, tasks and questions
 js/app.js           the course player
+js/narration.js     which recorded clip plays on which screen
 js/audio.js         the Listen buttons
 js/badge.js         the digital badge
 js/tutor.js         builds the tutor guide from the course content
 ```
 
 To add a stage, copy `js/stage-l1.js` to a new file, change the content and the stage id, load it in `index.html` and `tutor.html`, and set `ready:true` for that stage in `js/data.js`.
+
+## Adding narration
+
+Put the MP3s in `assets/audio/narration/` and add their names, without `.mp3`, to `NARRATION_FILES` in `js/narration.js`. A screen uses its recordings once all of its clips are listed. The nine `common-` clips there now came from the Professionalism Programme. Add their names at the same time as the rest, so learners don't hear two different voices.
 
 ## Publishing
 

@@ -1,18 +1,18 @@
 "use strict";
 /* ================= LISTEN BUTTONS =================
-   Reads the words on the screen with the device's own voice (UK English where there is one).
-   Read aloud (on/off) is remembered: when it's on, each new screen is read out by itself.
-   Recorded narration can replace this later without changing the rest of the course. */
+   Plays the recorded clips for a screen (js/narration.js). Where there's no recording yet, the device's
+   own voice reads the words. Read aloud (on/off) is remembered: when it's on, screens play by themselves. */
 var Narr = (function(){
   var syn = window.speechSynthesis, OK = !!(syn && window.SpeechSynthesisUtterance);
-  var btn = null, run = 0;
+  var have = {}; NARRATION_FILES.forEach(function(n){ have[n] = true; });
+  var player = new Audio(), btn = null, run = 0, screenBtn = null;
+  function recorded(c){ return !!(c && c.length && c.every(function(n){ return have[n]; })); }
   function voice(){
     var v = syn.getVoices();
     return v.filter(function(x){ return /en[-_]GB/i.test(x.lang); })[0] || v.filter(function(x){ return /^en/i.test(x.lang); })[0] || null;
   }
   function label(b, on){ if(!b) return; b.querySelector(".ico").textContent = on ? "⏹ " : "🔊 "; b.querySelector(".lbl").textContent = on ? "Stop" : "Listen"; b.setAttribute("aria-pressed", on ? "true" : "false"); }
-  function stop(){ run++; if(OK) syn.cancel(); label(btn, false); btn = null; }
-  /* The words to read: each block on its own, without buttons, players or hidden text. */
+  function stop(){ run++; try{ player.pause(); }catch(e){} if(OK) syn.cancel(); label(btn, false); btn = null; }
   function textOf(el){
     var c = el.cloneNode(true), out = [];
     Array.prototype.forEach.call(c.querySelectorAll(".listen-bar,textarea,audio,details,.inner-next,.rate-btns,.letter,.sr,input,[hidden],[aria-hidden=true]"), function(n){ n.remove(); });
@@ -20,59 +20,84 @@ var Narr = (function(){
     (c.textContent||"").split(/\n+/).forEach(function(l){ l = l.trim(); if(l) (l.match(/[^.!?]+[.!?]*['")]*\s*/g)||[l]).forEach(function(x){ if(x.trim()) out.push(x.trim()); }); });
     return out;
   }
-  function speak(els, b){
-    stop(); var lines = [], me = run, v = voice();
-    els.forEach(function(e){ if(e) lines = lines.concat(textOf(e)); });
-    if(!lines.length) return;
+  function chain(n, one, me){ (function next(i){ if(me!==run) return; if(i>=n){ stop(); return; } one(i, function(){ next(i+1); }); })(0); }
+  function start(src, b){
+    stop(); var me = run, clips = src.clips ? src.clips() : null;
     btn = b; label(b, true);
-    (function next(i){
-      if(me !== run) return;
-      if(i >= lines.length){ stop(); return; }
+    if(recorded(clips)){
+      chain(clips.length, function(i, next){
+        player.onended = next; player.onerror = next; player.src = NARRATION_BASE+clips[i]+".mp3";
+        var p = player.play(); if(p && p.catch) p.catch(function(){ if(me===run) stop(); });
+      }, me); return;
+    }
+    if(!OK){ stop(); return; }
+    var lines = [], v = voice(); src.els().forEach(function(e){ if(e) lines = lines.concat(textOf(e)); });
+    chain(lines.length, function(i, next){
       var u = new SpeechSynthesisUtterance(lines[i]); u.lang = "en-GB"; if(v) u.voice = v; u.rate = .95;
-      u.onend = function(){ next(i+1); }; u.onerror = function(){ if(me===run) stop(); };
-      syn.speak(u);
-    })(0);
+      u.onend = next; u.onerror = function(){ if(me===run) stop(); }; syn.speak(u);
+    }, me);
   }
-  function bar(after, getEls, toggle){
-    if(!OK) return null;
+  function bar(at, src, o){
+    if(!OK && !recorded(src.clips && src.clips())) return null;
     var d = document.createElement("div"); d.className = "listen-bar";
-    var b = document.createElement("button"); b.type = "button"; b.className = "listen-btn";
+    var b = document.createElement("button"); b.type = "button"; b.className = "listen-btn"+(o.small?" small":"");
     b.innerHTML = '<span class="ico" aria-hidden="true">🔊 </span><span class="lbl">Listen</span>'; b.setAttribute("aria-pressed","false");
-    b.addEventListener("click", function(){ if(btn === b) stop(); else speak(getEls(), b); });
+    if(o.aria) b.setAttribute("aria-label", o.aria);
+    b.addEventListener("click", function(){ if(btn === b) stop(); else start(src, b); });
     d.appendChild(b);
-    if(toggle){
+    if(o.toggle){
       var t = document.createElement("label"); t.className = "read-aloud";
       t.innerHTML = '<input type="checkbox"'+(state.readAloud?" checked":"")+'> Read aloud';
-      t.querySelector("input").addEventListener("change", function(e){ state.readAloud = e.target.checked; saveProgress(); if(e.target.checked) speak(getEls(), b); else stop(); });
+      t.querySelector("input").addEventListener("change", function(e){ state.readAloud = e.target.checked; saveProgress(); if(e.target.checked) start(src, b); else stop(); });
       d.appendChild(t);
     }
-    after.insertAdjacentElement("afterend", d);
+    at.insertAdjacentElement(o.inside ? "beforeend" : "afterend", d);
     return b;
   }
-  var screenBtn = null;
-  function reread(el){ if(OK && state.readAloud && el) speak([el], screenBtn); }
+  /* Feedback gets its own small button, and plays by itself when Read aloud is on. */
+  function feedback(el, clips){
+    var b = bar(el, {els:function(){ return [el]; }, clips:function(){ return clips; }}, {small:true, inside:true, aria:"Listen to the feedback"});
+    if(b && state.readAloud) start({els:function(){ return [el]; }, clips:function(){ return clips; }}, b);
+  }
+  function pre(){ return STAGE_CLIP_PREFIX(); }
   window.addEventListener("pagehide", stop);
   document.addEventListener("play", function(){ stop(); }, true);
+  var current = null;
   return {
     stop: stop,
     onScreen: function(modId, sc){
       var title = document.getElementById("screenTitle"); if(!title) return;
-      var els = function(){ return [title, document.querySelector(".screen-body")]; };
-      screenBtn = bar(title, els, true);
-      if(screenBtn && state.readAloud) speak(els(), screenBtn);
+      current = {els:function(){ return [title, document.querySelector(".screen-body")]; }, clips:function(){
+        var c = screenClips(modId, sc), n;
+        var act = document.querySelector("[data-activity]"), q = document.querySelector(".act-body .q-count");
+        if(act && q && (n=/ (\d+) of/.exec(q.textContent))) c = c.concat(pre()+itemClip(act.getAttribute("data-activity"), n[1]-1));
+        if(sc.t==="Final check"){ q = document.querySelector("#quizArea .q-count"); n = q && /Question (\d+)/.exec(q.textContent); c = n ? [pre()+"final-"+"ab"[(state.quizForm||0)%2]+"-"+two(n[1])] : [pre()+(state.quizScore>=PASS_MARK?"final-pass":"final-fail")]; }
+        return c;
+      }};
+      screenBtn = bar(title, current, {toggle:true});
+      if(screenBtn && state.readAloud) start(current, screenBtn);
     },
-    statement: function(id, i, el){ if(i>0) reread(el); },
-    tryitFeedback: function(id, i, c, p, el){ reread(el); },
-    scenarioFeedback: function(id, i, b, el){ reread(el); },
-    checkFeedback: function(m, q, c, el){ reread(el); },
-    quizQuestion: function(f, q, el){ if(q>0) reread(el.parentElement); },
-    quizResult: function(p, el){ reread(el); },
+    statement: function(id, i, el){
+      if(!(i>0 && state.readAloud && screenBtn)) return;
+      start({els:function(){ return [el]; }, clips:function(){ return [pre()+itemClip(id,i)]; }}, screenBtn);
+    },
+    tryitFeedback: function(id, i, correct, pro, el, labels){
+      var first = labels ? "common-"+(correct?"right-":"notquite-")+slug(pro?labels.yes:labels.no) : "common-"+(correct?"right-":"notquite-")+(pro?"do":"dont");
+      feedback(el, [first, pre()+itemClip(id,i)+"-why"]);
+    },
+    scenarioFeedback: function(id, i, best, el){
+      var base = id.slice(0,2)+"-"+slug(document.getElementById("screenTitle").textContent);
+      feedback(el, [best?"common-good-choice":"common-not-best", pre()+base+"-"+"abc"[i]+"-why"].concat(best?[]:["common-try-another"]));
+    },
+    checkFeedback: function(m, q, correct, el){ feedback(el, correct ? ["common-correct", pre()+m+"-check-"+(q+1)+"-why"] : ["common-try-again"]); },
+    quizQuestion: function(){ if(state.readAloud && screenBtn && current && Object.keys(state.quizAnswers).length) start(current, screenBtn); },
+    quizResult: function(){ if(state.readAloud && screenBtn && current) start(current, screenBtn); },
     onWizard: function(n){
       stop();
       Array.prototype.forEach.call(document.querySelectorAll("#welcome .listen-bar"), function(x){ x.remove(); });
-      if(n===0) return;
-      var panel = document.getElementById("wiz"+n), h = panel.querySelector("h2");
-      screenBtn = bar(h, function(){ return [panel]; }, true);
+      var panel = document.getElementById("wiz"+n), at = n===0 ? panel.querySelector(".hero-sub") : panel.querySelector("h2");
+      screenBtn = bar(at, {els:function(){ return n===0 ? [panel.querySelector("h1"), at] : [panel]; },
+        clips:function(){ return [["home"],[GOOGLE_MODE?"setup-about-google":"setup-about"],["setup-sector"],["setup-stage"]][n]; }}, {toggle:true});
     }
   };
 })();
