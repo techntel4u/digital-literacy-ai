@@ -133,7 +133,7 @@ R.m1=function(){
    {text:"Some AI tools can show you where their information came from.",pro:true,why:"If you see links, open them. Don't just trust that they say what the AI says."},
    {text:"The way you ask a question changes the answer you get.",pro:true,why:"A clearer question usually gets a more useful answer."},
    {text:"What you type into a free AI tool always stays private.",pro:false,why:"Some tools keep your chats and use them to improve. Check the settings."},
-   {text:"An AI tool can be wrong and still sound completely sure.",pro:true,why:"You learned this last year, and it's still true of every tool."}
+   {text:"An AI tool can be wrong and still sound completely sure.",pro:true,why:"That's true of every AI tool, however good it seems."}
   ];
   var two=[
    {text:"Go with the one that sounds more sure.",best:false,why:"How sure it sounds tells you nothing about whether it's right."},
@@ -149,7 +149,7 @@ R.m1=function(){
   ];
   moduleRequirements.m1=[{id:"m1warm",count:warm.length},{id:"m1two",count:1},{id:"m1prompt",count:prompts.length}];
   return {
-   intro:"Last year you learned that AI can be wrong. This year you'll compare AI tools, ask them better questions and decide which answers to trust.",
+   intro:"You probably know that AI can get things wrong. Here you'll go further: compare AI tools, ask them better questions and decide which answers to trust.",
    screens:[].concat(
     [classifyScreen("Warm-up: true or false?","m1warm","Five quick ones to start. It isn't marked.",warm,"m1",LAB_TF),
      one("Rate yourself","<p>Be honest. You'll do this again at the end to see what's changed.</p><div id='selfStartBox'></div>",
@@ -201,7 +201,7 @@ R.m2=function(){
   ];
   moduleRequirements.m2=[{id:"m2brief",count:brief.length},{id:"m2ref",count:1},{id:"m2friend",count:1},{id:"m2do",count:items.length}];
   return {
-   intro:"Last year you learned the main rule: your work has to be your own. This year you'll follow different rules in different briefs, and reference your sources properly, including AI.",
+   intro:"The main rule is simple: your work has to be your own. Here you'll go further: follow different rules in different briefs, and reference your sources properly, including AI.",
    screens:[].concat(
     [catchUp("m2"),
      one("Different briefs, different rules",leadPic("assets/images/three-briefs.webp","A student reads three assignment briefs on a desk, each with a different badge: red, amber and green.")+"<dl class='chan'><div><dt>Brief A</dt><dd>No AI at all.</dd></div><div><dt>Brief B</dt><dd>AI for research only. Don't use it on anything you hand in.</dd></div><div><dt>Brief C</dt><dd>AI to check spelling and grammar, as long as you say so.</dd></div></dl><p class='muted'>Read each brief, even for the same subject. The rules can change from one task to the next. "+aiHub("The college's AI hub")+" has the college rules.</p>"),
@@ -214,7 +214,7 @@ R.m2=function(){
      ["An AI chat","Google Gemini (2027) <i>Gemini response to Priya Patel</i>, 14 January. Keep a copy of the chat, because nobody else can see it."]]),
     [scenarioScreen("Your call: which reference?","m2ref","You used the NHS page on sleep. Which is the best reference?",ref,"m2"),
      one("Quote or paraphrase?","<dl class='chan'><div><dt>Quote</dt><dd>The exact words, in quotation marks, with a citation. Use this rarely, for words that matter.</dd></div><div><dt>Paraphrase</dt><dd>The idea in your own words, still with a citation.</dd></div></dl><p class='muted'>Even in your own words, someone else's idea needs a citation.</p>"),
-     one("A fuller AI statement","<div class='email-card'>I used Gemini on 14 January 2027 to explain the stages of the fire triangle, because my brief allowed AI for research. I asked: 'Explain the fire triangle for a Level 2 learner.' I checked the answer against my course handbook. I wrote all my notes and my answer myself. A copy of the chat is attached.</div><p class='muted'>This year, add what you asked and how you checked it.</p>"),
+     one("A fuller AI statement","<div class='email-card'>I used Gemini on 14 January 2027 to explain the stages of the fire triangle, because my brief allowed AI for research. I asked: 'Explain the fire triangle for a Level 2 learner.' I checked the answer against my course handbook. I wrote all my notes and my answer myself. A copy of the chat is attached.</div><p class='muted'>A fuller statement also says what you asked and how you checked it.</p>"),
      one("Make it anonymous",sectorBox("<p>Before you ask AI about a real case from placement, change it so nobody could be identified. In your sector, that means "+esc(s.data)+".</p>")+"<p class='point-text'>Change names, places and dates, and leave out anything that points to one person.</p>"),
      scenarioScreen("Your call: last year's essay","m2friend","A friend offers you their essay from last year 'to get ideas'. What do you do?",friend,"m2"),
      classifyScreen("Try it: honest or not?","m2do","Should you do this? Tap your answer.",items,"m2")])
@@ -245,7 +245,7 @@ R.m3=function(){
   ];
   moduleRequirements.m3=[{id:"m3ev",count:ev.length},{id:"m3disp",count:1},{id:"m3do",count:items.length}];
   return {
-   intro:"Last year you used SIFT to check a single post. This year you'll weigh up sources that disagree, and spot numbers and charts that mislead.",
+   intro:"Checking a single post is a good start. Here you'll go further: weigh up sources that disagree, and spot numbers and charts that mislead.",
    screens:[].concat(
     [catchUp("m3"),
      one("When sources disagree",leadPic("assets/images/weigh-sources.webp","A student stands between two web pages, one calm with charts and one full of loud claims, weighing a report against a crumpled page on a pair of scales.")+para("You'll often find two sources that say different things. Your job is to work out which has the stronger evidence, or to say that you can't tell yet."))],
@@ -323,7 +323,7 @@ R.m5=function(){
   ];
   moduleRequirements.m5=[{id:"m5avg",count:1},{id:"m5chart",count:1},{id:"m5do",count:items.length}];
   return {
-   intro:"Last year you made a clear document and added up figures. This year you'll make spreadsheets that answer questions, honest charts and slides that people remember.",
+   intro:"Making a clear document and adding up figures is a good start. Here you'll go further: make spreadsheets that answer questions, honest charts and slides that people remember.",
    screens:[
     catchUp("m5"),
     one("Spreadsheet functions","<div class='mock-sheet'><table><caption class='sr'>Spreadsheet functions and what they do</caption><tr><th>Function</th><th>What it does</th></tr><tr><td><b>=SUM()</b></td><td>Adds everything up</td></tr><tr><td><b>=AVERAGE()</b></td><td>Finds the average</td></tr><tr><td><b>=MAX()</b></td><td>Finds the highest</td></tr><tr><td><b>=MIN()</b></td><td>Finds the lowest</td></tr><tr><td><b>=COUNT()</b></td><td>Counts how many numbers there are</td></tr></table></div><p>They work the same way in Google Sheets and Excel.</p>"),
@@ -364,7 +364,7 @@ R.m6=function(){
   ];
   moduleRequirements.m6=[{id:"m6bcc",count:1},{id:"m6group",count:1},{id:"m6do",count:items.length}];
   return {
-   intro:"Last year you learned to share files safely. This year you'll work on shared documents with other people, give useful feedback and manage emails to groups.",
+   intro:"Sharing files safely is a good start. Here you'll go further: work on shared documents with other people, give useful feedback and manage emails to groups.",
    screens:[].concat(
     [catchUp("m6"),
      one("Suggest, don't overwrite",leadPic("assets/images/suggesting.webp","Two students at their own laptops work on the same document, with coloured suggestions and comment bubbles beside it.")+"<dl class='chan'><div><dt>Google Docs</dt><dd>Switch to Suggesting, using the pencil at the top right. Your changes show in colour for the owner to accept or reject.</dd></div><div><dt>Word</dt><dd>Turn on Track Changes on the Review tab.</dd></div></dl><p class='muted'>The owner of the document stays in charge of what changes.</p>"),
@@ -405,7 +405,7 @@ R.m7=function(){
   ];
   moduleRequirements.m7=[{id:"m7mum",count:1},{id:"m7sell",count:1},{id:"m7do",count:items.length}];
   return {
-   intro:"Last year you learned to spot a scam and lock down an account. This year you'll deal with scams that use AI, sort out a hacked account and plan your money.",
+   intro:"Spotting a scam and locking down an account are a good start. Here you'll go further: deal with scams that use AI, sort out a hacked account and plan your money.",
    screens:[
     catchUp("m7"),
     one("Scams that use AI",leadPic("assets/images/voice-clone.webp","A worried woman holds her ringing phone away from her. The sound comes from a robot with a voice wave, under a warning sign.")+para("Scammers can use AI to copy a voice, write a perfect message or make a fake video of someone famous selling an investment.","The checks are the same as before: if it rushes you, scares you or asks for money or codes, stop and check another way.")),

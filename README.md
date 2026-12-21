@@ -6,7 +6,7 @@ The original outline and student version were created by Tilly. Made into this c
 
 ## What's ready
 
-Level 1 is built. Entry, Level 2, Level 3 Year 1, Level 3 Year 2 and Level 4 to HND show as 'Coming soon'. What each stage covers in each module is planned in `PROGRESSION` in `js/data.js`, and tutors can read it in the tutor guide.
+Level 1 and Level 2 are built and fully narrated. Entry, Level 3 Year 1, Level 3 Year 2 and Level 4 to HND show as 'Coming soon'. A stage that isn't ready yet can be tried by adding `?preview=` and its id to the address, for example `?preview=l3y1`. What each stage covers in each module is planned in `PROGRESSION` in `js/data.js`, and tutors can read it in the tutor guide.
 
 ## How it works for learners
 
@@ -55,6 +55,15 @@ js/tutor.js         builds the tutor guide from the course content
 ```
 
 To add a stage, copy `js/stage-l1.js` to a new file, change the content and the stage id, load it in `index.html` and `tutor.html`, and set `ready:true` for that stage in `js/data.js`.
+
+## Writing a new stage
+
+Learners can join the college at any stage, so never assume they did the stage before.
+
+- Don't write "last year you learned..." or "this year you'll...". Say what a good start looks like, then what this stage adds, for example "Checking a single post is a good start. Here you'll go further: ..."
+- From Level 2 up, each stage opens with a five-question starting check on the stage before. Anyone who gets two or more wrong does a short recap, and each module the learner got wrong opens with a catch-up screen. Every module's first screen also has a "Need a reminder?" link. These cover the gap, so the new stage's own screens don't need to repeat earlier content.
+- Keep the house style: plain British English, short sentences, no dashes or curly quotes.
+- Any change to words that have a recording means the clip needs recording again. Take its name out of `NARRATION_FILES` until the new clip arrives, so the device's voice reads the new words.
 
 ## Adding narration
 
