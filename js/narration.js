@@ -87,7 +87,26 @@ var NARRATION_FILES = [
   "sector-data-travel","sector-data-uniformed","sector-job-business","sector-job-childcare",
   "sector-job-construction","sector-job-creative","sector-job-digital","sector-job-education",
   "sector-job-engineering","sector-job-hairbeauty","sector-job-health","sector-job-hospitality",
-  "sector-job-science","sector-job-sport","sector-job-travel","sector-job-uniformed"
+  "sector-job-science","sector-job-sport","sector-job-travel","sector-job-uniformed",
+  /* Level 1 picture descriptions, and Level 2 batch 1: start, finish and Module 1 */
+  "l2-final-cert-not-ready","l2-final-cert-ready","l2-final-commitments","l2-final-fail",
+  "l2-final-intro","l2-final-pass","l2-final-rate-again","l2-m1-ai-in-the-apps-you-already-use",
+  "l2-m1-ask-for-sources","l2-m1-catch-up-from-level-1","l2-m1-check-1","l2-m1-check-1-why",
+  "l2-m1-check-2","l2-m1-check-2-why","l2-m1-compare-two-answers","l2-m1-complete",
+  "l2-m1-extra","l2-m1-intro","l2-m1-key-words","l2-m1-not-all-ai-tools-are-the-same",
+  "l2-m1-prompt-01","l2-m1-prompt-01-why","l2-m1-prompt-02","l2-m1-prompt-02-why",
+  "l2-m1-prompt-03","l2-m1-prompt-03-why","l2-m1-prompt-04","l2-m1-prompt-04-why",
+  "l2-m1-prompt-05","l2-m1-prompt-05-why","l2-m1-rate-yourself","l2-m1-review",
+  "l2-m1-say-how-you-want-it","l2-m1-say-what-you-need","l2-m1-say-who-you-are","l2-m1-task",
+  "l2-m1-try-it-clear-or-needs-more","l2-m1-warm-01","l2-m1-warm-01-why","l2-m1-warm-02",
+  "l2-m1-warm-02-why","l2-m1-warm-03","l2-m1-warm-03-why","l2-m1-warm-04",
+  "l2-m1-warm-04-why","l2-m1-warm-05","l2-m1-warm-05-why","l2-m1-warm-up-true-or-false",
+  "l2-m1-what-happens-to-what-you-type","l2-m1-why-answers-differ","l2-m1-you-decide","l2-m1-your-call-two-answers",
+  "l2-m1-your-call-two-answers-a-why","l2-m1-your-call-two-answers-b-why","l2-m1-your-call-two-answers-c-why","l2-start-intro",
+  "l2-start-pass","l2-start-recap","l2-start-retry","m1-whos-responsible-picture",
+  "m2-green-amber-or-red-picture","m2-what-it-looks-like-picture","m3-pictures-and-video-picture","m4-keep-it-in-the-cloud-picture",
+  "m4-when-something-breaks-picture","m5-start-with-your-reader-picture","m5-when-to-use-a-chart-picture","m6-joining-a-video-call-picture",
+  "m7-look-after-yourself-picture","m7-whats-wrong-with-this-message-picture",
 ];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
