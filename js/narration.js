@@ -50,7 +50,9 @@ function screenClips(mod, sc){
   if(t==="Do it for real") return [pre+mod+"-task"];
   if(t.indexOf("Want a bit more")===0) return [pre+mod+"-extra"];
   if(sc.done) return missingFor(mod).length ? [] : [pre+mod+"-complete"];
-  return [pre+mod+"-"+slug(t)];
+  /* A screen with a picture can have a description in the second voice. It plays after the screen once it's recorded. */
+  var c = pre+mod+"-"+slug(t);
+  return NARRATION_FILES.indexOf(c+"-picture")>=0 ? [c, c+"-picture"] : [c];
 }
 /* Level 1 clips have no prefix. Later stages get their own, for example l2-m1-intro. */
 function STAGE_CLIP_PREFIX(){ return state.level && state.level!=="l1" ? state.level+"-" : ""; }
