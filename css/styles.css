@@ -446,6 +446,8 @@ body{font-size:18px}
 #wiz0 .listen-bar{margin:14px 0 4px}
 #wiz0 .read-aloud{color:#d7e5f2}
 .listen-btn .ico{display:inline-block;min-width:1.1em}
+.listen-btn.stop-btn{border-color:var(--line);background:var(--card)}
+.listen-btn[hidden]{display:none}
 
 /* ---------- certificate of completion ---------- */
 .certificate{container-type:inline-size;aspect-ratio:297/210;width:100%;margin:22px 0;background:#fffdf7;color:#16283c;

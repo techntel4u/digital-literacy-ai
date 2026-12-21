@@ -4,7 +4,7 @@ function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     tasks:{}, taskTick:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
     quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{},
-    readAloud:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
+    readAloud:false, autoPlay:true, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
 }
 var state = freshState();
 var SAVE_BASE = "digital-literacy-ai-v1";
@@ -14,7 +14,7 @@ function C(){ return STAGE_CONTENT[state.level] || STAGE_CONTENT.l1; }
 var GOOGLE_MODE = !!(window.COURSE_CONFIG && COURSE_CONFIG.googleClientId);
 /* Each signed-in account gets its own saved progress, so shared computers don't mix learners up.
    Each stage is saved separately too, so moving up a stage never overwrites the one before. */
-var PROFILE_KEYS=["sector","level","name","email","personCode","readAloud"];
+var PROFILE_KEYS=["sector","level","name","email","personCode","readAloud","autoPlay"];
 function saveKey(email){ email=(email===undefined?state.email:email)||""; return email ? SAVE_BASE+":"+email.toLowerCase() : SAVE_BASE; }
 function store(key,obj){ try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){} }
 function fetchSaved(key){ try{ return JSON.parse(localStorage.getItem(key)||"null"); }catch(e){ return null; } }
