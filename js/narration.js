@@ -2,7 +2,21 @@
 /* ================= RECORDED NARRATION =================
    Clips go in assets/audio/narration/<name>.mp3. Add each name to NARRATION_FILES to switch it on.
    A screen plays its recordings when all of them are listed. Otherwise the device's own voice reads it. */
-var NARRATION_FILES = [];
+var NARRATION_FILES = [
+  /* Shared with the Professionalism Programme */
+  "common-correct","common-good-choice","common-not-best","common-notquite-do","common-notquite-dont",
+  "common-right-do","common-right-dont","common-try-again","common-try-another",
+  /* Batch 1 from Tilly, 21 December 2026: Start and finish, Module 1 */
+  "home","m1-check-1","m1-check-1-why","m1-check-2","m1-check-2-why","m1-complete","m1-extra",
+  "m1-how-a-chatbot-answers-you","m1-intro","m1-it-can-be-out-of-date","m1-it-can-be-unfair",
+  "m1-it-makes-things-up","m1-key-words","m1-rate-yourself","m1-review","m1-sounding-right-is-easy","m1-task",
+  "m1-try-it-good-use-of-ai","m1-uses-01","m1-uses-01-why","m1-uses-02","m1-uses-02-why","m1-uses-03",
+  "m1-uses-03-why","m1-uses-04","m1-uses-04-why","m1-uses-05","m1-uses-05-why","m1-warm-01","m1-warm-01-why",
+  "m1-warm-02","m1-warm-02-why","m1-warm-03","m1-warm-03-why","m1-warm-04","m1-warm-04-why","m1-warm-05",
+  "m1-warm-05-why","m1-warm-up-true-or-false","m1-where-you-meet-ai","m1-whos-responsible",
+  "m1-your-call-the-missing-book","m1-your-call-the-missing-book-a-why","m1-your-call-the-missing-book-b-why",
+  "m1-your-call-the-missing-book-c-why","setup-about","setup-about-google","setup-sector","setup-stage"
+];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
 var SECTOR_CLIPS = {
