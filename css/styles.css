@@ -378,6 +378,8 @@ body{font-size:18px}
 .module .diagram{border:none;padding:0;background:none}
 .module .figure{margin:0}
 .module .figure img{max-height:46vh;object-fit:cover}
+.module .figure.lead{margin:0 0 18px}
+.module .figure.lead img{max-height:30vh;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
 .module .audio-card{margin:0}
 .module textarea{min-height:150px;font-size:1.05rem}
 .module .options{margin-top:12px}

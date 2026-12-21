@@ -64,6 +64,10 @@ function figure(src,alt,caption){
   return '<figure class="figure"><img src="'+src+'" width="1280" height="720" loading="lazy" alt="'+esc(alt)+'">'
     +'<figcaption>'+caption+'</figcaption></figure>';
 }
+/* A picture at the top of a screen, with no caption. The Listen button reads its description once it's recorded. */
+function leadPic(src,alt){
+  return '<figure class="figure lead"><img src="'+src+'" width="1280" height="720" loading="lazy" alt="'+esc(alt)+'"></figure>';
+}
 function flowDiagram(title,intro,steps){
   return '<div class="diagram" role="group" aria-label="'+esc(title)+'"><h3>'+esc(title)+'</h3>'
     +(intro?'<p style="margin:0;color:var(--muted)">'+intro+'</p>':"")
