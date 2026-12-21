@@ -517,7 +517,7 @@ function renderCertificate(){
     +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
     +'</div>'+'<div class="cf-id">'+(state.credentialId?'Credential ID '+esc(state.credentialId)+' &middot; ':'')+'A college programme. Not an Essential Digital Skills qualification.</div>'+'</div></div>'
     +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
-    +SELF_AREAS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].toLowerCase()+' at the end'+'</li>';}).join("")
+    +SELF_AREAS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].replace(/^(?!I )./,function(c){return c.toLowerCase();})+' at the end'+'</li>';}).join("")
     +'</ul><h3>What I did</h3>'
     +MODULES.slice(0,7).map(function(m,i){
       var r=(state.tasks[m.id]||"").trim();
@@ -625,7 +625,7 @@ function showWelcome(){
       +'<span class="mono">'+s.mono+'</span><span><b>'+esc(s.label)+'</b><span>'+esc(s.sub)+'</span></span></button>';
   }).join("");
   $("levelGrid").innerHTML=STAGES.map(function(l){
-    return '<button type="button" class="level" data-level="'+l.id+'"'+(l.ready?'':' disabled')+' aria-pressed="'+(state.level===l.id)+'"><b>'+esc(l.label)+(l.ready?'':' <i>Coming soon</i>')+'</b><span>'+esc(l.sub)+'</span></button>';
+    return '<button type="button" class="level" data-level="'+l.id+'"'+(stageOpen(l)?'':' disabled')+' aria-pressed="'+(state.level===l.id)+'"><b>'+esc(l.label)+(l.ready?'':(stageOpen(l)?' <i>Preview</i>':' <i>Coming soon</i>'))+'</b><span>'+esc(l.sub)+'</span></button>';
   }).join("");
   var canResume=!GOOGLE_MODE && hasStarted();
   $("resumeBanner").hidden=!canResume; $("freshStart").hidden=canResume;

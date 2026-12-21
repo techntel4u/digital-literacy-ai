@@ -11,7 +11,7 @@ var COURSE_CONFIG = {
      Changing this one word updates the instructions in every practical task. */
   platform: "google",
   /* Link to the college's AI rules for students. While empty, learners are told to ask their tutor. */
-  aiPolicyUrl: "",
+  aiPolicyUrl: "https://sites.google.com/wolvcoll.ac.uk/artifical-intelligence-ai-hub/artifical-intelligence",
   /* Completion record and badge checking (see apps-script/README.md). */
   credentialEndpoint: "",
   linkedinOrgId: "",

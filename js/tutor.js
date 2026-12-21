@@ -72,7 +72,7 @@ function mdToHtml(md){
 function renderTutor(){ state.sector=$("tSector").value; state.level=$("tLevel").value; $("tutorBody").innerHTML=mdToHtml(tutorPack()); }
 (function(){
   $("tSector").innerHTML=SECTORS.map(function(s){return '<option value="'+s.id+'">'+esc(s.label)+'</option>';}).join("");
-  $("tLevel").innerHTML=STAGES.filter(function(l){return l.ready;}).map(function(l){return '<option value="'+l.id+'">'+esc(l.label)+'</option>';}).join("");
+  $("tLevel").innerHTML=STAGES.filter(function(l){return stageOpen(l);}).map(function(l){return '<option value="'+l.id+'">'+esc(l.label)+'</option>';}).join("");
   $("tSector").addEventListener("change",renderTutor); $("tLevel").addEventListener("change",renderTutor);
   $("tDownload").addEventListener("click",function(){
     var a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([tutorPack()],{type:"text/markdown;charset=utf-8"}));

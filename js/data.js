@@ -66,6 +66,10 @@ var SECTORS = [
   data:"other people's results, and names on samples or surveys", file:"Science_TitrationResults_2027-01-14", job:"recording results in a table exactly as you saw them"}
 ];
 
+/* A stage that isn't ready can be previewed by adding ?preview=<stage id> to the address, for example ?preview=l2.
+   Learners without that address still see it as coming soon. */
+var PREVIEW_STAGE = (function(){ try{ var m = /[?&]preview=([a-z0-9]+)/.exec(location.search); return m ? m[1] : ""; }catch(e){ return ""; } })();
+function stageOpen(l){ return !!(l && (l.ready || l.id===PREVIEW_STAGE)); }
 /* The six stages. ready:false stages show as 'coming next' and can't be chosen yet. */
 var STAGES = [
  {id:"entry", label:"Entry", short:"ENTRY", sub:"First steps, with support.", ready:false},

@@ -105,7 +105,7 @@ function two(n){ return ("0"+n).slice(-2); }
 /* m1warm, 0 -> m1-warm-01 */
 function itemClip(actId, i){ return actId.slice(0,2)+"-"+actId.slice(2)+"-"+two(i+1); }
 function screenClips(mod, sc){
-  var pre = STAGE_CLIP_PREFIX(), t = sc.t, bySector = SECTOR_CLIPS[mod]||{};
+  var pre = STAGE_CLIP_PREFIX(), t = sc.t, bySector = (stageSectorClips()[mod])||{};
   for(var k in bySector){ if(t===k || (/ $/.test(k) && t===k+sector().label)) return bySector[k].map(function(c){ c=c.replace("@",state.sector); return c.indexOf("sector-")===0 ? c : pre+c; }); }
   if(mod==="final"){
     if(t==="The final check") return [pre+"final-intro"];
@@ -126,5 +126,7 @@ function screenClips(mod, sc){
   var c = pre+mod+"-"+slug(t);
   return NARRATION_FILES.indexOf(c+"-picture")>=0 ? [c, c+"-picture"] : [c];
 }
+/* Each stage has its own sector clips. Level 1 uses SECTOR_CLIPS; later stages define SECTOR_CLIPS_<STAGE> in their own file. */
+function stageSectorClips(){ if(!state.level || state.level==="l1") return SECTOR_CLIPS; var v = window["SECTOR_CLIPS_"+state.level.toUpperCase()]; return v || {}; }
 /* Level 1 clips have no prefix. Later stages get their own, for example l2-m1-intro. */
 function STAGE_CLIP_PREFIX(){ return state.level && state.level!=="l1" ? state.level+"-" : ""; }
