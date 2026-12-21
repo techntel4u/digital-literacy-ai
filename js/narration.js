@@ -3,20 +3,26 @@
    Clips go in assets/audio/narration/<name>.mp3. Add each name to NARRATION_FILES to switch it on.
    A screen plays its recordings when all of them are listed. Otherwise the device's own voice reads it. */
 var NARRATION_FILES = [
-  /* Feedback shared with the Professionalism Programme, plus the true/false feedback */
-  "common-correct","common-good-choice","common-not-best","common-notquite-do","common-notquite-dont",
-  "common-notquite-false","common-notquite-true","common-right-do","common-right-dont","common-right-false",
-  "common-right-true","common-try-again","common-try-another",
-  /* Start and finish, and Modules 1 to 7 */
-  "home","m1-check-1","m1-check-1-why","m1-check-2","m1-check-2-why","m1-complete","m1-extra",
-  "m1-how-a-chatbot-answers-you","m1-intro","m1-it-can-be-out-of-date","m1-it-can-be-unfair",
-  "m1-it-makes-things-up","m1-key-words","m1-rate-yourself","m1-review","m1-sounding-right-is-easy",
-  "m1-sounding-right-is-easy-picture","m1-task","m1-try-it-good-use-of-ai","m1-uses-01","m1-uses-01-why",
-  "m1-uses-02","m1-uses-02-why","m1-uses-03","m1-uses-03-why","m1-uses-04","m1-uses-04-why","m1-uses-05",
-  "m1-uses-05-why","m1-warm-01","m1-warm-01-why","m1-warm-02","m1-warm-02-why","m1-warm-03","m1-warm-03-why",
-  "m1-warm-04","m1-warm-04-why","m1-warm-05","m1-warm-05-why","m1-warm-up-true-or-false",
-  "m1-where-you-meet-ai","m1-whos-responsible","m1-your-call-the-missing-book",
-  "m1-your-call-the-missing-book-a-why","m1-your-call-the-missing-book-b-why",
+  /* Feedback, shared with the Professionalism Programme where they match */
+  "common-correct","common-good-choice","common-not-best","common-notquite-check-it-first",
+  "common-notquite-do","common-notquite-dont","common-notquite-false","common-notquite-good-place-to-start",
+  "common-notquite-true","common-right-check-it-first","common-right-do","common-right-dont",
+  "common-right-false","common-right-good-place-to-start","common-right-true","common-try-again",
+  "common-try-another",
+  /* Start and finish, Modules 1 to 7 and the final check */
+  "final-a-01","final-a-02","final-a-03","final-a-04","final-a-05","final-a-06","final-a-07","final-a-08",
+  "final-a-09","final-a-10","final-a-11","final-a-12","final-a-13","final-a-14","final-b-01","final-b-02",
+  "final-b-03","final-b-04","final-b-05","final-b-06","final-b-07","final-b-08","final-b-09","final-b-10",
+  "final-b-11","final-b-12","final-b-13","final-b-14","final-cert-not-ready","final-cert-ready",
+  "final-commitments","final-fail","final-intro","final-pass","final-rate-again","home","m1-check-1",
+  "m1-check-1-why","m1-check-2","m1-check-2-why","m1-complete","m1-extra","m1-how-a-chatbot-answers-you",
+  "m1-intro","m1-it-can-be-out-of-date","m1-it-can-be-unfair","m1-it-makes-things-up","m1-key-words",
+  "m1-rate-yourself","m1-review","m1-sounding-right-is-easy","m1-sounding-right-is-easy-picture","m1-task",
+  "m1-try-it-good-use-of-ai","m1-uses-01","m1-uses-01-why","m1-uses-02","m1-uses-02-why","m1-uses-03",
+  "m1-uses-03-why","m1-uses-04","m1-uses-04-why","m1-uses-05","m1-uses-05-why","m1-warm-01","m1-warm-01-why",
+  "m1-warm-02","m1-warm-02-why","m1-warm-03","m1-warm-03-why","m1-warm-04","m1-warm-04-why","m1-warm-05",
+  "m1-warm-05-why","m1-warm-up-true-or-false","m1-where-you-meet-ai","m1-whos-responsible",
+  "m1-your-call-the-missing-book","m1-your-call-the-missing-book-a-why","m1-your-call-the-missing-book-b-why",
   "m1-your-call-the-missing-book-c-why","m2-check-1","m2-check-1-why","m2-check-2","m2-check-2-why",
   "m2-check-before-you-use-it","m2-complete","m2-do-01","m2-do-01-why","m2-do-02","m2-do-02-why","m2-do-03",
   "m2-do-03-why","m2-do-04","m2-do-04-why","m2-do-05","m2-do-05-why","m2-do-06","m2-do-06-why","m2-extra",
@@ -66,7 +72,22 @@ var NARRATION_FILES = [
   "m7-your-call-half-price-trainers","m7-your-call-half-price-trainers-a-why",
   "m7-your-call-half-price-trainers-b-why","m7-your-call-half-price-trainers-c-why",
   "m7-your-call-the-bank-message","m7-your-call-the-bank-message-a-why","m7-your-call-the-bank-message-b-why",
-  "m7-your-call-the-bank-message-c-why","setup-about","setup-about-google","setup-sector","setup-stage"
+  "m7-your-call-the-bank-message-c-why","setup-about","setup-about-google","setup-sector","setup-stage",
+  /* Sector clips, four for each of the 14 sectors */
+  "sector-aislip-business","sector-aislip-childcare","sector-aislip-construction","sector-aislip-creative",
+  "sector-aislip-digital","sector-aislip-education","sector-aislip-engineering","sector-aislip-hairbeauty",
+  "sector-aislip-health","sector-aislip-hospitality","sector-aislip-science","sector-aislip-sport",
+  "sector-aislip-travel","sector-aislip-uniformed","sector-claim-business","sector-claim-childcare",
+  "sector-claim-construction","sector-claim-creative","sector-claim-digital","sector-claim-education",
+  "sector-claim-engineering","sector-claim-hairbeauty","sector-claim-health","sector-claim-hospitality",
+  "sector-claim-science","sector-claim-sport","sector-claim-travel","sector-claim-uniformed",
+  "sector-data-business","sector-data-childcare","sector-data-construction","sector-data-creative",
+  "sector-data-digital","sector-data-education","sector-data-engineering","sector-data-hairbeauty",
+  "sector-data-health","sector-data-hospitality","sector-data-science","sector-data-sport",
+  "sector-data-travel","sector-data-uniformed","sector-job-business","sector-job-childcare",
+  "sector-job-construction","sector-job-creative","sector-job-digital","sector-job-education",
+  "sector-job-engineering","sector-job-hairbeauty","sector-job-health","sector-job-hospitality",
+  "sector-job-science","sector-job-sport","sector-job-travel","sector-job-uniformed"
 ];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
