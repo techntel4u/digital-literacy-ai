@@ -74,7 +74,7 @@ function stageOpen(l){ return !!(l && (l.ready || l.id===PREVIEW_STAGE)); }
 var STAGES = [
  {id:"entry", label:"Entry", short:"ENTRY", sub:"First steps, with support.", ready:false},
  {id:"l1", label:"Level 1", short:"LEVEL 1", sub:"Doing everyday digital tasks on your own.", ready:true},
- {id:"l2", label:"Level 2", short:"LEVEL 2", sub:"Solving problems and making your own judgements.", ready:false},
+ {id:"l2", label:"Level 2", short:"LEVEL 2", sub:"Solving problems and making your own judgements.", ready:true},
  {id:"l3y1", label:"Level 3, Year 1", short:"LEVEL 3 Y1", sub:"Using digital skills in your sector.", ready:false},
  {id:"l3y2", label:"Level 3, Year 2", short:"LEVEL 3 Y2", sub:"Getting ready for work or university.", ready:false},
  {id:"l4", label:"Level 4 to HND", short:"LEVEL 4", sub:"Leading other people's digital work.", ready:false}
