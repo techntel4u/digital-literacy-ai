@@ -31,8 +31,8 @@ var SECTOR_CLIPS_L2 = {
  m1:{"In ":["sector-l2ask-@"]},
  m2:{"Make it anonymous":["m2-make-it-anonymous-a","sector-data-@","m2-make-it-anonymous-b"]},
  m3:{"Your call: two sources disagree":["sector-l2dispute-@"]},
- m4:{"In ":["m4-in-your-sector","sector-l2tools-@"]},
- m5:{"In ":["m5-in-your-sector","sector-l2sheet-@"]}
+ m4:{"In ":["sector-l2tools-@"]},
+ m5:{"In ":["sector-l2sheet-@"]}
 };
 
 var LAB_PROMPT={yes:"Clear",no:"Needs more",yesNote:"Clear.",noNote:"Needs more.",item:"Prompt"};
@@ -41,8 +41,9 @@ var LAB_EV={yes:"Stronger",no:"Weaker",yesNote:"Stronger evidence.",noNote:"Weak
 /* For learners who start at Level 2: the key points from the same Level 1 module, in Level 1's own words.
    Returning learners get a quick reminder. */
 function catchUp(mid){
+  if(!needCatchUp(mid)) return null;
   var pts = (STAGE_CONTENT.l1 && STAGE_CONTENT.l1.summary) ? STAGE_CONTENT.l1.summary(mid, sector()) : [];
-  return one("Catch up from Level 1","<p class='point-text'>New to the course? These are the main points from Level 1. If you did Level 1, use this as a quick reminder.</p><ul class='check-visual'>"+pts.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul><p class='muted'>If most of this is new to you, try Level 1 first. Open the Menu and choose 'Change my sector or stage'. You won't lose your place here.</p>");
+  return one("Catch up from Level 1","<p class='point-text'>You missed this one in the starting check, so here's a reminder of the main points from Level 1.</p><ul class='check-visual'>"+pts.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul>");
 }
 function aiHub(text){ return COURSE_CONFIG.aiPolicyUrl ? "<a href='"+esc(COURSE_CONFIG.aiPolicyUrl)+"' target='_blank' rel='noopener noreferrer'>"+text+"</a>" : text; }
 function equivTable(rows){ return "<div class='mock-sheet'><table><caption class='sr'>Google and Microsoft apps that do the same job</caption><tr><th>Job</th><th>Google</th><th>Microsoft</th></tr>"+rows.map(function(r){ return "<tr><td><b>"+r[0]+"</b></td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"; }).join("")+"</table></div>"; }
@@ -214,7 +215,7 @@ R.m2=function(){
     [scenarioScreen("Your call: which reference?","m2ref","You used the NHS page on sleep. Which is the best reference?",ref,"m2"),
      one("Quote or paraphrase?","<dl class='chan'><div><dt>Quote</dt><dd>The exact words, in quotation marks, with a citation. Use this rarely, for words that matter.</dd></div><div><dt>Paraphrase</dt><dd>The idea in your own words, still with a citation.</dd></div></dl><p class='muted'>Even in your own words, someone else's idea needs a citation.</p>"),
      one("A fuller AI statement","<div class='email-card'>I used Gemini on 14 January 2027 to explain the stages of the fire triangle, because my brief allowed AI for research. I asked: 'Explain the fire triangle for a Level 2 learner.' I checked the answer against my course handbook. I wrote all my notes and my answer myself. A copy of the chat is attached.</div><p class='muted'>This year, add what you asked and how you checked it.</p>"),
-     one("Make it anonymous",sectorBox("<p>Before you ask AI about a real case from placement, change it so nobody could be identified. In your sector, that means taking out "+esc(s.data)+".</p>")+"<p class='point-text'>Change names, places and dates, and leave out anything that points to one person.</p>"),
+     one("Make it anonymous",sectorBox("<p>Before you ask AI about a real case from placement, change it so nobody could be identified. In your sector, that means "+esc(s.data)+".</p>")+"<p class='point-text'>Change names, places and dates, and leave out anything that points to one person.</p>"),
      scenarioScreen("Your call: last year's essay","m2friend","A friend offers you their essay from last year 'to get ideas'. What do you do?",friend,"m2"),
      classifyScreen("Try it: honest or not?","m2do","Should you do this? Tap your answer.",items,"m2")])
   };
@@ -505,7 +506,7 @@ STAGE_CONTENT.l2.dfe={
  m7:["13 Buying securely online","14 Financial management","15 Practical data privacy","18 Cybersecurity awareness","19 Privacy management","22 Digital wellbeing","23 Reporting and recovery"]
 };
 STAGE_CONTENT.l2.tutorNotes=[
- "Some learners will start at Level 2 without doing Level 1. Each module opens with a catch-up screen of Level 1's main points, and the warm-up shows who is unsure. Anyone who struggles can switch to Level 1 using 'Change my sector or stage' in the Menu. Their Level 2 progress is kept. Have two AI tools ready that the college allows, and ask the same sector question on the board so learners see them disagree.",
+ "Level 2 opens with a five-question starting check on Level 1. Learners who get one wrong or none go straight in, and the module they got wrong opens with a catch-up screen. Learners who get two or more wrong do a short recap of Level 1 (main points and one question per module, about 15 minutes), then retake the check with new questions. Anyone who finished Level 1 on the same account skips the check. Every module's first screen also has a 'Need a reminder of Level 1?' link.",
  "Bring a real brief and your course's referencing guide. If your course changes Harvard in any way, tell learners before the task.",
  "Pick a current news story with two sides and weigh up the evidence together.",
  "Learners need to download a Google Doc as Word and PDF, so a computer is better than a phone for this one.",

@@ -576,3 +576,7 @@ body{font-size:18px}
 .cf-seal{width:9cqw;height:9cqw;flex:none}
 .cf-seal b{font-size:1.65cqw}
 .cf-seal span{font-size:1cqw}
+.reminder{margin:14px 0 0;background:var(--chip);border-radius:12px;padding:10px 14px}
+.reminder summary{cursor:pointer;font-weight:700}
+.reminder ul{margin:10px 0 0;padding-left:20px}
+.reminder li{margin:4px 0}

@@ -3,7 +3,7 @@
 function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     tasks:{}, taskTick:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
-    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{},
+    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}, startCheck:null,
     readAloud:false, autoPlay:true, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
 }
 var state = freshState();
@@ -212,6 +212,7 @@ function introScreens(i){
   var m=MODULES[i], o=C().outcomes[i], kw=(C().keywords||{})[m.id], out=[];
   out.push({t:m.title, html:'<p class="point-text">'+RENDER_INTRO[i]+'</p>'
     +(o?'<div class="outcome"><b>In this module you will learn to</b> '+esc(o)+'</div>':'')
+    +reminderLink(m.id)
     +'<p class="muted">About '+m.mins+' minutes.</p>'});
   if(i<7 && kw){
     out.push({t:"Key words", html:'<div class="glossary">'+kw.map(function(g){
@@ -300,8 +301,10 @@ function completeScreen(i){
 var RENDER_INTRO=[];
 function buildScreens(i){
   var m=MODULES[i];
+  if(needsStartCheck()) return startCheckScreens();
   if(m.id==="final") return finalScreens();
   var r=C().render[m.id]();
+  r.screens=r.screens.filter(Boolean);
   RENDER_INTRO[i]=r.intro;
   return [].concat(introScreens(i), r.screens, [summaryScreen(i)], quickCheckScreens(i), taskScreens(i), [completeScreen(i)]);
 }
@@ -309,6 +312,7 @@ function buildScreens(i){
 /* ================= COURSE PLAYER ================= */
 var currentScreens=[];
 function showModule(i, screen){
+  if(needsStartCheck()) i=0;
   state.current=i;
   currentScreens=buildScreens(i);
   var n=currentScreens.length;
@@ -329,9 +333,9 @@ function refreshGate(){
 function renderScreen(){
   var i=state.current, m=MODULES[i], k=state.pos[m.id], n=currentScreens.length, sc=currentScreens[k];
   var isLast=k===n-1;
-  var nextLabel = !isLast ? "Next" : (i<6 ? "Start Module "+(i+2) : (i===6 ? "Go to the final check" : ""));
+  var nextLabel = sc.nextLabel || (!isLast ? "Next" : (i<6 ? "Start Module "+(i+2) : (i===6 ? "Go to the final check" : "")));
   if(window.Narr) Narr.stop();
-  var html='<div class="screen-top"><span>'+(i<7?("Module "+(i+1)+" of 7"):"Final check")+'</span><span>'+(k+1)+' / '+n+'</span></div>'
+  var html='<div class="screen-top"><span>'+(sc.start?"Before Module 1":(i<7?("Module "+(i+1)+" of 7"):"Final check"))+'</span><span>'+(k+1)+' / '+n+'</span></div>'
     +'<div class="q-bar thin"><span style="width:'+Math.round((k+1)/n*100)+'%"></span></div>'
     +'<h2 id="screenTitle" tabindex="-1">'+esc(sc.t)+'</h2>'
     +'<div class="screen-body">'+sc.html+'</div>'
@@ -349,10 +353,12 @@ function renderScreen(){
     else showModule(i-1,"last");
   });
   if($("nextBtn")) $("nextBtn").addEventListener("click",function(){
+    if(sc.onNext){ sc.onNext(); return; }
     if(!isLast){ state.pos[m.id]=k+1; saveProgress(); renderScreen(); return; }
     showModule(i+1,0);
   });
   updateProgress(); saveProgress();
+  if(sc.start) $("barTitle").textContent="Starting check";
   window.scrollTo({top:0,left:0,behavior:"instant"});
   var t=$("screenTitle"); if(t) t.focus({preventScroll:true});
 }
@@ -379,6 +385,132 @@ function updateProgress(){
   $("barTitle").textContent=MODULES[state.current].title;
 }
 function closeMenu(){ var sd=$("side"); if(sd){ sd.classList.remove("open"); $("menuToggle").setAttribute("aria-expanded","false"); } }
+
+/* ================= STARTING CHECK =================
+   From Level 2 up, each stage opens with five questions on the stage before, taken from that stage's
+   final check. One wrong or none: into the course, and a module the learner got wrong opens with a
+   catch-up screen. Two or more wrong: a recap of the stage before, then the check again with new
+   questions. Anyone who has already finished the stage before on this account skips the check. */
+var START_QS=5, START_MAX_WRONG=1;
+function prevStage(){
+  var at=STAGES.map(function(x){return x.id;}).indexOf(state.level);
+  for(var j=at-1;j>=0;j--){ var c=STAGE_CONTENT[STAGES[j].id]; if(c && c.quiz) return STAGES[j]; }
+  return null;
+}
+function prevStageDone(){ var p=prevStage(), d=p && fetchSaved(saveKey()+"|"+p.id); return !!(d && d.done && d.done.final); }
+function needsStartCheck(){ return !!prevStage() && !prevStageDone() && !(state.startCheck && state.startCheck.passed && state.startCheck.entered); }
+/* A module opens with its catch-up screen only if the learner got that module wrong in the starting check. */
+function needCatchUp(mid){ var s=state.startCheck; return !!(s && s.weak && s.weak.indexOf(mid)>=0); }
+/* Everyone else can still open a reminder from the module's first screen. */
+function reminderLink(mid){
+  var p=prevStage(); if(!p || !STAGE_CONTENT[p.id].summary || needCatchUp(mid)) return "";
+  return '<details class="reminder"><summary>Need a reminder of '+esc(p.label)+'?</summary><ul>'
+    +STAGE_CONTENT[p.id].summary(mid, sector()).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul></details>';
+}
+function newStartAttempt(){
+  var p=STAGE_CONTENT[prevStage().id], old=state.startCheck||{}, attempt=(old.attempt===undefined?-1:old.attempt)+1;
+  var form=attempt%p.quiz.length, nth=Math.floor(attempt/p.quiz.length)%2;
+  /* Five of the seven modules, picked at random. Quiz items name their module by number: 0 is Module 1. */
+  var mods=[0,1,2,3,4,5,6].sort(function(){ return Math.random()-0.5; }).slice(0,START_QS).sort();
+  var items=mods.map(function(mi){
+    var idx=p.quiz[form].map(function(q,k){ return q.mod===mi?k:-1; }).filter(function(k){ return k>=0; });
+    return {form:form, idx:idx[Math.min(nth,idx.length-1)]};
+  });
+  state.startCheck={attempt:attempt, items:items, answers:{}, score:null, weak:[], passed:false, recaps:old.recaps||0, history:old.history||[]};
+  saveProgress();
+}
+function startItem(n){ var it=state.startCheck.items[n]; return STAGE_CONTENT[prevStage().id].quiz[it.form][it.idx]; }
+function prevPre(){ var p=prevStage().id; return p==="l1"?"":p+"-"; }
+function startCheckScreens(){
+  var p=prevStage(), P=STAGE_CONTENT[p.id], pre=STAGE_CLIP_PREFIX();
+  if(!state.startCheck) newStartAttempt();
+  var s=state.startCheck, failed=s.score!==null && !s.passed, out=[];
+  out.push({t:"Before you start", start:true, clips:function(){ return [pre+"start-intro"]; },
+    html:'<p class="point-text">'+esc(levelLabel())+' builds on '+esc(p.label)+'. Answer five quick questions so the course knows where to start you.</p>'
+      +'<ul class="summary-list"><li>Get one wrong or none, and you go straight into '+esc(levelLabel())+'. Where you slipped up, that module starts with a short reminder.</li>'
+      +'<li>Get two or more wrong, and you\'ll go through a short recap of '+esc(p.label)+' first, then try again with new questions.</li></ul>'
+      +'<p class="muted">It isn\'t marked and it doesn\'t go on your certificate.</p>'});
+  out.push({t:"Starting check", start:true, act:"start", html:'<div id="startArea"></div>',
+    clips:function(){
+      var n=Object.keys(s.answers).length;
+      if(s.score===null){ var it=s.items[n]; return [prevPre()+"final-"+"ab"[it.form%2]+"-"+two(it.idx+1)]; }
+      return [pre+(s.passed?"start-pass":"start-recap")];
+    },
+    gate:function(){ return s.score!==null; },
+    nextLabel:s.passed?"Start Module 1":(failed?"Start the recap":null),
+    onNext:s.passed?function(){ s.entered=true; state.pos.m1=0; saveProgress(); showModule(0,0); }:null,
+    wire:renderStartCheck});
+  if(failed){
+    MODULES.slice(0,7).forEach(function(m,i){
+      out.push({t:"Recap: "+m.title, start:true, clips:function(){ return [prevPre()+m.id+"-review"]; },
+        html:'<p class="muted">From '+esc(p.label)+', Module '+(i+1)+'</p><ul class="summary-list">'
+          +P.summary(m.id, sector()).map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul>'});
+      var q=P.quickChecks[i][0], key="recap-"+m.id;
+      out.push({t:"Recap check", start:true, clips:function(){ return [prevPre()+m.id+"-check-1"]; },
+        html:'<p class="q-count">Module '+(i+1)+'</p><p class="q-text">'+esc(q.q)+'</p><div class="options" id="qcBox">'
+          +q.options.map(function(o,oi){ return '<button type="button" class="option" data-opt="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>'; }).join("")
+          +'</div><div class="feedback" role="status" id="qcFb"></div>',
+        gate:function(){ return picks(key)[0]===q.answer; },
+        wire:function(){
+          function show(oi){
+            Array.prototype.forEach.call($("qcBox").querySelectorAll(".option"),function(c){
+              c.classList.remove("picked-right","picked-wrong");
+              if(parseInt(c.getAttribute("data-opt"),10)===oi) c.classList.add(oi===q.answer?"picked-right":"picked-wrong");
+            });
+            var fb=$("qcFb"); fb.className="feedback show "+(oi===q.answer?"good":"warn");
+            fb.innerHTML=oi===q.answer?"<b>Correct.</b> "+esc(q.why):"<b>Not quite.</b> Have another go.";
+          }
+          if(picks(key)[0]!==undefined) show(picks(key)[0]);
+          $("qcBox").addEventListener("click",function(e){
+            var b=e.target.closest(".option"); if(!b) return;
+            var oi=parseInt(b.getAttribute("data-opt"),10); picks(key)[0]=oi; show(oi);
+            if(window.Narr) Narr.clipFeedback($("qcFb"), oi===q.answer?["common-correct", prevPre()+m.id+"-check-1-why"]:["common-try-again"]);
+            saveProgress(); refreshGate();
+          });
+        }});
+    });
+    out.push({t:"Try the check again", start:true, clips:function(){ return [pre+"start-retry"]; },
+      html:'<p class="point-text">Well done for getting through the recap. Now try the starting check again. The questions will be different this time.</p>',
+      nextLabel:"Try the check again",
+      onNext:function(){
+        MODULES.slice(0,7).forEach(function(m){ delete state.picks["recap-"+m.id]; });
+        var r=(state.startCheck.recaps||0)+1; newStartAttempt(); state.startCheck.recaps=r;
+        saveProgress(); showModule(0,1);
+      }});
+  }
+  return out;
+}
+function renderStartCheck(){
+  var s=state.startCheck, area=$("startArea"), n=Object.keys(s.answers).length;
+  if(s.score===null && n<s.items.length){
+    var item=startItem(n);
+    area.innerHTML='<p class="q-count">Question '+(n+1)+' of '+s.items.length+'</p>'
+      +'<div class="q-bar"><span style="width:'+Math.round(n/s.items.length*100)+'%"></span></div>'
+      +'<p class="q-text">'+esc(item.q)+'</p><div class="options">'
+      +item.options.map(function(o,oi){ return '<button type="button" class="option" data-start="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>'; }).join("")+'</div>';
+    area.querySelector(".options").addEventListener("click",function(e){
+      var b=e.target.closest("[data-start]"); if(!b) return;
+      s.answers[n]=parseInt(b.getAttribute("data-start"),10);
+      if(Object.keys(s.answers).length===s.items.length){
+        var weak=[]; s.items.forEach(function(it,k){ var q=startItem(k); if(s.answers[k]!==q.answer) weak.push(MODULES[q.mod].id); });
+        s.score=s.items.length-weak.length; s.weak=weak; s.passed=weak.length<=START_MAX_WRONG;
+        s.history.push({score:s.score, of:s.items.length, date:new Date().toISOString().slice(0,10)});
+        saveProgress(); currentScreens=buildScreens(0); renderScreen(); return;
+      }
+      saveProgress(); renderScreen();
+    });
+    return;
+  }
+  var p=prevStage();
+  if(s.passed){
+    area.innerHTML='<div class="done-badge">✓</div><p class="point-text" style="text-align:center">You got '+s.score+' out of '+s.items.length+'. You\'re ready for '+esc(levelLabel())+'.</p>'
+      +(s.weak.length?'<p>This module will start with a short reminder from '+esc(p.label)+':</p><ul class="summary-list">'
+        +s.weak.map(function(mid){ var m=MODULES.filter(function(x){return x.id===mid;})[0]; return '<li>'+esc(m.title)+'</li>'; }).join("")+'</ul>':'');
+  } else {
+    area.innerHTML='<p class="point-text">You got '+s.score+' out of '+s.items.length+'. That\'s fine. A quick recap of '+esc(p.label)+' will help before you start.</p>'
+      +'<p>The recap has the main points from each '+esc(p.label)+' module, with one question each. It takes about 15 minutes. Then you\'ll try the check again.</p>';
+  }
+}
 
 /* ================= FINAL CHECK ================= */
 function finalScreens(){

@@ -7,7 +7,7 @@ function answersFor(id){
   classifyScreen=function(t,i,intro,items,m,lab){ var L=lab||LAB_DO; out.push(t+" "+items.map(function(x){ return (x.kind?x.kind+": ":"")+x.text.replace(/\.$/,"")+" ("+(x.pro?L.yes:L.no).toLowerCase()+")"; }).join("; ")+"."); return keepC(t,i,intro,items,m,lab); };
   scenarioScreen=function(t,i,sit,opts,m){ var b=opts.filter(function(o){return o.best;})[0]; out.push(t+". Best answer: "+b.text+" "+b.why); return keepS(t,i,sit,opts,m); };
   var r=C().render[id](); classifyScreen=keepC; scenarioScreen=keepS;
-  return {screens:r.screens, answers:out};
+  return {screens:r.screens.filter(Boolean), answers:out};
 }
 function totalMins(){ return MODULES.reduce(function(a,m){return a+m.mins;},0); }
 function tutorPack(){

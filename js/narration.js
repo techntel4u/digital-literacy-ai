@@ -105,6 +105,7 @@ function two(n){ return ("0"+n).slice(-2); }
 /* m1warm, 0 -> m1-warm-01 */
 function itemClip(actId, i){ return actId.slice(0,2)+"-"+actId.slice(2)+"-"+two(i+1); }
 function screenClips(mod, sc){
+  if(sc.clips) return sc.clips();
   var pre = STAGE_CLIP_PREFIX(), t = sc.t, bySector = (stageSectorClips()[mod])||{};
   for(var k in bySector){ if(t===k || (/ $/.test(k) && t===k+sector().label)) return bySector[k].map(function(c){ c=c.replace("@",state.sector); return c.indexOf("sector-")===0 ? c : pre+c; }); }
   if(mod==="final"){

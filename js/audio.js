@@ -110,6 +110,7 @@ var Narr = (function(){
       var base = id.slice(0,2)+"-"+slug(document.getElementById("screenTitle").textContent);
       feedback(el, [best?"common-good-choice":"common-not-best", pre()+base+"-"+"abc"[i]+"-why"].concat(best?[]:["common-try-another"]));
     },
+    clipFeedback: feedback,
     checkFeedback: function(m, q, correct, el){ feedback(el, correct ? ["common-correct", pre()+m+"-check-"+(q+1)+"-why"] : ["common-try-again"]); },
     quizQuestion: function(){ if(screenBtn && current && auto(current) && current && Object.keys(state.quizAnswers).length) start(current, screenBtn); },
     quizResult: function(){ if(screenBtn && current && auto(current)) start(current, screenBtn); },
