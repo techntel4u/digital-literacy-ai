@@ -69,7 +69,7 @@ STAGE_CONTENT.l2 = {
  },
  tasks:{
   m1:{title:"Compare two AI answers",time:"about 8 minutes",
-   steps:function(){ return ["Ask two AI tools the college allows the same question about your course. You could use this one: '"+s2().ask+"'","Write down one thing they agree on and one thing they don't.","Check the difference in a source you trust, and decide which answer you'd use."]; },
+   steps:function(){ return ["Ask two AI tools the college allows the same question about your course. You could use the one suggested for your sector earlier in this module.","Write down one thing they agree on and one thing they don't.","Check the difference in a source you trust, and decide which answer you'd use."]; },
    record:"What did you ask, where did the tools disagree, and which answer was closer to your trusted source?",
    start:"'I asked ... Both said ... They disagreed about ... I checked ... and found ...'"},
   m2:{title:"Reference three sources",time:"about 10 minutes",
@@ -85,7 +85,7 @@ STAGE_CONTENT.l2 = {
    record:"Which files did you make, and did anything change when you opened the Word version?",
    start:"'I downloaded ... as ... When I opened it ... looked different / the same.'"},
   m5:{title:"Make a small data sheet",time:"about 10 minutes",
-   steps:function(){ return ["Make a sheet of five to eight rows about something real. You could track "+s2().sheet+".","Add SUM, AVERAGE and MAX in the cells underneath.","Sort the rows, then make a chart with a title that says what it shows."]; },
+   steps:function(){ return ["Make a sheet of five to eight rows about something real. You could use the idea suggested for your sector earlier in this module.","Add SUM, AVERAGE and MAX in the cells underneath.","Sort the rows, then make a chart with a title that says what it shows."]; },
    record:"What did you track, what did the functions tell you, and what does your chart's title say?",
    start:"'I tracked ... The average was ... The highest was ... My chart is called ...'"},
   m6:{title:"Give and take feedback",time:"about 10 minutes",
@@ -158,7 +158,7 @@ R.m1=function(){
      one("Not all AI tools are the same","<ul class='check-visual'><li>Chatbots, such as Gemini, Copilot and ChatGPT</li><li>AI answers at the top of a search</li><li>AI built into apps, such as Google Docs and Word</li><li>Tools that make pictures, music or video</li></ul><p class='muted'>Use the tools the college allows for college work. "+aiHub("The college's AI hub")+" has the details.</p>"),
      one("Why answers differ",para("Each tool learned from different material, at different times. Some search the web as they answer and some don't.","Even the same tool can give a different answer if you ask twice, because it writes a new answer each time."))],
     points("Ask a better question",[
-     ["Say who you are","'I'm a Level 2 learner studying "+esc(s.label)+".'"],
+     ["Say who you are","'I'm a Level 2 learner on a business course.'"],
      ["Say what you need","'Explain the three main rules for...' works better than 'Tell me about...'"],
      ["Say how you want it","'In plain English, in five bullet points.'"],
      ["Ask for sources","'Give me a link for each point.' Then open the links and check them."]]),
