@@ -38,7 +38,7 @@ var Narr = (function(){
     if(recorded(clips)){ usingSyn = false;
       chain(clips.length, function(i, next){
         player.onended = next; player.onerror = next; player.src = NARRATION_BASE+clips[i]+".mp3";
-        var p = player.play(); if(p && p.catch) p.catch(function(){ if(me===run) stop(); });
+        var p = player.play(); if(p && p.catch) p.catch(function(err){ if(me!==run) return; stop(); if(src.onBlocked && err && err.name==="NotAllowedError") src.onBlocked(); });
       }, me); return;
     }
     if(!OK){ stop(); return; }
@@ -121,8 +121,19 @@ var Narr = (function(){
       var wsrc = {els:function(){ return n===0 ? [panel.querySelector("h1"), at] : [panel]; },
         clips:function(){ return [["home"],[GOOGLE_MODE?"setup-about-google":"setup-about"],["setup-sector"],["setup-stage"]][n]; }};
       screenBtn = bar(at, wsrc, {toggle:true});
-      /* The home page can't play by itself: browsers block sound until the learner has tapped something. */
-      if(screenBtn && n>0 && auto(wsrc)) start(wsrc, screenBtn);
+      /* The home page plays as soon as it loads. Most browsers block sound until the learner has tapped
+         something, so if it's blocked it starts on the first tap or key press anywhere on the page. */
+      if(n===0) wsrc.onBlocked = function(){
+        var b = screenBtn;
+        function go(e){
+          if(panel.hidden){ off(); return; }
+          if(e.target && e.target.closest && e.target.closest("button,a,input,label,select,textarea")) return;
+          off(); if(!btn && autoOn()) start(wsrc, b);
+        }
+        function off(){ document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true); }
+        document.addEventListener("pointerdown", go, true); document.addEventListener("keydown", go, true);
+      };
+      if(screenBtn && auto(wsrc)) start(wsrc, screenBtn);
     }
   };
 })();
