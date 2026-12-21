@@ -1,0 +1,694 @@
+"use strict";
+/* ================= STATE AND SAVING ================= */
+function freshState(){
+  return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
+    tasks:{}, taskTick:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
+    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{},
+    readAloud:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
+}
+var state = freshState();
+var SAVE_BASE = "digital-literacy-ai-v1";
+/* The content of the stage the learner has chosen, for example js/stage-l1.js. */
+function C(){ return STAGE_CONTENT[state.level] || STAGE_CONTENT.l1; }
+/* Google sign-in is on when a client ID is set in js/config.js. */
+var GOOGLE_MODE = !!(window.COURSE_CONFIG && COURSE_CONFIG.googleClientId);
+/* Each signed-in account gets its own saved progress, so shared computers don't mix learners up.
+   Each stage is saved separately too, so moving up a stage never overwrites the one before. */
+var PROFILE_KEYS=["sector","level","name","email","personCode","readAloud"];
+function saveKey(email){ email=(email===undefined?state.email:email)||""; return email ? SAVE_BASE+":"+email.toLowerCase() : SAVE_BASE; }
+function store(key,obj){ try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){} }
+function fetchSaved(key){ try{ return JSON.parse(localStorage.getItem(key)||"null"); }catch(e){ return null; } }
+function saveProgress(){
+  if(GOOGLE_MODE && !state.email) return;
+  var profile={}, progress={};
+  Object.keys(state).forEach(function(k){ (PROFILE_KEYS.indexOf(k)>=0?profile:progress)[k]=state[k]; });
+  store(saveKey(), profile);
+  if(state.level) store(saveKey()+"|"+state.level, progress);
+}
+function mergeIn(d){ if(!d) return; var f=freshState(); Object.keys(f).forEach(function(k){ if(d[k]!==undefined && d[k]!==null) state[k]=d[k]; }); }
+function loadProgress(email){
+  state=freshState();
+  var profile=fetchSaved(saveKey(email)); if(!profile) return false;
+  mergeIn(profile);
+  if(state.level && !STAGE_CONTENT[state.level]) state.level=null;
+  if(state.level) mergeIn(fetchSaved(saveKey(email)+"|"+state.level));
+  return true;
+}
+/* Move to another stage: keep who they are, and load anything they've already done there. */
+function switchStage(id){
+  if(state.level===id) return;
+  saveProgress();
+  var keep={}; PROFILE_KEYS.forEach(function(k){ keep[k]=state[k]; });
+  state=freshState(); PROFILE_KEYS.forEach(function(k){ state[k]=keep[k]; });
+  state.level=id; mergeIn(fetchSaved(saveKey()+"|"+id)); saveProgress();
+}
+function hasStarted(){
+  return !!(state.sector && state.level && (Object.keys(state.done).length>0 || Object.keys(state.pos).some(function(k){return state.pos[k]>0;}) || state.current>0));
+}
+/* Start again: wipe this learner's progress but keep who they are. */
+function clearProgress(){
+  var keep={name:state.name,email:state.email,personCode:state.personCode};
+  try{ localStorage.removeItem(saveKey()+"|"+state.level); localStorage.removeItem(saveKey()); }catch(e){}
+  state=freshState(); state.name=keep.name; state.email=keep.email; state.personCode=keep.personCode;
+  saveProgress();
+}
+
+/* ================= SMALL HELPERS ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function sector(){ return SECTORS.filter(function(s){return s.id===state.sector;})[0]; }
+function levelLabel(){ var l=STAGES.filter(function(x){return x.id===state.level;})[0]; return l?l.label:""; }
+function stageInfo(){ return STAGES.filter(function(x){return x.id===state.level;})[0]||{}; }
+function sectorBox(html,noLabel){ return '<div class="sector-box">'+(noLabel?'':'<b>In '+esc(sector().label)+':</b>')+html+'</div>'; }
+function figure(src,alt,caption){
+  return '<figure class="figure"><img src="'+src+'" width="1280" height="720" loading="lazy" alt="'+esc(alt)+'">'
+    +'<figcaption>'+caption+'</figcaption></figure>';
+}
+function flowDiagram(title,intro,steps){
+  return '<div class="diagram" role="group" aria-label="'+esc(title)+'"><h3>'+esc(title)+'</h3>'
+    +(intro?'<p style="margin:0;color:var(--muted)">'+intro+'</p>':"")
+    +'<ol class="flow">'+steps.map(function(st,i){
+        return '<li><span class="step-k">Step '+(i+1)+'</span><b>'+esc(st[0])+'</b><p>'+esc(st[1])+'</p></li>';
+      }).join("")+'</ol></div>';
+}
+function audioCard(tag,title,prompt,src,label,transcriptHtml){
+  return '<div class="audio-card"><span class="act-tag">'+esc(tag)+'</span><h3>'+esc(title)+'</h3>'
+    +'<p>'+prompt+'</p>'
+    +'<audio controls preload="none" src="'+src+'" aria-label="'+esc(label)+'"></audio>'
+    +'<details><summary>Read the transcript</summary><div class="transcript">'+transcriptHtml+'</div></details></div>';
+}
+
+/* ================= SELF-RATING ================= */
+function wireSelfRating(boxId,key,onChange){
+  var box=$(boxId); if(!box) return;
+  box.innerHTML=SELF_AREAS.map(function(h,i){
+    var btns=RATE_LABELS.map(function(l,v){
+      return '<button type="button" class="rate-btn" data-rate="'+i+'" data-val="'+v+'" aria-pressed="'+(state[key][i]===v)+'">'+l+'</button>';
+    }).join("");
+    return '<div class="rate-row"><div><b>'+esc(h)+'</b></div><div class="rate-btns" role="group" aria-label="'+esc(h)+'">'+btns+'</div></div>';
+  }).join("");
+  box.addEventListener("click",function(e){
+    var b=e.target.closest("[data-rate]"); if(!b) return;
+    var i=parseInt(b.getAttribute("data-rate"),10);
+    state[key][i]=parseInt(b.getAttribute("data-val"),10);
+    Array.prototype.forEach.call(box.querySelectorAll('[data-rate="'+i+'"]'),function(c){
+      c.setAttribute("aria-pressed", c===b?"true":"false");
+    });
+    saveProgress(); if(onChange) onChange();
+  });
+}
+function selfComplete(store){ return SELF_AREAS.every(function(_,i){return store[i]!==undefined;}); }
+
+/* ================= ACTIVITIES ================= */
+function picks(id){ if(!state.picks[id] || typeof state.picks[id]!=="object") state.picks[id]={}; return state.picks[id]; }
+/* Sort activity: one statement at a time. */
+function classifyActivity(id, intro, items){
+  return '<div class="activity" data-activity="'+id+'"><p class="act-intro">'+intro+'</p><div class="act-body"></div></div>';
+}
+var LAB_DO={yes:"Do it",no:"Don't do it",yesNote:"Do it.",noNote:"Don't do it.",item:"Statement"};
+function wireClassify(id, items, moduleId, labels){
+  var L=labels||LAB_DO;
+  var root=document.querySelector('[data-activity="'+id+'"]'); if(!root) return;
+  var body=root.querySelector(".act-body");
+  function firstOpen(){ var p=picks(id); for(var i=0;i<items.length;i++){ if(p[i]===undefined) return i; } return -1; }
+  function summary(){
+    var p=picks(id), right=items.filter(function(it,i){ return (p[i]==="pro")===it.pro; }).length;
+    body.innerHTML='<div class="result '+(right===items.length?"pass":"ok")+'"><b>You got '+right+' out of '+items.length+'.</b> '
+      +(right===items.length?"You got them all right.":"Have a look at the ones you missed below.")+'</div>'
+      +'<details class="review"'+(right<items.length?' open':'')+'><summary>See all '+items.length+'</summary>'
+      +items.map(function(it,i){ var c=(p[i]==="pro")===it.pro;
+        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+esc(it.text)+'</b></p><p>'+(it.pro?L.yesNote:L.noNote)+" "+esc(it.why)+'</p></div>'; }).join("")
+      +'</details>';
+    refreshGate();
+  }
+  function show(i){
+    var it=items[i], v=picks(id)[i];
+    body.innerHTML='<p class="q-count">'+L.item+' '+(i+1)+' of '+items.length+'</p>'
+      +'<div class="q-bar"><span style="width:'+Math.round(i/items.length*100)+'%"></span></div>'
+      +(it.kind?'<div class="mock-post"><b>'+esc(it.kind)+'</b><p class="statement">'+esc(it.text)+'</p></div>':'<p class="statement">'+esc(it.text)+'</p>')
+      +'<div class="choice-row"><button type="button" class="choice big" data-val="pro"><span aria-hidden="true">✓ </span>'+esc(L.yes)+'</button>'
+      +'<button type="button" class="choice big" data-val="not"><span aria-hidden="true">✕ </span>'+esc(L.no)+'</button></div>'
+      +'<div class="feedback" role="status"></div><div class="inner-next"></div>';
+    if(window.Narr) Narr.statement(id,i,body.querySelector(".statement"));
+    body.querySelector(".choice-row").addEventListener("click",function(e){
+      var b=e.target.closest(".choice"); if(!b || picks(id)[i]!==undefined) return;
+      var val=b.getAttribute("data-val"); picks(id)[i]=val; saveProgress();
+      var correct=(val==="pro")===it.pro;
+      Array.prototype.forEach.call(body.querySelectorAll(".choice"),function(c){ c.disabled=true; });
+      b.classList.add(correct?"picked-right":"picked-wrong");
+      var fb=body.querySelector(".feedback");
+      fb.className="feedback show "+(correct?"good":"warn");
+      fb.innerHTML="<b>"+(correct?"Right. ":"Not quite. ")+(labels?(it.pro?L.yesNote:L.noNote):(it.pro?"Do this.":"Don't do this."))+"</b> "+esc(it.why);
+      if(window.Narr) Narr.tryitFeedback(id,i,correct,it.pro,fb);
+      var last=i===items.length-1;
+      body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next one")+' →</button>';
+      body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });
+      body.querySelector(".inner-next button").focus();
+    });
+  }
+  var n=firstOpen(); if(n<0) summary(); else show(n);
+}
+/* Scenario: one question, three options. */
+function scenarioActivity(id, situation, options){
+  var html='<div class="activity" data-activity="'+id+'"><div class="scenario"><p>'+situation+'</p></div><div class="options">';
+  options.forEach(function(o,i){
+    html+='<button type="button" class="option" data-opt="'+i+'"><span class="letter">'+"ABCD"[i]+'</span>'+esc(o.text)+'</button>';
+  });
+  return html+'</div><div class="feedback" role="status"></div></div>';
+}
+function showScenarioPick(root, options, i){
+  Array.prototype.forEach.call(root.querySelectorAll(".option"),function(c){
+    c.classList.remove("picked-right","picked-wrong"); c.setAttribute("aria-pressed","false");
+  });
+  var btn=root.querySelector('[data-opt="'+i+'"]'); if(!btn) return;
+  btn.setAttribute("aria-pressed","true");
+  btn.classList.add(options[i].best?"picked-right":"picked-wrong");
+  var fb=root.querySelector(".feedback");
+  fb.className="feedback show "+(options[i].best?"good":"warn");
+  fb.innerHTML="<b>"+(options[i].best?"Good choice.":"Not the best choice.")+"</b> "+esc(options[i].why)
+    +(options[i].best?"":" Try another.");
+}
+function wireScenario(id, options, moduleId){
+  var root=document.querySelector('[data-activity="'+id+'"]'); if(!root) return;
+  if(typeof state.picks[id]==="number") showScenarioPick(root,options,state.picks[id]);
+  root.addEventListener("click",function(e){
+    var btn=e.target.closest(".option"); if(!btn) return;
+    state.picks[id]=parseInt(btn.getAttribute("data-opt"),10);
+    showScenarioPick(root,options,state.picks[id]); saveProgress();
+    if(window.Narr) Narr.scenarioFeedback(id,state.picks[id],options[state.picks[id]].best,root.querySelector(".feedback"));
+    checkModuleComplete(moduleId); refreshGate();
+  });
+}
+
+/* ================= MODULE COMPLETION ================= */
+var moduleRequirements={};
+function activityDone(req){
+  var p=state.picks[req.id];
+  if(p===undefined) return false;
+  if(typeof p==="number") return true;
+  return Object.keys(p).length>=req.count;
+}
+function taskDone(id){ return !!state.taskTick[id] && (state.tasks[id]||"").trim().length>=15; }
+function missingFor(moduleId){
+  var miss=[];
+  (moduleRequirements[moduleId]||[]).forEach(function(r){ if(!activityDone(r)) miss.push(r.id); });
+  if(!state.qcDone[moduleId]) miss.push("qc");
+  if(!taskDone(moduleId)) miss.push("task");
+  return miss;
+}
+function checkModuleComplete(moduleId){
+  if(!moduleId || moduleId==="final") return;
+  if(missingFor(moduleId).length===0) state.done[moduleId]=true; else delete state.done[moduleId];
+  saveProgress();
+  updateProgress();
+}
+
+/* ================= STANDARD SCREENS ================= */
+function introScreens(i){
+  var m=MODULES[i], o=C().outcomes[i], kw=(C().keywords||{})[m.id], out=[];
+  out.push({t:m.title, html:'<p class="point-text">'+RENDER_INTRO[i]+'</p>'
+    +(o?'<div class="outcome"><b>In this module you will learn to</b> '+esc(o)+'</div>':'')
+    +'<p class="muted">About '+m.mins+' minutes.</p>'});
+  if(i<7 && kw){
+    out.push({t:"Key words", html:'<div class="glossary">'+kw.map(function(g){
+      return '<div><b>'+esc(g[0])+'</b>'+esc(g[1])+'</div>';
+    }).join("")+'</div><p class="muted">If you come across any other new words, ask your tutor.</p>'});
+  }
+  return out;
+}
+function quickCheckScreens(i){
+  var id=MODULES[i].id, key="qc-"+id;
+  return C().quickChecks[i].map(function(item,qi){
+    return {t:"Check your learning", act:"qc", html:'<p class="q-count">Question '+(qi+1)+' of 2</p><p class="q-text">'+esc(item.q)+'</p>'
+      +'<div class="options" id="qcBox">'+item.options.map(function(o,oi){
+        return '<button type="button" class="option" data-opt="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>'; }).join("")
+      +'</div><div class="feedback" role="status" id="qcFb"></div>',
+      gate:function(){ return picks(key)[qi]===item.answer; },
+      wire:function(){
+        function show(oi){
+          Array.prototype.forEach.call($("qcBox").querySelectorAll(".option"),function(c){
+            c.classList.remove("picked-right","picked-wrong");
+            if(parseInt(c.getAttribute("data-opt"),10)===oi) c.classList.add(oi===item.answer?"picked-right":"picked-wrong");
+          });
+          var fb=$("qcFb"); fb.className="feedback show "+(oi===item.answer?"good":"warn");
+          fb.innerHTML=oi===item.answer?"<b>Correct.</b> "+esc(item.why):"<b>Not quite.</b> Have another go.";
+        }
+        if(picks(key)[qi]!==undefined) show(picks(key)[qi]);
+        $("qcBox").addEventListener("click",function(e){
+          var b=e.target.closest(".option"); if(!b) return;
+          var oi=parseInt(b.getAttribute("data-opt"),10); picks(key)[qi]=oi; show(oi);
+          if(window.Narr) Narr.checkFeedback(id,qi,oi===item.answer,$("qcFb"));
+          var all=C().quickChecks[i].every(function(it,n){ return picks(key)[n]===it.answer; });
+          if(all){ state.qcDone[id]=true; checkModuleComplete(id); }
+          saveProgress(); refreshGate();
+        });
+      }};
+  });
+}
+function taskScreens(i){
+  var id=MODULES[i].id, t=C().tasks[id], out=[];
+  out.push({t:"Do it for real", act:"task", html:'<div class="task-card"><h3>'+esc(t.title)+' <span class="muted">('+esc(t.time)+')</span></h3><ol>'
+    +t.steps().map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ol></div>'
+    +'<label class="tick-row"><input type="checkbox" id="taskTick"'+(state.taskTick[id]?' checked':'')+'> <span>I\'ve done this</span></label>'
+    +'<label class="f" for="taskText">'+esc(t.record)+'</label>'
+    +'<div class="starters"><b>Need a start?</b> '+esc(t.start)+'</div>'
+    +'<textarea id="taskText" placeholder="Write a few sentences">'+esc(state.tasks[id]||"")+'</textarea>'
+    +'<p class="muted" id="taskNote" role="status"></p>',
+    wire:function(){
+      function note(){ $("taskNote").textContent=taskDone(id)?"Saved. This goes on your record.":"Saves as you type. You can carry on and come back, but you'll need this for your certificate."; }
+      $("taskTick").addEventListener("change",function(){ state.taskTick[id]=this.checked; checkModuleComplete(id); note(); });
+      $("taskText").addEventListener("input",function(){ state.tasks[id]=this.value; checkModuleComplete(id); note(); });
+      note();
+    }});
+  if(C().extras && C().extras[id]) out.push({t:"Want a bit more? (optional)", html:'<p class="point-text">'+esc(C().extras[id])+'</p>'
+    +'<textarea data-stretch="'+id+'" aria-label="Your notes" placeholder="Optional">'+esc(state.stretch[id]||"")+'</textarea>',
+    wire:function(){ var el=document.querySelector("[data-stretch]"); el.addEventListener("input",function(){ state.stretch[id]=el.value; saveProgress(); }); }});
+  return out;
+}
+function summaryScreen(i){
+  var id=MODULES[i].id, list=C().summary(id, sector());
+  return {t:"What you've learned", html:"<ul class='summary-list'>"
+    +list.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul>"};
+}
+function completeScreen(i){
+  var id=MODULES[i].id;
+  return {t:"Module "+(i+1)+" complete", done:true, html:'<div id="completeArea"></div>', wire:function(){
+    var miss=missingFor(id), area=$("completeArea");
+    if(miss.length){
+      area.innerHTML='<p class="point-text">Nearly there. Go back and finish:</p><ul class="checklist">'
+        +miss.map(function(x){ return '<li>○ '+esc(C().activityNames[x]||x)+' <button type="button" class="btn secondary small" data-jump="'+x+'">Go there</button></li>'; }).join("")+'</ul>';
+      area.addEventListener("click",function(e){
+        var b=e.target.closest("[data-jump]"); if(!b) return;
+        var x=b.getAttribute("data-jump"), idx=currentScreens.findIndex(function(sc){return sc.act===x;});
+        if(idx>=0){ state.pos[id]=idx; renderScreen(); }
+      });
+      $("nextBtn").hidden=true;
+      return;
+    }
+    var links=C().links[i]||[];
+    area.innerHTML='<div class="done-badge">✓</div><p class="point-text" style="text-align:center">Well done. You have finished Module '+(i+1)+'.</p>'
+      +(links.length?'<div class="more"><b>Want to know more? (optional)</b><ul>'+links.map(function(l){
+        return '<li><a href="'+l.url+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a> <span class="muted">('+esc(l.src)+')</span></li>'; }).join("")+'</ul></div>':'');
+  }};
+}
+
+/* ================= BUILDING A MODULE'S SCREENS ================= */
+var RENDER_INTRO=[];
+function buildScreens(i){
+  var m=MODULES[i];
+  if(m.id==="final") return finalScreens();
+  var r=C().render[m.id]();
+  RENDER_INTRO[i]=r.intro;
+  return [].concat(introScreens(i), r.screens, [summaryScreen(i)], quickCheckScreens(i), taskScreens(i), [completeScreen(i)]);
+}
+
+/* ================= COURSE PLAYER ================= */
+var currentScreens=[];
+function showModule(i, screen){
+  state.current=i;
+  currentScreens=buildScreens(i);
+  var n=currentScreens.length;
+  if(screen===undefined) screen=state.pos[MODULES[i].id]||0;
+  if(screen==="last") screen=n-1;
+  screen=Math.max(0,Math.min(n-1,screen));
+  state.pos[MODULES[i].id]=screen;
+  closeMenu();
+  renderScreen();
+}
+function refreshGate(){
+  var nb=$("nextBtn"); if(!nb) return;
+  var sc=currentScreens[state.pos[MODULES[state.current].id]];
+  var open=!sc.gate || sc.gate();
+  nb.hidden=!open;
+  var hint=$("gateHint"); if(hint) hint.hidden=open;
+}
+function renderScreen(){
+  var i=state.current, m=MODULES[i], k=state.pos[m.id], n=currentScreens.length, sc=currentScreens[k];
+  var isLast=k===n-1;
+  var nextLabel = !isLast ? "Next" : (i<6 ? "Start Module "+(i+2) : (i===6 ? "Go to the final check" : ""));
+  if(window.Narr) Narr.stop();
+  var html='<div class="screen-top"><span>'+(i<7?("Module "+(i+1)+" of 7"):"Final check")+'</span><span>'+(k+1)+' / '+n+'</span></div>'
+    +'<div class="q-bar thin"><span style="width:'+Math.round((k+1)/n*100)+'%"></span></div>'
+    +'<h2 id="screenTitle" tabindex="-1">'+esc(sc.t)+'</h2>'
+    +'<div class="screen-body">'+sc.html+'</div>'
+    +'<div class="mod-nav">'
+    +((k>0||i>0)?'<button type="button" class="btn secondary" id="backBtn">← Back</button>':'<span></span>')
+    +'<span class="gate-hint muted" id="gateHint" hidden>Answer to continue</span>'
+    +(nextLabel?'<button type="button" class="btn" id="nextBtn">'+nextLabel+' →</button>':'<span></span>')
+    +'</div>';
+  $("moduleMain").innerHTML=html;
+  if(sc.wire) sc.wire();
+  if(window.Narr) Narr.onScreen(m.id, sc);
+  refreshGate();
+  if($("backBtn")) $("backBtn").addEventListener("click",function(){
+    if(k>0){ state.pos[m.id]=k-1; saveProgress(); renderScreen(); }
+    else showModule(i-1,"last");
+  });
+  if($("nextBtn")) $("nextBtn").addEventListener("click",function(){
+    if(!isLast){ state.pos[m.id]=k+1; saveProgress(); renderScreen(); return; }
+    showModule(i+1,0);
+  });
+  updateProgress(); saveProgress();
+  window.scrollTo({top:0,left:0,behavior:"instant"});
+  var t=$("screenTitle"); if(t) t.focus({preventScroll:true});
+}
+
+/* ================= SIDEBAR ================= */
+function buildNav(){
+  $("navList").innerHTML=MODULES.map(function(m,i){
+    return '<li><button type="button" class="nav-btn" data-nav="'+i+'"><span class="tick">'+(i<7?i+1:"★")+'</span><span>'+esc(m.title)+'</span></button></li>';
+  }).join("");
+}
+function updateProgress(){
+  var doneCount=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
+  var pct=Math.round(doneCount/7*100);
+  $("progressFill").style.width=pct+"%";
+  $("progressBar").setAttribute("aria-valuenow",pct);
+  $("progressNote").textContent=doneCount+" of 7 modules complete";
+  $("sideWho").textContent=(state.name?state.name+" · ":"")+(sector()?sector().label:"")+" · "+levelLabel();
+  Array.prototype.forEach.call($("navList").querySelectorAll(".nav-btn"),function(b,i){
+    var d=i<7?state.done[MODULES[i].id]:state.done.final;
+    b.classList.toggle("current",i===state.current);
+    b.classList.toggle("done",!!d);
+    b.querySelector(".tick").textContent=d?"✓":(i<7?i+1:"★");
+  });
+  $("barTitle").textContent=MODULES[state.current].title;
+}
+function closeMenu(){ var sd=$("side"); if(sd){ sd.classList.remove("open"); $("menuToggle").setAttribute("aria-expanded","false"); } }
+
+/* ================= FINAL CHECK ================= */
+function finalScreens(){
+  RENDER_INTRO[7]="";
+  return [
+    {t:"The final check", html:'<p class="point-text">This is the last part. There are fourteen questions, two from each module, and you need '+PASS_MARK+' right to pass.</p>'
+      +'<ul class="check-visual"><li>One question at a time</li><li>You can only answer each question once</li><li>If you don&#39;t pass, you&#39;ll see which modules to look at again, then get a new set of questions</li></ul>'},
+    {t:"Final check", act:"quiz", html:'<div id="quizArea"></div>', wire:renderQuiz,
+      gate:function(){ return state.quizScore!==null && state.quizScore>=PASS_MARK; }},
+    {t:"Rate yourself again", html:'<p>The same five areas as at the start. Be honest.</p><div id="selfEndBox"></div>',
+      act:"selfEnd", wire:function(){ wireSelfRating("selfEndBox","selfEnd",refreshGate); }, gate:function(){ return selfComplete(state.selfEnd); }},
+    {t:"Choose three commitments", act:"pledges", html:pledgeHtml(), wire:wirePledges, gate:function(){ return state.pledges.length===3; }},
+    {t:"Your certificate", html:'<div id="certArea"></div>', wire:renderCertificate}
+  ];
+}
+function currentQuiz(){ var Q=C().quiz; return Q[(state.quizForm||0)%Q.length]; }
+function renderQuiz(){
+  var Q=currentQuiz(), area=$("quizArea"), n=Object.keys(state.quizAnswers).length;
+  if(n<Q.length){
+    var qi=n, item=Q[qi];
+    area.innerHTML='<p class="q-count">Question '+(qi+1)+' of '+Q.length+' <span class="muted">· from Module '+(item.mod+1)+'</span></p>'
+      +'<div class="q-bar"><span style="width:'+Math.round(qi/Q.length*100)+'%"></span></div>'
+      +'<p class="q-text">'+esc(item.q)+'</p><div class="options">'
+      +item.options.map(function(o,oi){return '<button type="button" class="option" data-quiz="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>';}).join("")
+      +'</div>';
+    if(window.Narr) Narr.quizQuestion(state.quizForm||0, qi, area.querySelector(".q-text"));
+    area.querySelector(".options").addEventListener("click",function(e){
+      var b=e.target.closest("[data-quiz]"); if(!b) return;
+      state.quizAnswers[qi]=parseInt(b.getAttribute("data-quiz"),10);
+      saveProgress(); renderQuiz();
+    });
+    refreshGate();
+    return;
+  }
+  var right=Object.keys(state.quizAnswers).filter(function(k){return state.quizAnswers[k]===Q[k].answer;}).length;
+  state.quizScore=right; saveProgress(); refreshGate();
+  if(right>=PASS_MARK){
+    area.innerHTML='<div class="result pass"><b>You passed: '+right+' out of '+Q.length+'.</b> Well done.</div>'
+      +'<details class="review"><summary>See all the answers</summary>'
+      +Q.map(function(item,qi){
+        var c=state.quizAnswers[qi]===item.answer;
+        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+(qi+1)+'. '+esc(item.q)+'</b></p><p>'+(c?"✓ ":"✕ ")+'Answer: '+esc(item.options[item.answer])+'</p><p class="muted">'+esc(item.why)+'</p></div>';
+      }).join("")+'</details>';
+    if(window.Narr) Narr.quizResult(true, area.querySelector(".result"));
+  } else {
+    var missed={};
+    Q.forEach(function(item,qi){ if(state.quizAnswers[qi]!==item.answer) missed[item.mod]=true; });
+    area.innerHTML='<div class="result fail"><b>'+right+' out of '+Q.length+'. Not quite this time.</b> You need '+PASS_MARK+' to pass.</div>'
+      +'<p>Have another look at these modules:</p><div class="revisit">'
+      +Object.keys(missed).map(function(m){return '<button type="button" class="btn secondary" data-nav="'+m+'">Module '+(parseInt(m,10)+1)+': '+esc(MODULES[m].title)+'</button>';}).join("")
+      +'</div><p>When you&#39;re ready, try again with a different set of questions.</p>'
+      +'<button type="button" class="btn" id="retakeBtn">Try again with new questions</button>';
+    if(window.Narr) Narr.quizResult(false, area.querySelector(".result"));
+    $("retakeBtn").addEventListener("click",function(){
+      state.quizAnswers={}; state.quizScore=null; state.quizAttempts=(state.quizAttempts||0)+1;
+      state.quizForm=((state.quizForm||0)+1)%C().quiz.length; saveProgress(); renderScreen();
+    });
+  }
+}
+function pledgeHtml(){
+  return '<p>Pick the three that will make the biggest difference for you.</p>'
+    +'<div class="pledge-grid" id="pledgeGrid">'+C().pledges.map(function(p,i){
+      return '<button type="button" class="pledge" data-pledge="'+i+'" aria-pressed="'+(state.pledges.indexOf(i)>=0)+'">'+esc(p)+'</button>';
+    }).join("")+'</div><p class="score-line" id="pledgeCount" role="status">'+state.pledges.length+' of 3 chosen</p>';
+}
+function wirePledges(){
+  $("pledgeGrid").addEventListener("click",function(e){
+    var btn=e.target.closest("[data-pledge]"); if(!btn) return;
+    var i=parseInt(btn.getAttribute("data-pledge"),10), at=state.pledges.indexOf(i);
+    if(at>=0){ state.pledges.splice(at,1); btn.setAttribute("aria-pressed","false"); }
+    else if(state.pledges.length<3){ state.pledges.push(i); btn.setAttribute("aria-pressed","true"); }
+    else { $("pledgeCount").textContent="You already have three. Tap one you've chosen to swap it."; return; }
+    $("pledgeCount").textContent=state.pledges.length+" of 3 chosen"+(state.pledges.length===3?". Done.":"");
+    saveProgress(); refreshGate();
+  });
+}
+function certChecks(){
+  var modulesDone=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
+  return [
+    {ok:modulesDone===7, label:"Complete all 7 modules ("+modulesDone+" of 7 done)",
+     go:modulesDone<7?MODULES.slice(0,7).findIndex(function(m){return !state.done[m.id];}):null, act:"last"},
+    {ok:state.quizScore!==null && state.quizScore>=PASS_MARK, label:"Pass the final check", go:7, act:"quiz"},
+    {ok:selfComplete(state.selfStart), label:"Rate yourself at the start of Module 1", go:0, act:"selfStart"},
+    {ok:selfComplete(state.selfEnd), label:"Rate yourself at the end", go:7, act:"selfEnd"},
+    {ok:state.pledges.length===3, label:"Choose three commitments", go:7, act:"pledges"}
+  ];
+}
+function jumpTo(mod, act){
+  if(act==="last"){ showModule(mod,"last"); return; }
+  state.current=mod; currentScreens=buildScreens(mod);
+  var idx=currentScreens.findIndex(function(sc){return sc.act===act;});
+  showModule(mod, idx<0?0:idx);
+}
+/* The passport: this stage stamped, and what the next stage adds. */
+function passportHtml(){
+  var at=STAGES.findIndex(function(x){return x.id===state.level;}), next=STAGES[at+1];
+  return '<section class="passport no-print"><h3>Your passport</h3><ol class="stamps">'+STAGES.map(function(x,i){
+      var got=i===at; return '<li class="'+(got?"got":"")+'"><span>'+(got?"✓":"")+'</span>'+esc(x.label)+(got?'<em class="sr"> (done)</em>':'')+'</li>'; }).join("")+'</ol>'
+    +(next?'<h4>Next: '+esc(next.label)+'</h4><ul>'+["m1","m3","m5"].map(function(id){ return '<li>'+esc(PROGRESSION[id][at+1])+'</li>'; }).join("")+'</ul>':'')+'</section>';
+}
+function renderCertificate(){
+  var area=$("certArea"), checks=certChecks(), all=checks.every(function(c){return c.ok;});
+  if(!all){
+    if(state.done.final){ delete state.done.final; saveProgress(); updateProgress(); }
+    area.innerHTML='<p>Your certificate appears here when everything below is ticked.</p><ul class="checklist">'
+      +checks.map(function(c,ci){ return '<li class="'+(c.ok?"done":"")+'">'+(c.ok?"✓ ":"○ ")+esc(c.label)
+        +(c.ok||c.go===null?'':' <button type="button" class="btn secondary small" data-fix="'+ci+'">Go there</button>')+'</li>'; }).join("")+'</ul>';
+    area.addEventListener("click",function(e){
+      var b=e.target.closest("[data-fix]"); if(!b) return;
+      var c=checks[parseInt(b.getAttribute("data-fix"),10)];
+      jumpTo(c.go, c.act);
+    });
+    return;
+  }
+  state.done.final=true; saveProgress(); updateProgress();
+  var s=sector();
+  if(!state.completedOn){ var now=new Date(); state.completedOn=now.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); state.completedISO=now.toISOString().slice(0,10); }
+  if(window.Badge) Badge.ensureCredential();
+  saveProgress();
+  var today=state.completedOn;
+  var name=state.name||"";
+  area.innerHTML='<p class="lead">Congratulations. You have finished the '+esc(levelLabel())+' stage.</p>'
+    +'<div class="print-area"><div class="certificate" role="img" aria-label="Certificate of Completion for '+esc(name||"you")+', '+esc(COURSE_NAME)+', '+esc(s.label)+', '+esc(levelLabel())+', '+today+'">'
+    +'<div class="cf-inner">'
+    +'<img class="cf-logo" src="assets/images/cowc-logo.png" alt="City of Wolverhampton College">'
+    +'<div class="cf-title">Certificate of Completion</div>'
+    +'<div class="cf-small">This is to certify that</div>'
+    +'<div class="cf-name">'+(name?esc(name):'Your name')+'</div>'
+    +'<div class="cf-small">has completed the '+esc(levelLabel())+' stage of</div>'
+    +'<div class="cf-course">'+esc(COURSE_NAME)+'</div>'
+    +'<div class="cf-meta">'+esc(s.label)+' &middot; '+esc(levelLabel())+'</div>'
+    +'<div class="cf-habits"><span>Devices</span><span>Creating</span><span>Communicating</span><span>Transacting</span><span>Safety</span></div>'
+    +'<div class="cf-foot">'
+    +'<div class="cf-sign"><div class="cf-val">'+today+'</div><div class="cf-line"></div><div class="cf-lab">Date</div></div>'
+    +'<div class="cf-seal"><div><b>Passed</b><span>Final check</span><span>'+state.quizScore+' / 14</span></div></div>'
+    +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
+    +'</div>'+'<div class="cf-id">'+(state.credentialId?'Credential ID '+esc(state.credentialId)+' &middot; ':'')+'A college programme. Not an Essential Digital Skills qualification.</div>'+'</div></div>'
+    +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
+    +SELF_AREAS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].toLowerCase()+' at the end'+'</li>';}).join("")
+    +'</ul><h3>What I did</h3>'
+    +MODULES.slice(0,7).map(function(m,i){
+      var r=(state.tasks[m.id]||"").trim();
+      return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(r?esc(r).replace(/\n/g,"<br>"):'<span class="muted">Nothing written</span>')+'</p></div>';
+    }).join("")+'</div></div>'
+    +passportHtml()
+    +'<div id="sharePanel"></div>'
+    +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
+    +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save as PDF</button></div>'
+    +'<p class="muted">Show your certificate to your tutor. Keep your three commitments somewhere you will see them, and look back at them at half-term.</p>';
+  if($("certName")) $("certName").addEventListener("change",function(){ state.name=this.value.trim(); saveProgress(); renderCertificate(); updateProgress(); });
+  $("printBtn").addEventListener("click",function(){ window.print(); });
+  if(window.Badge) Badge.renderShare($("sharePanel"));
+}
+
+/* ================= GOOGLE SIGN-IN ================= */
+function decodeJwt(token){
+  try{
+    var part=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    while(part.length%4) part+="=";
+    return JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(part),function(c){
+      return "%"+("00"+c.charCodeAt(0).toString(16)).slice(-2); }).join("")));
+  }catch(e){ return null; }
+}
+function onGoogleSignIn(resp){
+  var p=decodeJwt(resp && resp.credential), msg=$("signInMsg");
+  if(!p || !p.email){ msg.textContent="Sign-in didn't work. Please try again."; msg.hidden=false; return; }
+  var dom=(COURSE_CONFIG.allowedDomain||"").toLowerCase().replace(/^@/,"");
+  var email=String(p.email).toLowerCase();
+  if(dom && (p.hd||"").toLowerCase()!==dom && email.slice(-(dom.length+1))!=="@"+dom){
+    msg.textContent="Please sign in with your college Google account (ending @"+dom+").";
+    msg.hidden=false;
+    if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
+    return;
+  }
+  msg.hidden=true;
+  loadProgress(email);
+  state.email=email;
+  if(!state.name) state.name=p.name||"";
+  saveProgress();
+  showSignedIn();
+}
+function showSignedIn(){
+  var signed=!!state.email;
+  $("googleBlock").hidden=signed;
+  $("signedInBlock").hidden=!signed;
+  $("detailsBlock").hidden=!signed;
+  $("nameBlock").hidden=true;
+  if(signed){
+    $("whoName").textContent=state.name||state.email;
+    $("whoEmail").textContent=state.name?"("+state.email+")":"";
+    $("personCode").value=state.personCode||"";
+  }
+  var resume=signed && hasStarted();
+  $("resumeHere").hidden=!resume;
+  if(resume){
+    var doneCount=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
+    $("resumeHereText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name.split(" ")[0]):"")+".</b> You've done "+doneCount+" of 7 modules.";
+    $("detailsBlock").hidden=true;
+  }
+  $("sideSignOut").hidden=!signed;
+  refreshStart();
+  $("wiz1Next").hidden=resume;
+}
+function signOut(){
+  if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
+  state=freshState();
+  showWelcome();
+}
+function setUpGoogle(){
+  $("wiz1Title").textContent="Sign in";
+  $("googleBlock").hidden=false; $("detailsBlock").hidden=true; $("signedInBlock").hidden=true;
+  var sc=document.createElement("script");
+  sc.src="https://accounts.google.com/gsi/client"; sc.async=true; sc.defer=true;
+  sc.onload=function(){
+    var opts={client_id:COURSE_CONFIG.googleClientId, callback:onGoogleSignIn, auto_select:false, cancel_on_tap_outside:true};
+    if(COURSE_CONFIG.allowedDomain) opts.hd=COURSE_CONFIG.allowedDomain.replace(/^@/,"");
+    google.accounts.id.initialize(opts);
+    google.accounts.id.renderButton($("gsiButton"),{theme:"filled_blue",size:"large",shape:"pill",text:"signin_with",width:280});
+  };
+  sc.onerror=function(){
+    var msg=$("signInMsg");
+    msg.textContent="Google sign-in couldn't load. Check your internet connection and refresh the page.";
+    msg.hidden=false;
+  };
+  document.head.appendChild(sc);
+}
+
+/* ================= WELCOME (one step at a time) ================= */
+function wizTo(n){
+  for(var i=0;i<4;i++) $("wiz"+i).hidden=(i!==n);
+  window.scrollTo({top:0,left:0,behavior:"instant"});
+  var h=$("wiz"+n).querySelector("h1,h2"); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+  if(window.Narr) Narr.onWizard(n);
+  if(n===1){ if(!GOOGLE_MODE) $("learnerName").focus(); else if(state.email && !$("detailsBlock").hidden) $("personCode").focus(); }
+}
+function showWelcome(){
+  $("course").hidden=true; $("welcome").hidden=false;
+  $("learnerName").value=state.name||"";
+  $("personCode").value=state.personCode||"";
+  if(GOOGLE_MODE) showSignedIn();
+  $("saveNote").textContent=COURSE_CONFIG.credentialEndpoint ? "Your progress is kept in this browser. When you finish, your name, email, person code, sector, stage, score and completion date are sent to the college's completions list." : "Your details and progress are kept in this browser. Your name goes on your certificate.";
+  $("sectorGrid").innerHTML=SECTORS.map(function(s){
+    return '<button type="button" class="sector" data-sector="'+s.id+'" aria-pressed="'+(state.sector===s.id)+'">'
+      +'<span class="mono">'+s.mono+'</span><span><b>'+esc(s.label)+'</b><span>'+esc(s.sub)+'</span></span></button>';
+  }).join("");
+  $("levelGrid").innerHTML=STAGES.map(function(l){
+    return '<button type="button" class="level" data-level="'+l.id+'"'+(l.ready?'':' disabled')+' aria-pressed="'+(state.level===l.id)+'"><b>'+esc(l.label)+(l.ready?'':' <i>Coming soon</i>')+'</b><span>'+esc(l.sub)+'</span></button>';
+  }).join("");
+  var canResume=!GOOGLE_MODE && hasStarted();
+  $("resumeBanner").hidden=!canResume; $("freshStart").hidden=canResume;
+  if(canResume){
+    var doneCount=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
+    $("resumeText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name):"")+".</b> "+doneCount+" of 7 modules done.";
+  }
+  refreshStart(); wizTo(0);
+}
+function refreshStart(){
+  var who=GOOGLE_MODE ? !!state.email : true;
+  $("wiz1Next").disabled=!(who && (state.personCode||"").trim());
+  $("sectorNext").disabled=!state.sector;
+  $("startBtn").disabled=!(state.sector && state.level);
+}
+function startCourse(){
+  $("welcome").hidden=true; $("course").hidden=false; if(window.Narr) Narr.stop();
+  buildNav(); showModule(state.current||0);
+}
+function init(){
+  if(GOOGLE_MODE) setUpGoogle(); else loadProgress();
+  $("beginBtn").addEventListener("click",function(){ wizTo(1); });
+  $("welcome").addEventListener("click",function(e){
+    var b=e.target.closest("[data-wiz]"); if(!b || b.disabled) return;
+    wizTo(parseInt(b.getAttribute("data-wiz"),10));
+  });
+  $("learnerName").addEventListener("keydown",function(e){ if(e.key==="Enter") $("personCode").focus(); });
+  $("personCode").addEventListener("input",function(){ state.personCode=this.value.trim(); saveProgress(); refreshStart(); });
+  $("personCode").addEventListener("keydown",function(e){ if(e.key==="Enter" && !$("wiz1Next").disabled) wizTo(2); });
+  $("signOutBtn").addEventListener("click",signOut);
+  $("sideSignOut").addEventListener("click",function(){ saveProgress(); signOut(); });
+  $("resumeHereBtn").addEventListener("click",startCourse);
+  $("restartHereBtn").addEventListener("click",function(){ clearProgress(); showSignedIn(); wizTo(1); });
+  $("sectorGrid").addEventListener("click",function(e){
+    var b=e.target.closest("[data-sector]"); if(!b) return;
+    state.sector=b.getAttribute("data-sector");
+    Array.prototype.forEach.call(this.children,function(c){c.setAttribute("aria-pressed",c===b?"true":"false");});
+    refreshStart(); saveProgress();
+  });
+  $("levelGrid").addEventListener("click",function(e){
+    var b=e.target.closest("[data-level]"); if(!b) return;
+    if(b.disabled) return; switchStage(b.getAttribute("data-level"));
+    Array.prototype.forEach.call(this.children,function(c){c.setAttribute("aria-pressed",c===b?"true":"false");});
+    refreshStart(); saveProgress();
+  });
+  $("learnerName").addEventListener("input",function(){ state.name=this.value.trim(); saveProgress(); });
+  $("startBtn").addEventListener("click",startCourse);
+  $("resumeBtn").addEventListener("click",startCourse);
+  $("resumeClear").addEventListener("click",function(){ clearProgress(); showWelcome(); });
+  $("changeBtn").addEventListener("click",function(){ saveProgress(); showWelcome(); wizTo(2); });
+  $("navList").addEventListener("click",function(e){
+    var b=e.target.closest("[data-nav]"); if(!b) return;
+    showModule(parseInt(b.getAttribute("data-nav"),10));
+  });
+  $("moduleMain").addEventListener("click",function(e){
+    var b=e.target.closest(".revisit [data-nav]"); if(!b) return;
+    showModule(parseInt(b.getAttribute("data-nav"),10),0);
+  });
+  $("menuToggle").addEventListener("click",function(){
+    var open=$("side").classList.toggle("open");
+    this.setAttribute("aria-expanded",open?"true":"false");
+  });
+  document.addEventListener("play",function(e){
+    if(e.target && e.target.tagName==="AUDIO"){
+      Array.prototype.forEach.call(document.querySelectorAll("audio"),function(a){ if(a!==e.target && !a.paused) a.pause(); });
+    }
+  },true);
+  showWelcome();
+}
+if($("welcome")) init();

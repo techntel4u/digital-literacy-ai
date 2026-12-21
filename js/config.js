@@ -1,0 +1,38 @@
+"use strict";
+/* Course settings.
+   googleClientId: the OAuth client ID (type "Web application") from Google Cloud Console,
+                   with https://techntel4u.github.io added as an authorised JavaScript origin.
+   allowedDomain:  the college's Google Workspace domain for student accounts, without the @.
+   While googleClientId is empty, the course asks for the learner's name instead of signing in. */
+var COURSE_CONFIG = {
+  googleClientId: "",
+  allowedDomain: "",
+  /* Which apps students use: "google" (Google Drive and Docs) or "microsoft" (OneDrive and Word).
+     Changing this one word updates the instructions in every practical task. */
+  platform: "google",
+  /* Link to the college's AI rules for students. While empty, learners are told to ask their tutor. */
+  aiPolicyUrl: "",
+  /* Completion record and badge checking (see apps-script/README.md). */
+  credentialEndpoint: "",
+  linkedinOrgId: "",
+  siteUrl: "https://techntel4u.github.io/digital-literacy-ai/"
+};
+var PLATFORMS = {
+  google: {drive:"Google Drive", doc:"Google Doc", sheet:"Google Sheets",
+    rename:"Right-click the file and choose Rename. On a phone, tap the three dots next to it.",
+    versions:"Open a document on a computer, then choose File, Version history, See version history.",
+    bin:"Deleted files stay in the Bin for 30 days.",
+    heading:"Click on your title. In the box that says 'Normal text', choose Heading 1.",
+    alt:"Right-click a picture and choose Alt text. Write one sentence that says what it shows.",
+    share:"Open the file and choose Share. Look at the list of people, then at 'General access'.",
+    restrict:"If it says 'Anyone with the link', change it to 'Restricted' unless you have a good reason."},
+  microsoft: {drive:"OneDrive", doc:"Word document", sheet:"Excel",
+    rename:"Right-click the file and choose Rename. On a phone, tap the three dots next to it.",
+    versions:"Find the file in OneDrive on the web, right-click it and choose Version history.",
+    bin:"Deleted files go to the Recycle bin, and you can restore them from there for a while.",
+    heading:"Click on your title. On the Home tab, open Styles and choose Heading 1.",
+    alt:"Right-click a picture and choose the Alt Text option. Write one sentence that says what it shows.",
+    share:"Open the file and choose Share, then open the settings for the link.",
+    restrict:"If it says 'Anyone with the link', change it to people you choose unless you have a good reason."}
+};
+function P(){ return PLATFORMS[COURSE_CONFIG.platform] || PLATFORMS.google; }

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Digital Literacy in the Age of AI | City of Wolverhampton College</title>
+<link rel="stylesheet" href="css/styles.css?v=20261221a" />
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= WELCOME (one step at a time) ================= -->
+<section id="welcome">
+  <div class="wiz hero-card" id="wiz0">
+    <img src="assets/images/hero.webp" width="1280" height="720" alt="Six learners of different ages around a table, checking a laptop answer against printed charts" />
+    <div class="hero-text">
+      <div class="dept">City of Wolverhampton College<br>Digital Progression Passport</div>
+      <h1>Digital Literacy in the Age of AI</h1>
+      <p class="hero-sub">The digital skills you need at college and at work. Each year you move up a stage and learn something new.</p>
+      <div class="facts">
+        <span class="fact">7 short modules</span>
+        <span class="fact" id="factTime">About 2 hours</span>
+        <span class="fact">Certificate at the end</span>
+      </div>
+      <div id="resumeBanner" hidden>
+        <p id="resumeText"></p>
+        <div class="final-actions">
+          <button type="button" class="btn amber" id="resumeBtn">Carry on →</button>
+          <button type="button" class="btn ghost" id="resumeClear">Start again</button>
+        </div>
+      </div>
+      <div class="final-actions" id="freshStart">
+        <button type="button" class="btn amber big" id="beginBtn">Start course →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wiz panel" id="wiz1" hidden>
+    <p class="wiz-step">Getting started · 1 of 3</p>
+    <h2 id="wiz1Title">About you</h2>
+
+    <div id="googleBlock" hidden>
+      <p class="muted">Sign in with your college Google account. Your progress is saved to your account on this computer.</p>
+      <div id="gsiButton"></div>
+      <div class="feedback warn" id="signInMsg" role="alert" hidden></div>
+    </div>
+    <div id="signedInBlock" hidden>
+      <p class="signed-in">Signed in as <b id="whoName"></b> <span class="muted" id="whoEmail"></span>
+        <button type="button" class="link-btn" id="signOutBtn">Not you? Sign out</button></p>
+    </div>
+
+    <div id="resumeHere" class="resume-here" hidden>
+      <p id="resumeHereText"></p>
+      <div class="final-actions">
+        <button type="button" class="btn amber" id="resumeHereBtn">Carry on →</button>
+        <button type="button" class="btn secondary" id="restartHereBtn">Start again</button>
+      </div>
+    </div>
+
+    <div id="detailsBlock">
+      <label class="f" id="nameBlock">Your name <small>It goes on your certificate.</small>
+        <input type="text" id="learnerName" autocomplete="name" placeholder="Your name" />
+      </label>
+      <label class="f" id="codeBlock">Your person code <small>Ask your tutor if you're not sure what it is.</small>
+        <input type="text" id="personCode" autocomplete="off" spellcheck="false" placeholder="Person code" />
+      </label>
+      <p class="muted small-print" id="saveNote"></p>
+    </div>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="0">← Back</button><button type="button" class="btn" data-wiz="2" id="wiz1Next" disabled>Next →</button></div>
+  </div>
+
+  <div class="wiz panel" id="wiz2" hidden>
+    <p class="wiz-step">Getting started · 2 of 3</p>
+    <h2>Which sector are you going into?</h2>
+    <p class="muted">Some of your examples will come from this sector.</p>
+    <div class="sector-grid" id="sectorGrid" role="group" aria-label="Choose your sector"></div>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="1">← Back</button><button type="button" class="btn" data-wiz="3" id="sectorNext" disabled>Next →</button></div>
+  </div>
+
+  <div class="wiz panel" id="wiz3" hidden>
+    <p class="wiz-step">Getting started · 3 of 3</p>
+    <h2>Which stage are you on?</h2>
+    <p class="muted">Pick the level of your main course. If you're not sure, ask your tutor.</p>
+    <div class="level-grid" id="levelGrid" role="group" aria-label="Choose your level"></div>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="2">← Back</button><button type="button" class="btn amber" id="startBtn" disabled>Start Module 1 →</button></div>
+  </div>
+</section>
+
+<!-- ================= COURSE ================= -->
+<section id="course" hidden>
+  <header class="topbar" id="side">
+    <div class="tb-row">
+      <div class="tb-text"><div class="tb-title" id="barTitle"></div><div class="tb-who" id="sideWho"></div></div>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="sideBody">Menu ▾</button>
+    </div>
+    <div class="side-body" id="sideBody">
+      <div class="progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="progress-note" id="progressNote"></p>
+      <ul class="nav-list" id="navList"></ul>
+      <button type="button" class="link-btn" id="changeBtn">Change my sector or stage</button>
+      <button type="button" class="link-btn" id="sideSignOut" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="module" id="moduleMain"></main>
+</section>
+
+<footer class="page">Digital Literacy in the Age of AI. Made by BLT (Business Learning Technology), City of Wolverhampton College.</footer>
+</div>
+<script src="js/config.js?v=20261221a"></script>
+<script src="js/data.js?v=20261221a"></script>
+<script src="js/audio.js?v=20261221a"></script>
+<script src="js/stage-l1.js?v=20261221a"></script>
+<script src="js/badge.js?v=20261221a"></script>
+<script src="js/app.js?v=20261221a"></script>
+</body>
+</html>
