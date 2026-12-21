@@ -38,6 +38,12 @@ var SECTOR_CLIPS_L2 = {
 var LAB_PROMPT={yes:"Clear",no:"Needs more",yesNote:"Clear.",noNote:"Needs more.",item:"Prompt"};
 var LAB_BRIEF={yes:"Allowed",no:"Not allowed",yesNote:"Allowed.",noNote:"Not allowed.",item:"Situation"};
 var LAB_EV={yes:"Stronger",no:"Weaker",yesNote:"Stronger evidence.",noNote:"Weaker evidence.",item:"Evidence"};
+/* For learners who start at Level 2: the key points from the same Level 1 module, in Level 1's own words.
+   Returning learners get a quick reminder. */
+function catchUp(mid){
+  var pts = (STAGE_CONTENT.l1 && STAGE_CONTENT.l1.summary) ? STAGE_CONTENT.l1.summary(mid, sector()) : [];
+  return one("Catch up from Level 1","<p class='point-text'>New to the course? These are the main points from Level 1. If you did Level 1, use this as a quick reminder.</p><ul class='check-visual'>"+pts.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul><p class='muted'>If most of this is new to you, try Level 1 first. Open the Menu and choose 'Change my sector or stage'. You won't lose your place here.</p>");
+}
 function aiHub(text){ return COURSE_CONFIG.aiPolicyUrl ? "<a href='"+esc(COURSE_CONFIG.aiPolicyUrl)+"' target='_blank' rel='noopener noreferrer'>"+text+"</a>" : text; }
 function equivTable(rows){ return "<div class='mock-sheet'><table><caption class='sr'>Google and Microsoft apps that do the same job</caption><tr><th>Job</th><th>Google</th><th>Microsoft</th></tr>"+rows.map(function(r){ return "<tr><td><b>"+r[0]+"</b></td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"; }).join("")+"</table></div>"; }
 
@@ -147,6 +153,7 @@ R.m1=function(){
     [classifyScreen("Warm-up: true or false?","m1warm","Five quick ones to start. It isn't marked.",warm,"m1",LAB_TF),
      one("Rate yourself","<p>Be honest. You'll do this again at the end to see what's changed.</p><div id='selfStartBox'></div>",
       {act:"selfStart", wire:function(){ wireSelfRating("selfStartBox","selfStart",refreshGate); }, gate:function(){ return selfComplete(state.selfStart); }}),
+     catchUp("m1"),
      one("Not all AI tools are the same","<ul class='check-visual'><li>Chatbots, such as Gemini, Copilot and ChatGPT</li><li>AI answers at the top of a search</li><li>AI built into apps, such as Google Docs and Word</li><li>Tools that make pictures, music or video</li></ul><p class='muted'>Use the tools the college allows for college work. "+aiHub("The college's AI hub")+" has the details.</p>"),
      one("Why answers differ",para("Each tool learned from different material, at different times. Some search the web as they answer and some don't.","Even the same tool can give a different answer if you ask twice, because it writes a new answer each time."))],
     points("Ask a better question",[
@@ -195,7 +202,7 @@ R.m2=function(){
   return {
    intro:"Last year you learned the main rule: your work has to be your own. This year you'll follow different rules in different briefs, and reference your sources properly, including AI.",
    screens:[].concat(
-    [one("A quick reminder",para("Check the brief and ask your tutor before you use AI. If it's allowed, say how you used it. Changing the words of something AI wrote doesn't make it yours.")),
+    [catchUp("m2"),
      one("Different briefs, different rules","<dl class='chan'><div><dt>Brief A</dt><dd>No AI at all.</dd></div><div><dt>Brief B</dt><dd>AI for research only. Don't use it on anything you hand in.</dd></div><div><dt>Brief C</dt><dd>AI to check spelling and grammar, as long as you say so.</dd></div></dl><p class='muted'>Read each brief, even for the same subject. The rules can change from one task to the next. "+aiHub("The college's AI hub")+" has the college rules.</p>"),
      classifyScreen("Try it: allowed or not?","m2brief","Is this allowed under the brief?",brief,"m2",LAB_BRIEF),
      one("Why reference?",para("A reference tells your reader where an idea came from, so they can check it. It also shows the work you've done, and it protects you from being accused of copying.")),
@@ -239,7 +246,7 @@ R.m3=function(){
   return {
    intro:"Last year you used SIFT to check a single post. This year you'll weigh up sources that disagree, and spot numbers and charts that mislead.",
    screens:[].concat(
-    [one("SIFT, quickly",para("Stop, Investigate the source, Find better coverage, Trace it back. You'll still use these. Now you'll go further.")),
+    [catchUp("m3"),
      one("When sources disagree",para("You'll often find two sources that say different things. Your job is to work out which has the stronger evidence, or to say that you can't tell yet."))],
     points("Weigh it up",[
      ["Who and why","Who wrote it? Are they an expert? Are they selling something?"],
@@ -277,6 +284,7 @@ R.m4=function(){
   return {
    intro:"Most students use Google at college. Most workplaces use Microsoft. This module helps you work in both, choose the right file type and get help when something goes wrong.",
    screens:[
+    catchUp("m4"),
     one("Two big families",para("Google Workspace and Microsoft 365 do the same jobs. You'll use Google at college. Many employers use Microsoft, so it's worth knowing both.")),
     one("Same job, different name",equivTable([["Store files","Drive","OneDrive"],["Write documents","Docs","Word"],["Spreadsheets","Sheets","Excel"],["Presentations","Slides","PowerPoint"],["Email","Gmail","Outlook"],["Video calls","Meet","Teams"]])),
     one("File types","<dl class='chan'><div><dt>.docx</dt><dd>A Word document. Opens in Word and Google Docs.</dd></div><div><dt>.xlsx</dt><dd>An Excel spreadsheet. Opens in Excel and Google Sheets.</dd></div><div><dt>.pptx</dt><dd>A PowerPoint presentation.</dd></div><div><dt>.pdf</dt><dd>Looks the same everywhere. Use it for final versions.</dd></div><div><dt>.jpg and .png</dt><dd>Pictures.</dd></div></dl>"),
@@ -316,6 +324,7 @@ R.m5=function(){
   return {
    intro:"Last year you made a clear document and added up figures. This year you'll make spreadsheets that answer questions, honest charts and slides that people remember.",
    screens:[
+    catchUp("m5"),
     one("Spreadsheet functions","<div class='mock-sheet'><table><caption class='sr'>Spreadsheet functions and what they do</caption><tr><th>Function</th><th>What it does</th></tr><tr><td><b>=SUM()</b></td><td>Adds everything up</td></tr><tr><td><b>=AVERAGE()</b></td><td>Finds the average</td></tr><tr><td><b>=MAX()</b></td><td>Finds the highest</td></tr><tr><td><b>=MIN()</b></td><td>Finds the lowest</td></tr><tr><td><b>=COUNT()</b></td><td>Counts how many numbers there are</td></tr></table></div><p>They work the same way in Google Sheets and Excel.</p>"),
     one("A week of costs","<div class='mock-sheet'><table><caption class='sr'>Five days of travel costs</caption><tr><th></th><th>A</th><th>B</th></tr><tr><th>1</th><td><b>Day</b></td><td><b>Travel (£)</b></td></tr><tr><th>2</th><td>Monday</td><td>4.50</td></tr><tr><th>3</th><td>Tuesday</td><td>4.50</td></tr><tr><th>4</th><td>Wednesday</td><td>9.00</td></tr><tr><th>5</th><td>Thursday</td><td>4.50</td></tr><tr><th>6</th><td>Friday</td><td>6.00</td></tr><tr><th>7</th><td>Average</td><td class='hl'>?</td></tr></table></div>"),
     scenarioScreen("Your call: the average","m5avg","What do you type in B7 to find the average cost of a day's travel?",avg,"m5"),
@@ -356,7 +365,8 @@ R.m6=function(){
   return {
    intro:"Last year you learned to share files safely. This year you'll work on shared documents with other people, give useful feedback and manage emails to groups.",
    screens:[].concat(
-    [one("Suggest, don't overwrite","<dl class='chan'><div><dt>Google Docs</dt><dd>Switch to Suggesting, using the pencil at the top right. Your changes show in colour for the owner to accept or reject.</dd></div><div><dt>Word</dt><dd>Turn on Track Changes on the Review tab.</dd></div></dl><p class='muted'>The owner of the document stays in charge of what changes.</p>"),
+    [catchUp("m6"),
+     one("Suggest, don't overwrite","<dl class='chan'><div><dt>Google Docs</dt><dd>Switch to Suggesting, using the pencil at the top right. Your changes show in colour for the owner to accept or reject.</dd></div><div><dt>Word</dt><dd>Turn on Track Changes on the Review tab.</dd></div></dl><p class='muted'>The owner of the document stays in charge of what changes.</p>"),
      one("Comments that help",para("Say what works, then what to change and how. 'The steps are clear. Step 3 needs the temperature' helps more than 'good' or 'wrong'.","In Google Docs, type @ and a name in a comment to tell that person, or to give them the task."))],
     points("Reply, CC and BCC",[
      ["Reply","Goes back to the person who sent it. Use this most of the time."],
@@ -396,6 +406,7 @@ R.m7=function(){
   return {
    intro:"Last year you learned to spot a scam and lock down an account. This year you'll deal with scams that use AI, sort out a hacked account and plan your money.",
    screens:[
+    catchUp("m7"),
     one("Scams that use AI",para("Scammers can use AI to copy a voice, write a perfect message or make a fake video of someone famous selling an investment.","The checks are the same as before: if it rushes you, scares you or asks for money or codes, stop and check another way.")),
     one("A message from 'Mum'",phoneMsg("+44 7700 900456","Hi Mum, I've broken my phone so this is my new number. Can you pay a bill for me today? I'll pay you back tomorrow x")),
     scenarioScreen("Your call: the new number","m7mum","A message like this comes to your phone, apparently from a family member. What do you do?",mum,"m7"),
@@ -494,7 +505,7 @@ STAGE_CONTENT.l2.dfe={
  m7:["13 Buying securely online","14 Financial management","15 Practical data privacy","18 Cybersecurity awareness","19 Privacy management","22 Digital wellbeing","23 Reporting and recovery"]
 };
 STAGE_CONTENT.l2.tutorNotes=[
- "Have two AI tools ready that the college allows, and ask the same sector question on the board so learners see them disagree.",
+ "Some learners will start at Level 2 without doing Level 1. Each module opens with a catch-up screen of Level 1's main points, and the warm-up shows who is unsure. Anyone who struggles can switch to Level 1 using 'Change my sector or stage' in the Menu. Their Level 2 progress is kept. Have two AI tools ready that the college allows, and ask the same sector question on the board so learners see them disagree.",
  "Bring a real brief and your course's referencing guide. If your course changes Harvard in any way, tell learners before the task.",
  "Pick a current news story with two sides and weigh up the evidence together.",
  "Learners need to download a Google Doc as Word and PDF, so a computer is better than a phone for this one.",
