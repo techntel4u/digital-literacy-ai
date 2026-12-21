@@ -574,3 +574,23 @@ body{font-size:18px}
 .cf-seal{width:9cqw;height:9cqw;flex:none}
 .cf-seal b{font-size:1.65cqw}
 .cf-seal span{font-size:1cqw}
+
+/* ===== use the whole screen on tablets and computers ===== */
+@media (min-width:900px){
+  body{font-size:clamp(18px, calc(12px + .55vw), 22px)}
+  .wrap{max-width:none;padding:0 clamp(28px, 2.5vw, 56px) 70px}
+  #side.topbar{margin:0 calc(-1 * clamp(28px, 2.5vw, 56px)) 18px;padding:12px clamp(28px, 2.5vw, 56px)}
+  #welcome .hero-card{margin:0 calc(-1 * clamp(28px, 2.5vw, 56px))}
+  #welcome .hero-card img{max-height:52vh}
+  .module{padding:32px 44px}
+  .module p, .lead, .point-text, .figure figcaption{max-width:52rem}
+  /* a screen with a picture: words on the left, picture on the right */
+  .screen-body:has(> .figure.lead):not(:has(.diagram)){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:44px;align-items:start;align-content:start}
+  .screen-body:has(> .figure.lead):not(:has(.diagram)) > *{grid-column:1}
+  .screen-body:has(> .figure.lead):not(:has(.diagram)) > .figure.lead{grid-column:2;grid-row:1 / span 30;margin:0;position:sticky;top:90px}
+  .screen-body:has(> .figure.lead):not(:has(.diagram)) > .figure.lead img{max-height:62vh;width:100%;height:auto}
+  /* with a step-by-step diagram, the picture stays on top so the steps have the full width */
+  .screen-body:has(.diagram) > .figure.lead img{max-height:34vh}
+  /* the older full-width figures (caption underneath) get bigger too */
+  .module .figure img{max-height:56vh}
+}
