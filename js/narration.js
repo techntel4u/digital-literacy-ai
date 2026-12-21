@@ -199,6 +199,8 @@ var NARRATION_FILES = [
   "sector-l2tools-education","sector-l2tools-engineering","sector-l2tools-hairbeauty","sector-l2tools-health",
   "sector-l2tools-hospitality","sector-l2tools-science","sector-l2tools-sport","sector-l2tools-travel",
   "sector-l2tools-uniformed",
+  /* Level 2: re-recorded so they suit learners who start at Level 2 */
+  "l2-m1-intro","l2-m1-warm-05-why","l2-m2-a-fuller-ai-statement","l2-m2-intro","l2-m3-intro","l2-m5-intro","l2-m6-intro","l2-m7-intro",
 ];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
