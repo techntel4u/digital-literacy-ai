@@ -16,9 +16,9 @@
  *
  * PROGRESS (added December 2026): the courses also keep each learner's progress here, so they can carry on from any
  * computer. The course talks to this script through a hidden frame and gets a short message back.
- * POST {action:'progress', course, ref, items:[{key, data}]}: saves the signed-in learner's progress in the
- *      "Progress" tab, one row per learner, course and key (the key is 'profile' or a stage, such as 'l3y1').
- * GET  ?action=load&course=DL&ref=...: sends back the signed-in learner's own rows. Nobody can load anyone else's.
+ * POST {action:'progress', course, ref, data}: saves where the signed-in learner is now, in a separate
+ *      "Course progress" spreadsheet. One row per learner per course, overwritten each time; earlier saves aren't kept.
+ * GET  ?action=load&course=DL&ref=...: sends back the signed-in learner's own row. Nobody can load anyone else's.
  * POST {action:'record', embed:true, ref}: the same as the button, but answers with a message instead of a page,
  *      so the certificate is saved without the learner having to press anything.
  * After changing this file: Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
@@ -104,18 +104,35 @@ function message_(obj) {
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-var PROGRESS_HEADERS = ['Email', 'Course', 'Key', 'Updated', 'Data 1', 'Data 2', 'Data 3', 'Data 4'];
+/* Progress: ONE row per learner per course, holding only where they are now. Each save overwrites it.
+   It lives in its own spreadsheet, "Course progress", which the script makes the first time it's needed,
+   so the Course completions sheet stays small and quick to open. */
+var PROGRESS_HEADERS = ['Email', 'Course', 'Updated', 'Stage', 'Data 1', 'Data 2', 'Data 3', 'Data 4'];
 var CHUNK = 45000;   // a cell holds up to 50,000 characters
 
 function progressSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Progress');
-  if (!sh) {
-    sh = ss.insertSheet('Progress', ss.getNumSheets());   // at the end, so the completions stay on the first tab
-    sh.appendRow(PROGRESS_HEADERS);
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, PROGRESS_HEADERS.length).setFontWeight('bold');
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('PROGRESS_ID'), ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('Course progress (saved by the courses)');
+    props.setProperty('PROGRESS_ID', ss.getId());
+    var first = ss.getSheets()[0];
+    first.setName('Progress');
+    first.appendRow(PROGRESS_HEADERS);
+    first.setFrozenRows(1);
+    first.getRange(1, 1, 1, PROGRESS_HEADERS.length).setFontWeight('bold');
   }
-  return sh;
+  return ss.getSheetByName('Progress') || ss.getSheets()[0];
+}
+
+/* The row for this learner and course, or 0. TextFinder is fast even with thousands of rows. */
+function progressRow_(sh, email, course) {
+  var found = sh.getRange('A:A').createTextFinder(email).matchEntireCell(true).matchCase(false).findAll();
+  for (var i = 0; i < found.length; i++) {
+    var r = found[i].getRow();
+    if (r > 1 && sh.getRange(r, 2).getValue() === course) return r;
+  }
+  return 0;
 }
 
 function signedIn_() {
@@ -124,44 +141,44 @@ function signedIn_() {
 
 function saveProgress_(d) {
   var email = signedIn_(), course = /^(DL|PP)$/.test(d.course) ? d.course : '';
-  if (!email || !course || !Array.isArray(d.items)) return message_({ cwc: 'saved', ref: d.ref, error: 'nosignin' });
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    var sh = progressSheet_(), last = sh.getLastRow();
-    var keys = last > 1 ? sh.getRange(2, 1, last - 1, 3).getValues() : [];
-    d.items.slice(0, 4).forEach(function (it) {
-      var key = String(it && it.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 20);
-      if (!key || !it.data) return;
-      var text = JSON.stringify(it.data);
-      if (text.length > CHUNK * 4) return;   // far bigger than any real progress
-      var parts = [0, 1, 2, 3].map(function (i) { return text.slice(i * CHUNK, (i + 1) * CHUNK); });
-      var row = null;
-      for (var i = 0; i < keys.length; i++) {
-        if (String(keys[i][0]).toLowerCase() === email && keys[i][1] === course && keys[i][2] === key) { row = i + 2; break; }
-      }
-      var values = [email, course, key, new Date()].concat(parts.map(function (p) { return p ? "'" + p : ''; }));
-      if (row) sh.getRange(row, 1, 1, values.length).setValues([values]);
-      else { sh.appendRow(values); keys.push([email, course, key]); }
-    });
-  } finally {
-    lock.releaseLock();
+  if (!email || !course || !d.data) return message_({ cwc: 'saved', ref: d.ref, error: 'nosignin' });
+  var text = JSON.stringify(d.data);
+  if (text.length > CHUNK * 4) return message_({ cwc: 'saved', ref: d.ref, error: 'toobig' });
+  var parts = [0, 1, 2, 3].map(function (i) { var p = text.slice(i * CHUNK, (i + 1) * CHUNK); return p ? "'" + p : ''; });
+  var stage = String(d.data.level || '').replace(/[^a-z0-9]/gi, '').slice(0, 10);
+  var values = [email, course, new Date(), stage].concat(parts);
+  var sh = progressSheet_(), row = progressRow_(sh, email, course);
+  if (!row) {
+    /* Only adding a new learner needs the lock, so two first saves can't make two rows. */
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(8000)) return message_({ cwc: 'saved', ref: d.ref, error: 'busy' });
+    try {
+      row = progressRow_(sh, email, course);
+      if (!row) { sh.appendRow(values); return message_({ cwc: 'saved', ref: d.ref }); }
+    } finally { lock.releaseLock(); }
   }
+  sh.getRange(row, 1, 1, values.length).setValues([values]);
   return message_({ cwc: 'saved', ref: d.ref });
 }
 
 function loadProgress_(p) {
   var email = signedIn_(), course = /^(DL|PP)$/.test(p.course) ? p.course : '';
   if (!email || !course) return message_({ cwc: 'progress', ref: p.ref, error: 'nosignin' });
-  var sh = progressSheet_(), last = sh.getLastRow(), rows = [];
-  if (last > 1) {
-    sh.getRange(2, 1, last - 1, PROGRESS_HEADERS.length).getValues().forEach(function (r) {
-      if (String(r[0]).toLowerCase() !== email || r[1] !== course) return;
-      var text = [r[4], r[5], r[6], r[7]].map(function (x) { return String(x || ''); }).join('');   // Sheets drops the leading ' it was saved with
-      rows.push({ key: r[2], data: text });
-    });
+  var sh = progressSheet_(), row = progressRow_(sh, email, course), data = null;
+  if (row) {
+    var r = sh.getRange(row, 1, 1, PROGRESS_HEADERS.length).getValues()[0];
+    data = [r[4], r[5], r[6], r[7]].map(function (x) { return String(x || ''); }).join('');   // Sheets drops the leading '
   }
-  return message_({ cwc: 'progress', ref: p.ref, rows: rows });
+  return message_({ cwc: 'progress', ref: p.ref, data: data });
+}
+
+/* Optional tidy-up: removes progress rows not updated for a year. Run it by hand, or add a monthly trigger
+   (Triggers > Add trigger > removeOldProgress > Time-driven > Month timer). */
+function removeOldProgress() {
+  var sh = progressSheet_(), last = sh.getLastRow(); if (last < 2) return;
+  var cutoff = new Date(Date.now() - 365 * 24 * 3600 * 1000);
+  var dates = sh.getRange(2, 3, last - 1, 1).getValues();
+  for (var i = dates.length - 1; i >= 0; i--) { if (dates[i][0] instanceof Date && dates[i][0] < cutoff) sh.deleteRow(i + 2); }
 }
 
 function now_() {

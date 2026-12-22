@@ -294,8 +294,10 @@ function missingFor(moduleId){
 }
 function checkModuleComplete(moduleId){
   if(!moduleId || moduleId==="final") return;
+  var was=!!state.done[moduleId];
   if(missingFor(moduleId).length===0) state.done[moduleId]=true; else delete state.done[moduleId];
   saveProgress();
+  if(!was && state.done[moduleId] && window.Cloud) Cloud.save(true);   /* a finished module goes to the college straight away */
   updateProgress();
 }
 

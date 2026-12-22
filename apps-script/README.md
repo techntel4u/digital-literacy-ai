@@ -39,9 +39,13 @@ certificate. Marketing can find it in the Page's admin view (it's the number in 
 
 ## Managing records
 
-- The **Progress** tab (made automatically, at the end) keeps each learner's progress, so they can carry on from any
-  computer. One row per learner, course and stage. The script only ever sends a learner their own rows. You can
-  delete rows at the end of the academic year; learners keep what's in their own browser.
+- Learners' progress is kept in a separate spreadsheet, **Course progress (saved by the courses)**, which the script
+  makes in your Drive the first time a learner saves. There's one row per learner per course, holding only where they
+  are now: each save replaces the last, so it never grows beyond one row per learner. The script only ever sends a
+  learner their own row. The courses save when a learner finishes a module, at most every two minutes while they
+  work, and when they leave the page.
+- To clear out progress not touched for a year, run **removeOldProgress** in the Apps Script editor, or add a monthly
+  trigger for it (Triggers > Add trigger > removeOldProgress > Time-driven > Month timer).
 
 - Each completion adds one row to the first tab, including email and person code for tracking.
   From Level 2 up, the row also shows the starting check: each attempt's score (for example "3/5, then 5/5"),
