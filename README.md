@@ -6,7 +6,7 @@ The original outline and student version were created by Tilly. Made into this c
 
 ## What's ready
 
-Level 1 and Level 2 are built and fully narrated. Entry, Level 3 Year 1, Level 3 Year 2 and Level 4 to HND show as 'Coming soon'. A stage that isn't ready yet can be tried by adding `?preview=` and its id to the address, for example `?preview=l3y1`. What each stage covers in each module is planned in `PROGRESSION` in `js/data.js`, and tutors can read it in the tutor guide.
+Level 1, Level 2 and Level 3 Year 1 are built and fully narrated. Entry, Level 3 Year 2 and Level 4 to HND show as 'Coming soon'. A stage that isn't ready yet can be tried by adding `?preview=` and its id to the address, for example `?preview=l3y2`. What each stage covers in each module is planned in `PROGRESSION` in `js/data.js`, and tutors can read it in the tutor guide.
 
 ## How it works for learners
 
