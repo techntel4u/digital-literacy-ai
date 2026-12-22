@@ -595,3 +595,17 @@ body{font-size:18px}
 .rate-row .moved{grid-column:1/-1;font-size:.92em;color:#1d6b3a;min-height:1em}
 .focus-h{margin-top:22px}
 #nextBox .option[aria-pressed="true"],#focusBox .option[aria-pressed="true"]{font-weight:600}
+
+/* progress from start to now, and the short pause before Next */
+.prog-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0}
+.prog-bar i{height:12px;margin:0;border-radius:6px;background:var(--line)}
+.prog-bar i.was,.rate-row .prog-bar i.was{background:var(--amber);margin:0}.prog-bar i.up{background:var(--teal)}
+.prog-bar i.down{background:none;border:2px dashed var(--amber)}
+.rate-row .moved{color:var(--muted)}.rate-row .moved .prog-line{color:var(--ink);margin-right:10px}
+.rate-row .moved>b{display:block}
+.rate-row .moved.up>b,.plan-row .up:not(i){color:var(--good)}
+@media (prefers-color-scheme: dark){ .rate-row .moved.up>b{color:#6fd6a4} }
+.summary-print .plan-row{display:grid;grid-template-columns:9rem 1fr;gap:12px;margin:8px 0;list-style:none}
+@media(max-width:560px){.summary-print .plan-row{grid-template-columns:1fr;gap:2px}}
+@media print{.prog-bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.summary-print .plan-row{break-inside:avoid;margin:4px 0}}
+.btn.waiting,.btn.waiting:hover{background:var(--line);color:var(--muted);cursor:default;box-shadow:none;transform:none;opacity:1}

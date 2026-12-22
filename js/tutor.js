@@ -24,7 +24,7 @@ function tutorPack(){
   p("- which AI tools learners are allowed to use, and any age limits");
   p("The course tells learners to follow the stricter rule if two rules don't match. That's our advice, and JCQ doesn't say it, so check it fits college policy.");
   p("## How it works");
-  p("Learners choose their sector and stage, then work through seven modules and a final check. Plan for about "+Math.round(totalMins()/5)*5+" minutes at this stage, including the practical tasks, spread over several sessions.");
+  p("Learners choose their sector and stage, then work through seven modules and a final check. Plan for about "+Math.round(totalMins()/5)*5+" minutes at this stage, "+(c.nextSteps?"plus time for the half-term activities":"including the practical tasks")+", spread over several sessions.");
   if(c.nextSteps) p("Each module has short screens with one idea each, activities with feedback, a review, two quick-check questions and a 'My next step' screen. On that screen learners choose one thing they will do from now on, or write their own. A module is complete when the activities, the quick check and the next step are done. At the end, learners see their start ratings beside their ratings now, choose the skill to work on first, and pick their top three steps.");
   else p("Each module has short screens with one idea each, activities with feedback, a review, two quick-check questions and a practical task called 'Do it for real'. A module is complete when the activities, the quick check and the task are done. Learners have to tick the task and write a short record of what they did.");
   p("The final check has 14 questions and the pass mark is "+PASS_MARK+". Anyone who doesn't pass is told which modules to go back to, then gets a different set of questions.");
@@ -44,9 +44,10 @@ function tutorPack(){
     p("### Key words"); c.keywords[m.id].forEach(function(g){ p("- "+g[0]+": "+g[1]); });
     p("### Activity answers"); a.answers.forEach(function(x){ p("- "+x); });
     p("### Quick check answers"); c.quickChecks[i].forEach(function(q){ p("- "+q.q+" Answer: "+q.options[q.answer]+"."); });
-    if(c.nextSteps){ p("### My next step (learners choose one or write their own)"); c.nextSteps[m.id].forEach(function(x){ p("- "+x); }); }
-    else { p("### Practical task: "+t.title); t.steps().forEach(function(x){ p("- "+x); }); p("Learners record: "+t.record);
-    p("Optional extra: "+c.extras[m.id]); }
+    if(c.nextSteps){ p("### My next step (learners choose one or write their own)"); c.nextSteps[m.id].forEach(function(x){ p("- "+x); });
+      p("### Activity for the first half-term: "+t.title); t.steps().forEach(function(x){ p("- "+x); }); p("Ask them: "+t.record); }
+    else { p("### Practical task: "+t.title); t.steps().forEach(function(x){ p("- "+x); }); p("Learners record: "+t.record); }
+    p("Optional extra: "+c.extras[m.id]);
   });
   p("## Final check answers (pass mark "+PASS_MARK+" out of 14)");
   c.quiz.forEach(function(form,f){ p("### Set "+"AB"[f]+(f?", used on a retake":", used first")); form.forEach(function(q,i){ p((i+1)+". (Module "+(q.mod+1)+") "+q.q+" Answer: "+q.options[q.answer]+"."); }); });

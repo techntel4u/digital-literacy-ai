@@ -16,9 +16,9 @@ Learners choose one of 15 options. The last, 'Everyday life and work' (id `gener
 
 Learners give their name, choose a sector (there are 14) and a stage, then work through seven modules and a final check. Level 1 takes about 2 hours, spread over several sessions.
 
-Each module has about 20 short screens with one idea each. There are activities with feedback, a review, two quick-check questions and a practical task called 'Do it for real'. Learners have to do the task and write a short record of it before the module counts as complete.
+Each module has about 20 short screens with one idea each. There are activities with feedback, a review, two quick-check questions and a 'My next step' screen, where learners choose one thing they'll do from now on. The practical tasks are in the tutor guide, as activities for the first half-term.
 
-The final check has 14 questions and the pass mark is 10. Anyone who doesn't pass gets a different set of questions next time. The certificate prints with their self-ratings and task records, so tutors can keep it as evidence.
+The final check has 14 questions and the pass mark is 10. Anyone who doesn't pass gets a different set of questions next time. The certificate prints with their progress from start to end, their top three steps and the steps they chose, so tutors can keep it as evidence.
 
 Every screen has a Listen button. Until the narration is recorded, it uses the voice built into the learner's device.
 

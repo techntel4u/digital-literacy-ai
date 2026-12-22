@@ -3,7 +3,7 @@
 function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     tasks:{}, taskTick:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
-    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}, startCheck:null, nextSteps:{}, focusArea:null, topThree:[], selfVer:0,
+    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}, startCheck:null, nextSteps:{}, focusArea:null, topThree:[], selfVer:0, flow:"", seen:{},
     readAloud:false, autoPlay:true, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
 }
 var state = freshState();
@@ -34,7 +34,7 @@ function loadProgress(email){
   mergeIn(profile);
   if(state.level && !STAGE_CONTENT[state.level]) state.level=null;
   if(state.level) mergeIn(fetchSaved(saveKey(email)+"|"+state.level));
-  fixSelfAreas();
+  settleVersion();
   return true;
 }
 /* Move to another stage: keep who they are, and load anything they've already done there. */
@@ -43,14 +43,29 @@ function switchStage(id){
   saveProgress();
   var keep={}; PROFILE_KEYS.forEach(function(k){ keep[k]=state[k]; });
   state=freshState(); PROFILE_KEYS.forEach(function(k){ state[k]=keep[k]; });
-  state.level=id; mergeIn(fetchSaved(saveKey()+"|"+id)); fixSelfAreas(); saveProgress();
+  state.level=id; mergeIn(fetchSaved(saveKey()+"|"+id)); settleVersion(); saveProgress();
 }
-/* Entry changed its five self-rating areas in December 2026. Ratings made against the old areas no longer match, so they're cleared. */
-function fixSelfAreas(){
-  if(state.level!=="entry" || state.selfVer===2) return;
-  if(Object.keys(state.selfStart).length || Object.keys(state.selfEnd).length){ state.selfStart={}; state.selfEnd={}; }
-  state.selfVer=2;
+/* "My next step" took over from "Do it for real" in December 2026. Learners who had already done tasks, or had
+   already finished, keep the version they started (flow "old"), so their work and certificate aren't lost.
+   Anyone who has already chosen a next step stays on the new version. */
+function useSteps(){ return !!C().nextSteps && state.flow!=="old"; }
+function settleVersion(){
+  if(!state.level || !C().nextSteps) return;
+  if(!state.flow){
+    var ids=MODULES.slice(0,7).map(function(m){ return m.id; });
+    var stepped=state.topThree.length>0 || ids.some(nextStepDone);
+    state.flow=(!stepped && (state.completedISO || ids.some(oldTaskDone))) ? "old" : "new";
+    /* Someone who had finished: put back anything the change of version unticked. */
+    if(state.flow==="old" && state.completedISO) ids.forEach(function(id){ if(oldTaskDone(id) && state.qcDone[id]) state.done[id]=true; });
+  }
+  /* Entry's five rating areas changed too. Ratings made against the old ones don't match the new version. */
+  if(state.level==="entry" && state.flow==="new" && state.selfVer!==2){
+    if(Object.keys(state.selfStart).length || Object.keys(state.selfEnd).length){ state.selfStart={}; state.selfEnd={}; }
+    state.selfVer=2;
+  }
 }
+/* Finished before the change, with a certificate already made. */
+function finishedBefore(){ return state.flow==="old" && !!state.completedISO; }
 function hasStarted(){
   return !!(state.sector && state.level && (Object.keys(state.done).length>0 || Object.keys(state.pos).some(function(k){return state.pos[k]>0;}) || state.current>0));
 }
@@ -110,7 +125,7 @@ function wireSelfRating(boxId,key,onChange){
     saveProgress(); if(onChange) onChange();
   });
 }
-function selfAreas(){ return C().selfAreas || SELF_AREAS; }
+function selfAreas(){ return (state.flow==="old" && state.selfVer!==2) ? SELF_AREAS : (C().selfAreas || SELF_AREAS); }
 function selfComplete(store){ return selfAreas().every(function(_,i){return store[i]!==undefined;}); }
 
 /* ================= ACTIVITIES ================= */
@@ -203,9 +218,10 @@ function activityDone(req){
   return Object.keys(p).length>=req.count;
 }
 function taskDone(id){
-  if(C().nextSteps) return nextStepDone(id);
-  return !!state.taskTick[id] && (state.tasks[id]||"").trim().length>=15;
+  if(useSteps() && nextStepDone(id)) return true;
+  return oldTaskDone(id);
 }
+function oldTaskDone(id){ return !!state.taskTick[id] && (state.tasks[id]||"").trim().length>=15; }
 function nextStepDone(id){ var n=state.nextSteps[id]; return !!n && (n.pick!==null && n.pick!==undefined || (n.own||"").trim().length>=5); }
 /* The words of a learner's chosen step for a module, or "" if none. */
 function nextStepText(id){
@@ -302,9 +318,9 @@ function nextStepScreen(i){
     }};
 }
 function taskScreens(i){
-  if(C().nextSteps) return [nextStepScreen(i)];
   var id=MODULES[i].id, t=C().tasks[id], out=[];
-  out.push({t:"Do it for real", act:"task", html:'<div class="task-card"><h3>'+esc(t.title)+' <span class="muted">('+esc(t.time)+')</span></h3><ol>'
+  if(useSteps()) out.push(nextStepScreen(i));
+  else out.push({t:"Do it for real", act:"task", html:'<div class="task-card"><h3>'+esc(t.title)+' <span class="muted">('+esc(t.time)+')</span></h3><ol>'
     +t.steps().map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ol></div>'
     +'<label class="tick-row"><input type="checkbox" id="taskTick"'+(state.taskTick[id]?' checked':'')+'> <span>I\'ve done this</span></label>'
     +'<label class="f" for="taskText">'+esc(t.record)+'</label>'
@@ -333,7 +349,7 @@ function completeScreen(i){
     var miss=missingFor(id), area=$("completeArea");
     if(miss.length){
       area.innerHTML='<p class="point-text">Nearly there. Go back and finish:</p><ul class="checklist">'
-        +miss.map(function(x){ return '<li>○ '+esc(C().activityNames[x]||x)+' <button type="button" class="btn secondary small" data-jump="'+x+'">Go there</button></li>'; }).join("")+'</ul>';
+        +miss.map(function(x){ return '<li>○ '+esc(x==="task" && !useSteps() ? "the 'Do it for real' task" : (C().activityNames[x]||x))+' <button type="button" class="btn secondary small" data-jump="'+x+'">Go there</button></li>'; }).join("")+'</ul>';
       area.addEventListener("click",function(e){
         var b=e.target.closest("[data-jump]"); if(!b) return;
         var x=b.getAttribute("data-jump"), idx=currentScreens.findIndex(function(sc){return sc.act===x;});
@@ -382,6 +398,23 @@ function refreshGate(){
   nb.hidden=!open;
   var hint=$("gateHint"); if(hint) hint.hidden=open;
 }
+/* A short pause before Next on reading screens, the first time only. It depends on how much there is to read
+   (3 to 8 seconds). Activities and questions have no pause, because they already wait for an answer. */
+var pauseTimer=null;
+function pauseSeconds(){
+  var words=(document.querySelector(".screen-body").textContent||"").trim().split(/\s+/).length;
+  return Math.max(3,Math.min(8,Math.round(words/6)));
+}
+function startPause(m,sc,k){
+  clearTimeout(pauseTimer);
+  var nb=$("nextBtn"), hint=$("gateHint"), key=m.id+"-"+k;
+  if(!nb || nb.hidden || sc.gate || sc.done || sc.start || state.done[m.id] || state.seen[key] || sc.t.indexOf("Want a bit more")===0) return;
+  nb.disabled=true; nb.classList.add("waiting"); hint.textContent="Read or listen first"; hint.hidden=false;
+  pauseTimer=setTimeout(function(){
+    state.seen[key]=true; saveProgress();
+    nb.disabled=false; nb.classList.remove("waiting"); hint.hidden=true;
+  }, pauseSeconds()*1000);
+}
 function renderScreen(){
   var i=state.current, m=MODULES[i], k=state.pos[m.id], n=currentScreens.length, sc=currentScreens[k];
   var isLast=k===n-1;
@@ -409,6 +442,7 @@ function renderScreen(){
     if(!isLast){ state.pos[m.id]=k+1; saveProgress(); renderScreen(); return; }
     showModule(i+1,0);
   });
+  startPause(m,sc,k);
   updateProgress(); saveProgress();
   if(sc.start) $("barTitle").textContent="Starting check";
   window.scrollTo({top:0,left:0,behavior:"instant"});
@@ -580,10 +614,10 @@ function finalScreens(){
       +'<ul class="check-visual"><li>One question at a time</li><li>You can only answer each question once</li><li>If you don&#39;t pass, you&#39;ll see which modules to look at again, then get a new set of questions</li></ul>'},
     {t:"Final check", act:"quiz", html:'<div id="quizArea"></div>', wire:renderQuiz,
       gate:function(){ return state.quizScore!==null && state.quizScore>=PASS_MARK; }},
-    C().nextSteps ? progressScreen() :
+    useSteps() ? progressScreen() :
     {t:"Rate yourself again", html:'<p>The same five areas as at the start. Be honest.</p><div id="selfEndBox"></div>',
       act:"selfEnd", wire:function(){ wireSelfRating("selfEndBox","selfEnd",refreshGate); }, gate:function(){ return selfComplete(state.selfEnd); }},
-    C().nextSteps ? topThreeScreen() :
+    useSteps() ? topThreeScreen() :
     {t:"Choose three commitments", act:"pledges", html:pledgeHtml(), wire:wirePledges, gate:function(){ return state.pledges.length===3; }},
     {t:"Your certificate", html:'<div id="certArea"></div>', wire:renderCertificate}
   ];
@@ -632,7 +666,13 @@ function renderQuiz(){
     });
   }
 }
-/* Entry: see your progress against each area, then choose the one to work on first. */
+/* Start and now for one area: a four-step bar with the words underneath. */
+function progressBar(i){
+  var a=state.selfStart[i], b=state.selfEnd[i]; if(a===undefined || b===undefined) return "";
+  return '<div class="prog-bar" aria-hidden="true">'+RATE_LABELS.map(function(_,v){ return '<i class="'+(v<=Math.min(a,b)?"was":(v<=b?"up":(v<=a?"down":"")))+'"></i>'; }).join("")+'</div>'
+    +'<span class="prog-line">Start: <b>'+RATE_LABELS[a]+'</b> &nbsp; Now: <b>'+RATE_LABELS[b]+'</b></span> ';
+}
+/* See your progress against each area, then choose the one to work on first. */
 function progressScreen(){
   return {t:"See your progress", act:"selfEnd", html:'<p class="point-text">Look at what you said at the start. Where are you now? Be honest.</p><div id="progressBox"></div>'
     +'<h3 class="focus-h">Which skill do you want to work on first?</h3><div class="options" id="focusBox">'
@@ -649,7 +689,8 @@ function progressScreen(){
       }).join("");
       function moved(i){
         var a=state.selfStart[i], b=state.selfEnd[i], el=$("moved"+i); if(b===undefined||a===undefined){ el.textContent=""; return; }
-        el.textContent = b>a ? "You have moved up. Well done." : (b===a ? "The same as the start." : "Lower than the start. That is OK. Ask for help with this.");
+        el.innerHTML=progressBar(i)+'<b>'+(b>a ? "▲ Up "+(b-a)+(b-a===1?" step":" steps")+". Well done." : (b===a ? "The same as the start." : "Lower than the start. That is OK. Ask for help with this."))+'</b>';
+        el.classList.toggle("up",b>a);
       }
       selfAreas().forEach(function(_,i){ moved(i); });
       box.addEventListener("click",function(e){
@@ -714,10 +755,10 @@ function certChecks(){
     {ok:modulesDone===7, label:"Complete all 7 modules ("+modulesDone+" of 7 done)",
      go:modulesDone<7?MODULES.slice(0,7).findIndex(function(m){return !state.done[m.id];}):null, act:"last"},
     {ok:state.quizScore!==null && state.quizScore>=PASS_MARK, label:"Pass the final check", go:7, act:"quiz"},
-    {ok:selfComplete(state.selfStart), label:"Rate yourself at the start of Module 1", go:0, act:"selfStart"},
-    C().nextSteps ? {ok:selfComplete(state.selfEnd) && state.focusArea!==null, label:"See your progress at the end", go:7, act:"selfEnd"}
-                  : {ok:selfComplete(state.selfEnd), label:"Rate yourself at the end", go:7, act:"selfEnd"},
-    C().nextSteps ? {ok:state.topThree.length===3, label:"Choose your top three steps", go:7, act:"pledges"}
+    {ok:selfComplete(state.selfStart) || finishedBefore(), label:"Rate yourself at the start of Module 1", go:0, act:"selfStart"},
+    useSteps() ? {ok:selfComplete(state.selfEnd) && state.focusArea!==null, label:"See your progress at the end", go:7, act:"selfEnd"}
+                  : {ok:selfComplete(state.selfEnd) || finishedBefore(), label:"Rate yourself at the end", go:7, act:"selfEnd"},
+    useSteps() ? {ok:state.topThree.length===3, label:"Choose your top three steps", go:7, act:"pledges"}
                   : {ok:state.pledges.length===3, label:"Choose three commitments", go:7, act:"pledges"}
   ];
 }
@@ -737,7 +778,7 @@ function passportHtml(){
 function entryStepsSummary(){
   var top=state.topThree.map(nextStepText).filter(Boolean), f=state.focusArea;
   return '<h3>My top three steps</h3><ul>'+top.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul>'
-    +(f!==null&&f!==undefined?'<p><b>The skill I will work on first:</b> '+esc(selfAreas()[f].split(":")[0])+'</p>':'')
+    +(f!==null&&f!==undefined?'<h3>The skill I want to work on first</h3><p>'+esc(selfAreas()[f])+'</p>':'')
     +'<h3>My next steps</h3>'+MODULES.slice(0,7).map(function(m,i){
       var t=nextStepText(m.id);
       return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(t?esc(t):'<span class="muted">Not chosen</span>')+'</p></div>';
@@ -781,8 +822,10 @@ function renderCertificate(){
     +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
     +'</div>'+'<div class="cf-id">'+(state.credentialId?'Credential ID '+esc(state.credentialId)+' &middot; ':'')+'A college programme. Not an Essential Digital Skills qualification.</div>'+'</div></div>'
     +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
-    +selfAreas().map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].replace(/^(?!I )./,function(c){return c.toLowerCase();})+' at the end'+'</li>';}).join("")
-    +'</ul>'+(C().nextSteps ? entryStepsSummary() : '<h3>What I did</h3>'
+    +selfAreas().map(function(h,i){ var a=state.selfStart[i], b=state.selfEnd[i], n='<b>'+esc(h.split(":")[0])+'</b>';
+      if(a===undefined || b===undefined) return '<li>'+n+': not rated</li>';
+      return '<li class="plan-row">'+n+'<div>'+progressBar(i)+(b>a?'<b class="up">▲ Up '+(b-a)+(b-a===1?' step':' steps')+'</b>':'')+'</div></li>'; }).join("")
+    +'</ul>'+(useSteps() ? entryStepsSummary() : '<h3>What I did</h3>'
     +MODULES.slice(0,7).map(function(m,i){
       var r=(state.tasks[m.id]||"").trim();
       return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(r?esc(r).replace(/\n/g,"<br>"):'<span class="muted">Nothing written</span>')+'</p></div>';
@@ -791,7 +834,7 @@ function renderCertificate(){
     +'<div id="sharePanel"></div>'
     +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
     +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save as PDF</button></div>'
-    +'<p class="muted">Show your certificate to your tutor. Keep your '+(C().nextSteps?'top three steps':'three commitments')+' somewhere you will see them, and look back at them at half-term.</p>';
+    +'<p class="muted">Show your certificate to your tutor. Keep your '+(useSteps()?'top three steps':'three commitments')+' somewhere you will see them, and look back at them at half-term.</p>';
   if($("certName")) $("certName").addEventListener("change",function(){ state.name=this.value.trim(); saveProgress(); renderCertificate(); updateProgress(); });
   $("printBtn").addEventListener("click",function(){ window.print(); });
   if(window.Badge) Badge.renderShare($("sharePanel"));
