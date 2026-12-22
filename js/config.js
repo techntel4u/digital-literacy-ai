@@ -9,7 +9,7 @@
 var COURSE_CONFIG = {
   googleClientId: "110867537581-3g7097qtvu5dudb68eo5ufnbpsr0892p.apps.googleusercontent.com",
   allowedDomain: "students.wolvcoll.ac.uk, wolvcoll.ac.uk",
-  signIn: "test",
+  signIn: "on",
   /* Which apps students use: "google" (Google Drive and Docs) or "microsoft" (OneDrive and Word).
      Changing this one word updates the instructions in every practical task. */
   platform: "google",
