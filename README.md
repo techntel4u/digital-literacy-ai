@@ -62,7 +62,9 @@ To add a stage, copy `js/stage-l1.js` to a new file, change the content and the 
 
 Learners can join the college at any stage, so never assume they did the stage before.
 
-- Don't write "last year you learned..." or "this year you'll...". Say what a good start looks like, then what this stage adds, for example "Checking a single post is a good start. Here you'll go further: ..."
+- Don't write "last year you learned..." or "this year you'll...". Start the intro with what a good start looks like, then say why this module matters, for example "Checking a single post is a good start. Sometimes good sources disagree, and numbers and charts can mislead without telling a lie."
+- Don't repeat the learning outcome in the intro. The intro screen shows the outcome straight after it, and the narration reads both.
+- Make every wrong answer in a check something a learner might really pick. If an option can be ruled out by common sense, the question doesn't test anything.
 - From Level 2 up, each stage opens with a five-question starting check on the stage before. Anyone who gets two or more wrong does a short recap, and each module the learner got wrong opens with a catch-up screen. Every module's first screen also has a "Need a reminder?" link. These cover the gap, so the new stage's own screens don't need to repeat earlier content.
 - Keep the house style: plain British English, short sentences, no dashes or curly quotes.
 - Any change to words that have a recording means the clip needs recording again. Take its name out of `NARRATION_FILES` until the new clip arrives, so the device's voice reads the new words.

@@ -142,7 +142,7 @@ R.m1=function(){
   ];
   moduleRequirements.m1=[{id:"m1warm",count:warm.length},{id:"m1two",count:1},{id:"m1prompt",count:prompts.length}];
   return {
-   intro:"You probably know that AI can get things wrong. Here you'll go further: compare AI tools, ask them better questions and decide which answers to trust.",
+   intro:"You probably know that AI can get things wrong. Different tools also give different answers, and the way you ask makes a big difference to what you get back.",
    screens:[].concat(
     [classifyScreen("Warm-up: true or false?","m1warm","Five quick ones to start. It isn't marked.",warm,"m1",LAB_TF),
      one("Rate yourself","<p>Be honest. You'll do this again at the end to see what's changed.</p><div id='selfStartBox'></div>",
@@ -194,7 +194,7 @@ R.m2=function(){
   ];
   moduleRequirements.m2=[{id:"m2brief",count:brief.length},{id:"m2ref",count:1},{id:"m2friend",count:1},{id:"m2do",count:items.length}];
   return {
-   intro:"The main rule is simple: your work has to be your own. Here you'll go further: follow different rules in different briefs, and reference your sources properly, including AI.",
+   intro:"The main rule is simple: your work has to be your own. But each brief can have its own AI rules, and every idea you use needs to say where it came from.",
    screens:[].concat(
     [catchUp("m2"),
      one("Different briefs, different rules",leadPic("assets/images/three-briefs.webp","A student reads three assignment briefs on a desk, each with a different badge: red, amber and green.")+"<dl class='chan'><div><dt>Brief A</dt><dd>No AI at all.</dd></div><div><dt>Brief B</dt><dd>AI for research only. Don't use it on anything you hand in.</dd></div><div><dt>Brief C</dt><dd>AI to check spelling and grammar, as long as you say so.</dd></div></dl><p class='muted'>Read each brief, even for the same subject. The rules can change from one task to the next. "+aiHub("The college's AI hub")+" has the college rules.</p>"),
@@ -238,7 +238,7 @@ R.m3=function(){
   ];
   moduleRequirements.m3=[{id:"m3ev",count:ev.length},{id:"m3disp",count:1},{id:"m3do",count:items.length}];
   return {
-   intro:"Checking a single post is a good start. Here you'll go further: weigh up sources that disagree, and spot numbers and charts that mislead.",
+   intro:"Checking a single post is a good start. Sometimes good sources disagree, and numbers and charts can mislead without telling a lie.",
    screens:[].concat(
     [catchUp("m3"),
      one("When sources disagree",leadPic("assets/images/weigh-sources.webp","A student stands between two web pages, one calm with charts and one full of loud claims, weighing a report against a crumpled page on a pair of scales.")+para("You'll often find two sources that say different things. Your job is to work out which has the stronger evidence, or to say that you can't tell yet."))],
@@ -316,7 +316,7 @@ R.m5=function(){
   ];
   moduleRequirements.m5=[{id:"m5avg",count:1},{id:"m5chart",count:1},{id:"m5do",count:items.length}];
   return {
-   intro:"Making a clear document and adding up figures is a good start. Here you'll go further: make spreadsheets that answer questions, honest charts and slides that people remember.",
+   intro:"Making a clear document and adding up figures is a good start. The next step is work that helps people understand something quickly, whether it's a spreadsheet, a chart or a slide.",
    screens:[
     catchUp("m5"),
     one("Spreadsheet functions","<div class='mock-sheet'><table><caption class='sr'>Spreadsheet functions and what they do</caption><tr><th>Function</th><th>What it does</th></tr><tr><td><b>=SUM()</b></td><td>Adds everything up</td></tr><tr><td><b>=AVERAGE()</b></td><td>Finds the average</td></tr><tr><td><b>=MAX()</b></td><td>Finds the highest</td></tr><tr><td><b>=MIN()</b></td><td>Finds the lowest</td></tr><tr><td><b>=COUNT()</b></td><td>Counts how many numbers there are</td></tr></table></div><p>They work the same way in Google Sheets and Excel.</p>"),
@@ -357,7 +357,7 @@ R.m6=function(){
   ];
   moduleRequirements.m6=[{id:"m6bcc",count:1},{id:"m6group",count:1},{id:"m6do",count:items.length}];
   return {
-   intro:"Sharing files safely is a good start. Here you'll go further: work on shared documents with other people, give useful feedback and manage emails to groups.",
+   intro:"Sharing files safely is a good start. Working on the same document as other people, and emailing groups, brings its own problems.",
    screens:[].concat(
     [catchUp("m6"),
      one("Suggest, don't overwrite",leadPic("assets/images/suggesting.webp","Two students at their own laptops work on the same document, with coloured suggestions and comment bubbles beside it.")+"<dl class='chan'><div><dt>Google Docs</dt><dd>Switch to Suggesting, using the pencil at the top right. Your changes show in colour for the owner to accept or reject.</dd></div><div><dt>Word</dt><dd>Turn on Track Changes on the Review tab.</dd></div></dl><p class='muted'>The owner of the document stays in charge of what changes.</p>"),
@@ -398,7 +398,7 @@ R.m7=function(){
   ];
   moduleRequirements.m7=[{id:"m7mum",count:1},{id:"m7sell",count:1},{id:"m7do",count:items.length}];
   return {
-   intro:"Spotting a scam and locking down an account are a good start. Here you'll go further: deal with scams that use AI, sort out a hacked account and plan your money.",
+   intro:"Spotting a scam and locking down an account are a good start. Scams now use AI to sound more real, and money problems often start with small decisions.",
    screens:[
     catchUp("m7"),
     one("Scams that use AI",leadPic("assets/images/voice-clone.webp","A worried woman holds her ringing phone away from her. The sound comes from a robot with a voice wave, under a warning sign.")+para("Scammers can use AI to copy a voice, write a perfect message or make a fake video of someone famous selling an investment.","The checks are the same as before: if it rushes you, scares you or asks for money or codes, stop and check another way.")),

@@ -63,32 +63,32 @@ STAGE_CONTENT.l3y1 = {
  tasks:{
   m1:{title:"Test an AI tool",time:"about 15 minutes",
    steps:function(){ return ["Pick a real task from your course or placement. You could use the one suggested for your sector earlier in this module.","Give it to an AI tool the college allows. Use made-up details, not real people.","Check the answer against an expert source, and note what was right, what was wrong and what was missing."]; },
-   record:"What task did you set, what did the tool get right and wrong, and what would you trust it to do?",
-   start:"'I asked it to ... It got ... right. It got ... wrong. I'd trust it to ...'"},
+   record:"What task did you set, what did the tool get right and wrong, and would you recommend it to your placement for this job? Give two reasons.",
+   start:"'I asked it to ... It got ... right and ... wrong. I would / wouldn't recommend it because ... and ...'"},
   m2:{title:"Start an AI log",time:"about 10 minutes",
    steps:function(){ return ["Make a new document or sheet called 'AI log' for a project you're doing now.","Add columns for the date, the tool, what you asked, what you used and how you checked it.","Fill in one entry, even if it's from a practice task, and add a screenshot of the chat."]; },
-   record:"Where is your log kept, and what does your first entry say?",
-   start:"'My log is in ... My first entry: on ... I used ... to ... I checked it by ...'"},
+   record:"Where is your log kept, what does your first entry say, and how would it help if your assessor asked how you made your work?",
+   start:"'My log is in ... My first entry: on ... I used ... to ... It would help because ...'"},
   m3:{title:"Trace a claim",time:"about 15 minutes",
    steps:function(){ return ["Find a claim about your sector in the news, on social media or from an AI tool.","Follow it back, source by source, until you reach the original.","Read what the original really says, and note anything that changed along the way."]; },
-   record:"What was the claim, where did it start, and did it change on the way?",
-   start:"'The claim was ... It started with ... It changed from ... to ...'"},
+   record:"What was the claim, where did it start, and how far would you trust it now? Explain why.",
+   start:"'The claim was ... It started with ... I would trust it ... because ...'"},
   m4:{title:"Set up a project space",time:"about 15 minutes",
    steps:function(){ return ["Make a shared folder for a group project, real or practice.","Add numbered folders for planning, research, drafts, final versions and records.","Share it with your group as editors and your tutor as a commenter, and write down your naming pattern."]; },
-   record:"How is your space set up, who has which access, and what's your naming pattern?",
-   start:"'My folders are ... I shared it with ... as ... Our files are named ...'"},
+   record:"How is your space set up, who has which access, and why did you give each person that access?",
+   start:"'My folders are ... I shared it with ... as ... because ...'"},
   m5:{title:"Make it for a real audience",time:"about 20 minutes",
    steps:function(){ return ["Choose a real audience from your sector and one thing they need to know or do.","Make a short leaflet, poster, slide or page for them. Use headings, plain English and good contrast.","Show it to one person like your audience, and change one thing because of what they say."]; },
-   record:"Who was it for, what did you make, and what did you change after testing it?",
-   start:"'I made a ... for ... They said ... so I changed ...'"},
+   record:"Who was it for, what did you change after testing it, and why will that change help your audience?",
+   start:"'I made a ... for ... I changed ... because ...'"},
   m6:{title:"Write a professional email",time:"about 10 minutes",
    steps:function(){ return ["Pick a real reason to email someone outside college, such as asking about work experience.","Write the email with a clear subject, the right greeting, one main point and a signature.","Ask your tutor or a friend to read it before you send it, or save it as a draft."]; },
-   record:"Who was it to, what was the subject, and what did you change after it was checked?",
-   start:"'I wrote to ... about ... The subject was ... I changed ...'"},
+   record:"Who was it to, what did you change after it was checked, and why does that make it more professional?",
+   start:"'I wrote to ... about ... I changed ... because ...'"},
   m7:{title:"Plan a safe work purchase",time:"about 10 minutes",
    steps:function(){ return ["Pick something you might need to buy or book for a task on your course or placement.","Find two suppliers. For each, check the address, company number, reviews and ways to pay.","Choose one, and list the records you'd keep and where you'd keep them."]; },
-   record:"What would you buy, which supplier did you choose and why, and what records would you keep?",
-   start:"'I'd buy ... from ... because ... I'd keep ... in ...'"}
+   record:"What would you buy, which supplier did you choose, and what made you trust them more than the other one?",
+   start:"'I'd buy ... from ... I trusted them more because ...'"}
  },
  extras:{
   m1:"Try the same task in a second AI tool. Which did better, and how could you tell?",
@@ -142,7 +142,7 @@ R.m1=function(){
   ];
   moduleRequirements.m1=[{id:"m1warm",count:warm.length},{id:"m1rely",count:rely.length},{id:"m1fake",count:1}];
   return {
-   intro:"Comparing answers from AI tools is a good start. Here you'll go further: test an AI tool on a real task from your sector, record what it gets wrong and decide what it's fit for.",
+   intro:"Comparing answers from AI tools is a good start. At work, the real question is which jobs you can trust a tool with, and which you can't. The only way to know is to test it.",
    screens:[].concat(
     [classifyScreen("Warm-up: true or false?","m1warm","Five quick ones to start. It isn't marked.",warm,"m1",LAB_TF),
      one("Rate yourself","<p>Be honest. You'll do this again at the end to see what's changed.</p><div id='selfStartBox'></div>",
@@ -176,12 +176,12 @@ R.m2=function(){
   ];
   var asked=[
    {text:"Show your drafts, version history and AI log, and talk them through how you wrote it.",best:true,why:"Evidence of how the work grew is the best way to show it's yours."},
-   {text:"Get angry and refuse to discuss it.",best:false,why:"It's a fair question to ask. Calm evidence settles it."},
-   {text:"Quickly rewrite it so it sounds different.",best:false,why:"That looks worse and proves nothing. Show how you made it."}
+   {text:"Point out that AI detectors often get it wrong, and ask them to mark it as it is.",best:false,why:"Detectors do get it wrong, but that alone won't settle it. Your evidence will."},
+   {text:"Offer to write a new version under supervision.",best:false,why:"That may not be needed. Showing how you made the original is fairer and quicker."}
   ];
   moduleRequirements.m2=[{id:"m2log",count:log.length},{id:"m2asked",count:1}];
   return {
-   intro:"Writing an AI statement is a good start. Here you'll go further: keep a full record of how you used AI in a longer project, so you can show your work if anyone asks.",
+   intro:"Writing an AI statement is a good start. On a longer project you might use AI many times over several weeks, and you need to be able to show how your work was made.",
    screens:[].concat(
     [catchUp("m2"),
      one("Why keep a record?",para("In a longer project, you might use AI many times over several weeks.","If your assessor asks how you made your work, a record lets you show them. It protects you.")),
@@ -194,7 +194,7 @@ R.m2=function(){
     [classifyScreen("Try it: good record or not enough?","m2log","Would this be a good record of your AI use?",log,"m2",LAB_LOG),
      scenarioScreen("Your call: 'Did you write this?'","m2asked","Your assessor says part of your project reads as if AI wrote it, and asks you to explain. You did write it yourself. What do you do?",asked,"m2"),
      one("AI detectors get it wrong",leadPic("assets/images/detector.webp","A worried student looks at a red warning on her screen. A tall stack of her own drafts and notebooks sits beside the keyboard.")+para("Tools that claim to spot AI writing often make mistakes, both ways. They can flag work a person wrote, and miss work AI wrote.","That's why your own evidence matters more than any detector.")),
-     one("At work too",para("Many employers ask staff to record when AI helped with a report or a client document, and who checked it.","It's the same habit, so it's worth building now.")),
+     one("At work too",para("More and more employers ask staff to record when AI helped with a report or a client document, and who checked it.","It's the same habit, so it's worth building now.")),
      one("If you've broken the rules",para("If you realise you used AI in a way the brief didn't allow, tell your tutor straight away.","Owning up early is treated far better than being found out later."))])
   };
 };
@@ -203,8 +203,8 @@ R.m2=function(){
 R.m3=function(){
   var s=sector(), t=s3();
   var claim=[
-   {text:"Share it, because it sounds useful.",best:false,why:"Sharing it spreads it before anyone knows if it's true."},
-   {text:"Ask in a group chat if anyone's heard it.",best:false,why:"Other people's opinions aren't evidence. Find where it started."},
+   {text:"Search for it to see if lots of other sites say the same.",best:false,why:"Lots of sites repeating it doesn't make it true. They may all be copying each other."},
+   {text:"Ask an AI tool whether it's true.",best:false,why:"AI may repeat the same claim, or invent a source. Go to the original yourself."},
    {text:"Find who they're quoting, and keep going back until you reach the original.",best:true,why:"The original shows what was really found, and whether the claim changed on the way."}
   ];
   var prove=[
@@ -216,7 +216,7 @@ R.m3=function(){
   ];
   moduleRequirements.m3=[{id:"m3claim",count:1},{id:"m3prove",count:prove.length}];
   return {
-   intro:"Weighing up sources that disagree is a good start. Here you'll go further: take a claim from your sector and trace it all the way back to where it started.",
+   intro:"Weighing up sources that disagree is a good start. Claims about your sector get passed on and changed until nobody remembers where they came from, or what was really found.",
    screens:[].concat(
     [catchUp("m3"),
      one("Follow the trail",leadPic("assets/images/claim-trail.webp","A student with a magnifying glass follows a trail of screens, from a post on a phone back to a full report.")+flowDiagram("Four steps","",[["Find the claim","Note exactly what it says, and where you saw it."],["Find who they cite","Look for a link, a name or a report."],["Keep going back","Each source should point to the one before."],["Read the original","See what it really says."]])),
@@ -250,7 +250,7 @@ R.m4=function(){
   ];
   moduleRequirements.m4=[{id:"m4missing",count:1},{id:"m4do",count:items.length}];
   return {
-   intro:"Working with Google and Microsoft files is a good start. Here you'll go further: set up a shared space for a group project and keep it organised from start to finish.",
+   intro:"Working with Google and Microsoft files is a good start. Most group projects that go wrong don't fail on the work. They fail because nobody can find the latest version.",
    screens:[].concat(
     [catchUp("m4"),
      one("One place for everything",para("Group projects go wrong when files are spread across emails, chats and different people's drives.","Set up one shared space at the start, and agree that everything goes there.")),
@@ -273,7 +273,7 @@ R.m5=function(){
   var s=sector(), t=s3();
   var feedback=[
    {text:"Ask what confused them, change it and test it again.",best:true,why:"Their confusion shows you exactly what to fix."},
-   {text:"Keep it, because your tutor liked it.",best:false,why:"Your tutor isn't the audience. The people it's for need to understand it."},
+   {text:"Make the text bigger and add a picture so it stands out.",best:false,why:"That might help it get noticed, but it won't fix a point people don't understand."},
    {text:"Add more information so it's clearer.",best:false,why:"More words often make it harder. Find out what confused them first."}
   ];
   var works=[
@@ -285,7 +285,7 @@ R.m5=function(){
   ];
   moduleRequirements.m5=[{id:"m5feedback",count:1},{id:"m5works",count:works.length}];
   return {
-   intro:"Making clear documents and honest charts is a good start. Here you'll go further: make a piece of work for a real audience in your sector, and check that everyone can use it.",
+   intro:"Making clear documents and honest charts is a good start. Work for a real audience is different: if they can't read it or don't understand it, it hasn't done its job.",
    screens:[].concat(
     [catchUp("m5"),
      one("Start with the brief",leadPic("assets/images/real-audience.webp","A student shows a leaflet to an older woman at a community centre. They smile as they look through it together.")+flowDiagram("Four questions","",[["Who is it for?","Think about their age, needs and what they already know."],["What should they do?","What must they know or do after seeing it?"],["Where will they see it?","On a phone, a wall, a screen or paper?"],["What does it need?","Size, length, colours and any house style."]])),
@@ -303,7 +303,7 @@ R.m5=function(){
 R.m6=function(){
   var unhappy=[
    {text:"Reply straight away and defend yourself.",best:false,why:"A quick, defensive reply usually makes things worse."},
-   {text:"Ignore it until your tutor or manager sees it.",best:false,why:"Silence makes a client more unhappy. Tell your tutor, and reply in good time."},
+   {text:"Forward it to your tutor or manager and let them reply for you.",best:false,why:"Tell them, but the client is yours to answer. A calm reply from you, in good time, is what's needed."},
    {text:"Read it calmly, check what was agreed, then reply politely with what you'll do and by when.",best:true,why:"Facts and a clear plan calm things down and show you're professional."}
   ];
   var pro=[
@@ -315,7 +315,7 @@ R.m6=function(){
   ];
   moduleRequirements.m6=[{id:"m6unhappy",count:1},{id:"m6pro",count:pro.length}];
   return {
-   intro:"Working well on shared documents is a good start. Here you'll go further: keep up a professional conversation online with a client, an employer or your placement.",
+   intro:"Working well on shared documents is a good start. Messages to clients and employers matter more, because they shape what people think of you before they meet you.",
    screens:[].concat(
     [catchUp("m6"),
      one("Know who you're talking to",leadPic("assets/images/pro-email.webp","A young man in a smart shirt writes an email at a tidy desk, with an open notebook beside him.")+para("A message to a friend, a tutor and a client all sound different.","With clients and employers, be polite, clear and brief. Use their name, say why you're writing and say what happens next.")),
@@ -349,7 +349,7 @@ R.m7=function(){
   ];
   moduleRequirements.m7=[{id:"m7bank",count:1},{id:"m7do",count:items.length}];
   return {
-   intro:"Spotting scams and planning your own money are a good start. Here you'll go further: buy or book something safely for a work task, and keep the right records.",
+   intro:"Spotting scams and planning your own money are a good start. When you spend money for work, it isn't yours, and a mistake can cost a business far more.",
    screens:[].concat(
     [catchUp("m7"),
      one("Buying for work is different",leadPic("assets/images/work-purchase.webp","A trainee and a manager look at an online order on a tablet, with a company card and a folder of receipts on the desk.")+para("When you buy for work, you're spending someone else's money.","You need permission first, you must pay in an approved way and you need to keep records.")),
@@ -382,56 +382,56 @@ STAGE_CONTENT.l3y1.summary=function(id,s){
 };
 
 /* ================= QUICK CHECKS: two per module ================= */
+/* Every wrong option is something a learner might really do or believe, so the questions test knowledge, not common sense. */
 STAGE_CONTENT.l3y1.quickChecks=[
- [{q:"An AI tool gets your test task right. What does that tell you?",options:["It will always get this kind of task right","It got this one right. Test it on harder cases too","You don't need to check it again"],answer:1,why:"One right answer doesn't mean the next will be right."},
-  {q:"Which is the best way to check an AI answer about rules at work?",options:["Ask the same tool again","Check the official guidance or policy","See if it sounds confident"],answer:1,why:"The official source settles it."}],
- [{q:"Which should go in an AI log entry?",options:["Just the name of the tool","The date, the tool, what you asked, what you used and how you checked it","Only the answers you didn't use"],answer:1,why:"That's the detail an assessor needs."},
-  {q:"Your assessor asks whether you wrote your work. What helps most?",options:["An AI detector's score","Your drafts, version history and AI log","Saying you're sure you did"],answer:1,why:"Evidence of how your work grew shows it's yours."}],
- [{q:"Places with more ice cream sales have more sunburn. What does this show?",options:["Ice cream causes sunburn","They happen together, probably because of sunny weather","Sunburn makes people buy ice cream"],answer:1,why:"Happening together doesn't prove one causes the other."},
-  {q:"Which study tells you most?",options:["One with 20 people and no comparison group","One with 2,000 people and a comparison group","One the company selling the product ran with 50 people"],answer:1,why:"A large study with a comparison group is the strongest of these."}],
- [{q:"Who should own a group project's files?",options:["The person who made the first file","A shared drive or the course, not one person","Whoever is the group leader this week"],answer:1,why:"Then the files don't vanish if someone leaves."},
-  {q:"Your client should give feedback but not change your work. Which access do they need?",options:["Can edit","Can comment","Owner"],answer:1,why:"They can add comments without changing anything."}],
- [{q:"What's the best way to show something is urgent on a poster?",options:["Red text only","A clear word such as 'Urgent', as well as colour","Very small text"],answer:1,why:"Not everyone can see colours the same way."},
-  {q:"Who should test your work before you finish it?",options:["Someone like the people it's for","Only your tutor","Nobody, if you've checked it"],answer:0,why:"Your audience shows you what's unclear to them."}],
- [{q:"An employer hasn't replied to your email. When should you follow up?",options:["The same evening","After two or three working days","Never"],answer:1,why:"Give them time, then send a short, polite follow-up."},
-  {q:"Which is the best email subject?",options:["'Hi'","'Work experience on 12 March'","'URGENT!!!'"],answer:1,why:"It says clearly what the email is about."}],
- [{q:"An email says a supplier's bank details have changed. What do you do?",options:["Reply to check","Pay the new account","Phone the supplier on a number you already have"],answer:2,why:"A hacked email account can't answer your phone call."},
-  {q:"Why keep receipts for work purchases?",options:["Businesses must keep financial records","They're useful scrap paper","Only in case it breaks"],answer:0,why:"Businesses must keep them, usually for several years."}]
+ [{q:"An AI tool gets your test task right. What does that tell you?",options:["It got this one right. Test it on harder cases too","It's safe to use for that kind of task from now on","It's accurate, so you only need to check the sources it gives"],answer:0,why:"One right answer doesn't mean the next will be right."},
+  {q:"Which is the best way to check an AI answer about the rules at work?",options:["Ask a second AI tool and see if it agrees","Check the official guidance or your workplace policy","Ask the tool to show its sources, and check one of them"],answer:1,why:"The official source settles it. Two tools can share the same mistake."}],
+ [{q:"Which AI log entry would help most if your assessor asked about your work?",options:["'Used Gemini for research, February'","'3 Feb, Gemini: asked for survey ideas, used two, reworded them, tutor approved'","'Used AI a few times, mostly for ideas, all checked'"],answer:1,why:"It says when, which tool, what you asked, what you used and how you checked."},
+  {q:"Your assessor asks whether you wrote your work. What helps most?",options:["A screenshot of an AI detector saying it's human","Your drafts, version history and AI log","A statement from a classmate who saw you write it"],answer:1,why:"Evidence of how your work grew shows it's yours."}],
+ [{q:"Places with more ice cream sales have more sunburn. What's the best explanation?",options:["Sunny weather causes both","People eat ice cream after getting sunburnt","It's a coincidence, so the link can be ignored"],answer:0,why:"Happening together doesn't prove one causes the other. Look for something behind both."},
+  {q:"Which study tells you most about whether a treatment works?",options:["A survey of 5,000 people who chose to use it","A trial with 2,000 people, half given the treatment and half not","Detailed case studies of 50 people who used it"],answer:1,why:"Only the trial compares people who did and didn't have the treatment."}],
+ [{q:"Who should own a group project's files?",options:["The group leader, so one person is in charge","A shared drive or the course, not one person","Whoever made each file, so they can control it"],answer:1,why:"Then the files don't vanish if someone leaves or is off sick."},
+  {q:"Your client should give feedback but not change your work. Which access do they need?",options:["Can edit, as long as they promise not to change anything","Can view, and they email their comments","Can comment"],answer:2,why:"They can add comments on the work itself without changing anything."}],
+ [{q:"What's the best way to show something is urgent on a poster?",options:["Make the text red and bold","A clear word such as 'Urgent', as well as colour","A red border round the whole poster"],answer:1,why:"Not everyone sees colour the same way, so use a word too."},
+  {q:"Who should test your work before you finish it?",options:["Someone like the people it's for","Your tutor, because they know the brief","A friend on your course, because they'll be honest"],answer:0,why:"Your real audience shows you what's unclear to them."}],
+ [{q:"An employer hasn't replied to your email. When should you follow up?",options:["The next morning, so they know it's important","After two or three working days","After two weeks, so you don't seem pushy"],answer:1,why:"Give them time, then send a short, polite follow-up."},
+  {q:"Which is the best email subject?",options:["'Work experience'","'Question from a Level 3 student'","'Work experience on 12 March'"],answer:2,why:"It says exactly what the email is about."}],
+ [{q:"An email from a supplier says their bank details have changed. What do you do?",options:["Reply to the email and ask them to confirm","Check the email address matches their usual one","Phone the supplier on a number you already have"],answer:2,why:"If their email has been hacked, the scammer answers emails. They can't answer your phone call."},
+  {q:"Why keep receipts for work purchases?",options:["Businesses must keep financial records","So you can return the item if it breaks","So your manager can see you didn't overspend"],answer:0,why:"Businesses must keep them, usually for several years. The other reasons help too, but this one is the law."}]
 ];
-
 /* ================= FINAL CHECK: two sets of 14, two per module ================= */
 STAGE_CONTENT.l3y1.quiz=[
  [ /* Set A */
-  {mod:0,q:"When testing an AI tool on a work task, which details should you use?",options:["A real customer's details","Made-up details","Your own bank details"],answer:1,why:"Keep real people's details out of AI tools (Module 1)."},
-  {mod:0,q:"An AI answer uses your sector's rules from three years ago. What kind of mistake is this?",options:["Out of date","Unfair","Made up"],answer:0,why:"Rules change, and tools may not know (Module 1)."},
-  {mod:1,q:"When should you delete your AI chats for a project?",options:["As soon as you've finished","After your work has been marked","Never save them at all"],answer:1,why:"You may need them as evidence until then (Module 2)."},
-  {mod:1,q:"You realise you used AI in a way your brief didn't allow. What should you do?",options:["Hope nobody notices","Tell your tutor straight away","Delete your log"],answer:1,why:"Owning up early is treated far better (Module 2)."},
-  {mod:2,q:"What's the first step in tracing a claim?",options:["Share it to see what people think","Note exactly what it says and where you saw it","Ask an AI tool if it's true"],answer:1,why:"Then you can follow it back (Module 3)."},
-  {mod:2,q:"A company paid for a study that praises its own product. What's this called?",options:["A conflict of interest","A primary source","A sample size"],answer:0,why:"They gain if you believe it (Module 3)."},
-  {mod:3,q:"Why number your project folders, such as '01 Plan'?",options:["It's required by Google","It keeps them in a clear order","It makes them private"],answer:1,why:"Everyone knows where things go (Module 4)."},
-  {mod:3,q:"Someone leaves your project group. What should you check?",options:["The sharing settings","The folder colours","The file sizes"],answer:0,why:"People who leave shouldn't still have access (Module 4)."},
-  {mod:4,q:"Which is plain English?",options:["'Patrons are advised the facility will be inaccessible.'","'The gym is closed on Monday.'","'Access is temporarily unavailable to all users.'"],answer:1,why:"Short, clear words (Module 5)."},
-  {mod:4,q:"What should a link say?",options:["'Click here'","Where it goes, such as 'Book your place'","The full web address only"],answer:1,why:"Everyone, including screen reader users, knows where it goes (Module 5)."},
-  {mod:5,q:"Which is the best greeting for an employer you haven't met?",options:["'Hiya'","'Dear Ms Ahmed'","No greeting"],answer:1,why:"'Dear' and their name (Module 6)."},
-  {mod:5,q:"A client emails to complain. What do you do first?",options:["Reply straight away to defend yourself","Read it calmly and check what was agreed","Ignore it"],answer:1,why:"Facts first, then a calm reply (Module 6)."},
-  {mod:6,q:"Where can you check a UK company is really registered?",options:["Companies House","Its own website","Its social media"],answer:0,why:"Companies House is the official register (Module 7)."},
-  {mod:6,q:"What do you need before buying something for work?",options:["Permission from the right person","A new bank account","Nothing, if it's cheap"],answer:0,why:"You're spending someone else's money (Module 7)."}
+  {mod:0,q:"You want to test an AI tool on a real customer complaint. What should you do with the customer's details?",options:["Use them, as long as the tool is a well-known one","Use only their first name","Replace them with made-up details"],answer:2,why:"Keep real people's details out of AI tools (Module 1)."},
+  {mod:0,q:"An AI answer uses your sector's rules from three years ago. What kind of mistake is this?",options:["Out of date","Made up","Unfair"],answer:0,why:"Rules change, and tools may not know (Module 1)."},
+  {mod:1,q:"When can you delete the AI chats you used for a project?",options:["Once you've written your AI statement","Once your work has been marked","Once you've copied the useful parts into your notes"],answer:1,why:"You may need them as evidence until then (Module 2)."},
+  {mod:1,q:"You realise you used AI in a way your brief didn't allow. What should you do?",options:["Rewrite that part yourself before you hand it in","Tell your tutor straight away","Mention it in your AI statement and carry on"],answer:1,why:"Owning up early is treated far better (Module 2)."},
+  {mod:2,q:"What's the first step in tracing a claim?",options:["Search for the claim to see who else is saying it","Note exactly what it says and where you saw it","Ask an AI tool to find the original"],answer:1,why:"Then you know exactly what you're checking (Module 3)."},
+  {mod:2,q:"A company paid for a study that praises its own product. What's this called?",options:["A conflict of interest","A small sample size","A secondary source"],answer:0,why:"They gain if you believe it (Module 3)."},
+  {mod:3,q:"Why number your project folders, such as '01 Plan'?",options:["It keeps them in a clear order","It stops people deleting them by mistake","It makes them easier to search for"],answer:0,why:"Everyone knows where things go (Module 4)."},
+  {mod:3,q:"Someone leaves your project group. What should you check?",options:["That their files have been moved into the right folders","The sharing settings","That they've saved a copy of their work"],answer:1,why:"People who leave shouldn't still have access (Module 4)."},
+  {mod:4,q:"Which is the best plain English version of 'Patrons are advised the facility will be inaccessible'?",options:["'The gym is closed on Monday.'","'Please note the gym will not be accessible.'","'Members are advised the gym is temporarily closed.'"],answer:0,why:"Short, clear words, and it says when (Module 5)."},
+  {mod:4,q:"What should a link say?",options:["'Click here to book'","Where it goes, such as 'Book your place'","The full web address, so people can see where it goes"],answer:1,why:"Screen reader users often hear links on their own, so the words must make sense alone (Module 5)."},
+  {mod:5,q:"Which is the best greeting for an employer you haven't met?",options:["'Hi there'","'Dear Ms Ahmed'","'To whom it may concern'"],answer:1,why:"'Dear' and their name, if you know it (Module 6)."},
+  {mod:5,q:"A client emails to complain. What do you do first?",options:["Reply straight away to apologise","Read it calmly and check what was agreed","Forward it to your manager to deal with"],answer:1,why:"Facts first, then a calm reply that says what you'll do (Module 6)."},
+  {mod:6,q:"Where can you check a UK company is really registered?",options:["Companies House","Its reviews on Trustpilot","The 'About us' page on its website"],answer:0,why:"Companies House is the official register (Module 7)."},
+  {mod:6,q:"What do you need before buying something for work?",options:["Three quotes from different suppliers","Permission from the right person","A receipt from the supplier"],answer:1,why:"You're spending someone else's money (Module 7)."}
  ],
  [ /* Set B */
-  {mod:0,q:"Where are AI tools more likely to slip up?",options:["On common, simple tasks","On unusual cases and local rules","Never, if the tool is new"],answer:1,why:"Test the hard cases too (Module 1)."},
-  {mod:0,q:"AI helped with a report that turns out to be wrong. Who is responsible?",options:["The AI company","You, and your employer at work","Nobody"],answer:1,why:"You're still accountable for what you use (Module 1)."},
-  {mod:1,q:"What does version history show?",options:["Who has opened the file","How your work grew over time","Your internet history"],answer:1,why:"It saves every version (Module 2)."},
-  {mod:1,q:"How reliable are tools that claim to spot AI writing?",options:["Always right","Often wrong, both ways","Only wrong about long essays"],answer:1,why:"That's why your own evidence matters more (Module 2)."},
-  {mod:2,q:"A study looked at 15 people. What should you think?",options:["It proves the claim","It tells you much less than a large study","Small studies are always best"],answer:1,why:"Sample size matters (Module 3)."},
-  {mod:2,q:"An AI tool gives you a source for a claim. What should you do?",options:["Trust it","Open it and check it says what the AI says","Copy the link into your reference list"],answer:1,why:"AI can invent sources (Module 3)."},
-  {mod:3,q:"Where should a group project's latest draft be saved?",options:["In one person's own Drive","In the shared project space","On a USB stick"],answer:1,why:"Everyone can find it, even if someone's off (Module 4)."},
-  {mod:3,q:"Which is the safest way to share a project folder?",options:["Anyone with the link can edit","With named people, with the access each needs","Post the link in a public group"],answer:1,why:"Only the right people get in (Module 4)."},
-  {mod:4,q:"Which text is hardest to read?",options:["Black on white","Pale yellow on white","Dark blue on pale yellow"],answer:1,why:"Weak contrast (Module 5)."},
-  {mod:4,q:"Someone from your audience doesn't understand your leaflet. What do you do?",options:["Ask what confused them, change it and test again","Keep it as it is","Add more text"],answer:0,why:"Their confusion shows you what to fix (Module 5)."},
-  {mod:5,q:"What should an automatic reply say?",options:["Nothing useful","When you're back and who to contact","Your home address"],answer:1,why:"People know what to do in the meantime (Module 6)."},
-  {mod:5,q:"What goes in an email signature?",options:["Your name, role and contact details","A favourite quote","Your password hint"],answer:0,why:"People know who you are and how to reach you (Module 6)."},
-  {mod:6,q:"Which way of paying a new supplier is riskiest?",options:["The company card","A bank transfer to an account you can't check","The company's account with the supplier"],answer:1,why:"Bank transfers are hard to get back (Module 7)."},
-  {mod:6,q:"A text offers a 'special trade price' with a link. What do you do?",options:["Use the link","Go to the supplier's real website yourself","Forward it to colleagues"],answer:1,why:"It may be a scam (Module 7)."}
+  {mod:0,q:"Where are AI tools more likely to slip up?",options:["On long tasks with lots of steps","On unusual cases and local rules","On tasks that need a creative answer"],answer:1,why:"Test the hard cases too (Module 1)."},
+  {mod:0,q:"AI helped with a report that turns out to be wrong. Who is responsible?",options:["The company that makes the AI tool","You, and your employer at work","Whoever checked the report last"],answer:1,why:"You're still accountable for what you use (Module 1)."},
+  {mod:1,q:"What does version history show?",options:["Who has opened the file","How your work grew over time","Which AI tools you used"],answer:1,why:"It saves every version as you work (Module 2)."},
+  {mod:1,q:"How reliable are tools that claim to spot AI writing?",options:["Reliable for long essays, less so for short answers","Often wrong, both ways","Reliable if you use more than one"],answer:1,why:"That's why your own evidence matters more (Module 2)."},
+  {mod:2,q:"A study looked at 15 people. What should you think?",options:["It tells you much less than a large study","It's fine if they were studied for a long time","It's fine if it was published in a journal"],answer:0,why:"Sample size matters (Module 3)."},
+  {mod:2,q:"An AI tool gives you a source for a claim. What should you do?",options:["Check the source is a well-known website","Open it and check it says what the AI says","Ask the tool whether the source is reliable"],answer:1,why:"AI can invent sources, or get them wrong (Module 3)."},
+  {mod:3,q:"Where should a group project's latest draft be saved?",options:["In the shared project space","In the group leader's Drive","Attached to the group chat"],answer:0,why:"Everyone can find it, even if someone's off (Module 4)."},
+  {mod:3,q:"Which is the safest way to share a project folder?",options:["A link that anyone at the college can open","With named people, with the access each needs","A link shared only in your group chat"],answer:1,why:"Only the right people get in (Module 4)."},
+  {mod:4,q:"Which text is hardest to read?",options:["Pale yellow on white","Dark blue on pale yellow","White on dark blue"],answer:0,why:"Weak contrast (Module 5)."},
+  {mod:4,q:"Someone from your audience doesn't understand your leaflet. What do you do?",options:["Add a picture to explain the main point","Ask what confused them, change it and test again","Add a short explanation at the bottom"],answer:1,why:"Their confusion shows you exactly what to fix (Module 5)."},
+  {mod:5,q:"What should an automatic reply say?",options:["That you'll reply as soon as you can","When you're back and who to contact","That you're away, with no other details"],answer:1,why:"People know what to do in the meantime (Module 6)."},
+  {mod:5,q:"What goes in an email signature?",options:["Your name, role and contact details","Your name and a link to your social media","Your name and your college ID number"],answer:0,why:"People know who you are and how to reach you (Module 6)."},
+  {mod:6,q:"Which way of paying a new supplier is riskiest?",options:["The company card","A bank transfer to an account you haven't checked","An invoice paid through the company's accounts team"],answer:1,why:"Bank transfers are hard to get back (Module 7)."},
+  {mod:6,q:"A text offers a 'special trade price' with a link. What do you do?",options:["Go to the supplier's real website yourself","Use the link, but check the web address first","Reply to the text to ask if it's genuine"],answer:0,why:"It may be a scam, and the link may go to a fake site (Module 7)."}
  ]
 ];
 
