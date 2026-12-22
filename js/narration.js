@@ -428,7 +428,7 @@ function itemClip(actId, i){ return actId.slice(0,2)+"-"+actId.slice(2)+"-"+two(
 function screenClips(mod, sc){
   if(sc.clips) return sc.clips();
   var pre = STAGE_CLIP_PREFIX(), t = sc.t, bySector = (stageSectorClips()[mod])||{};
-  for(var k in bySector){ if(t===k || (/ $/.test(k) && t===k+sector().label)) return bySector[k].map(function(c){ c=c.replace("@",state.sector); return c.indexOf("sector-")===0 ? c : pre+c; }); }
+  for(var k in bySector){ if(t===k || (/ $/.test(k) && t===secT(k))) return bySector[k].map(function(c){ c=c.replace("@",state.sector); return c.indexOf("sector-")===0 ? c : pre+c; }); }
   if(mod==="final"){
     if(t==="The final check") return [pre+"final-intro"];
     if(t==="Rate yourself again") return [pre+"final-rate-again"];

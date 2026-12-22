@@ -23,6 +23,7 @@ var SECTOR_L3 = {
  travel:{test:"Write the entry rules for a UK citizen visiting the USA.",check:"the GOV.UK foreign travel advice",claim:"Flights are always cheapest if you book on a Tuesday.",origin:"the data the claim came from",project:"an itinerary for a group trip",audience:"a travel information sheet for customers"},
  uniformed:{test:"List what to do at the scene of a minor road traffic collision.",check:"the Highway Code and official police guidance",claim:"Crime in the city has doubled.",origin:"the police's published crime figures",project:"a community safety campaign",audience:"a safety leaflet for the public"},
  education:{test:"Write a five-minute starter activity on fractions for 11-year-olds.",check:"the National Curriculum and your placement teacher",claim:"People only use 10% of their brains.",origin:"the original research, if there is any",project:"a set of learning resources for a class",audience:"a worksheet or a guide for learners"},
+ general:{test:"Explain how to apply for a National Insurance number.",check:"the GOV.UK page on National Insurance numbers",claim:"Most people in the UK change jobs every two years.",origin:"the official figures from the Office for National Statistics",project:"a guide to local services for people new to the area",audience:"a short welcome guide for new learners at college"},
  science:{test:"Write a risk assessment for an experiment using a Bunsen burner.",check:"CLEAPSS guidance and your lab's own rules",claim:"This food is proven to boost your immune system.",origin:"the original study and what it actually measured",project:"a group investigation with shared data",audience:"a lab safety poster or a summary of results"}
 };
 function s3(){ return SECTOR_L3[state.sector] || SECTOR_L3.business; }
@@ -155,7 +156,7 @@ R.m1=function(){
      ["Out of date","Is it using old rules, prices or advice?"],
      ["Unfair","Does it treat some people differently, or assume things about them?"],
      ["Made up","Are the sources real, and do they say what it says?"]]),
-    [one("In "+s.label,sectorBox("<p>Try giving it this task: '"+esc(t.test)+"' Then check what comes back against "+esc(t.check)+".</p>",true)),
+    [one(secT("In "),sectorBox("<p>Try giving it this task: '"+esc(t.test)+"' Then check what comes back against "+esc(t.check)+".</p>",true)),
      one("Try the hard cases",para("Tools often do well on the usual case and slip on the unusual one.","Try a harder version: an unusual customer, a local rule or a recent change. That's where mistakes show.")),
      classifyScreen("Try it: use and check, or keep it human?","m1rely","Could you use AI for this job, as long as you check it?",rely,"m1",LAB_RELY),
      scenarioScreen("Your call: the made-up source","m1fake","You ask an AI tool to sum up the rules for a task at work. It gives a neat answer with two sources. One link goes to a page that doesn't exist. What do you do?",fake,"m1"),
@@ -256,7 +257,7 @@ R.m4=function(){
      one("One place for everything",para("Group projects go wrong when files are spread across emails, chats and different people's drives.","Set up one shared space at the start, and agree that everything goes there.")),
      one("Google or Microsoft?",para("In Google, use a shared drive or a shared folder in Drive. In Microsoft, use the Files tab in a Team, or a shared folder in OneDrive.","The habits are the same in both.")),
      one("A folder structure that works",leadPic("assets/images/project-folders.webp","Four students sit round a table looking at a laptop that shows a neat column of numbered folders.")+fileList("Project folder",["01 Plan","02 Research","03 Drafts","04 Final","05 Records"],"good")+"<p class='point-text'>Numbers keep the folders in order, so everyone knows where things go.</p>"),
-     one("In "+s.label,sectorBox("<p>A project in your sector could be "+esc(t.project)+".</p>",true))],
+     one(secT("In "),sectorBox("<p>A project "+(state.sector==="general"?"for you":"in your sector")+" could be "+esc(t.project)+".</p>",true))],
     points("Set it up",[
      ["Who owns it","A shared drive, or a folder owned by your course, so it doesn't vanish if one person leaves."],
      ["Who can do what","Editors for the team. Commenter or viewer for your tutor or client."],
@@ -289,7 +290,7 @@ R.m5=function(){
    screens:[].concat(
     [catchUp("m5"),
      one("Start with the brief",leadPic("assets/images/real-audience.webp","A student shows a leaflet to an older woman at a community centre. They smile as they look through it together.")+flowDiagram("Four questions","",[["Who is it for?","Think about their age, needs and what they already know."],["What should they do?","What must they know or do after seeing it?"],["Where will they see it?","On a phone, a wall, a screen or paper?"],["What does it need?","Size, length, colours and any house style."]])),
-     one("In "+s.label,sectorBox("<p>In your sector, you might make "+esc(t.audience)+".</p>",true)),
+     one(secT("In "),sectorBox("<p>"+(state.sector==="general"?"You":"In your sector, you")+" might make "+esc(t.audience)+".</p>",true)),
      one("Say it plainly","<div class='mock-pair'><div class='mock-doc bad'><h4>Hard to follow</h4><p>Patrons are advised that the facility will be inaccessible for the duration of essential maintenance works.</p></div><div class='mock-doc good'><h4>Plain English</h4><p>The gym is closed on Monday 3 March for repairs.</p></div></div>"),
      one("Accessibility basics","<ul class='check-visual'><li>Headings made with heading styles</li><li>Text big enough to read easily</li><li>Strong colour contrast</li><li>Alt text on pictures</li><li>Links that say where they go</li><li>Colour never the only way of showing meaning</li></ul>"),
      one("Check the contrast",leadPic("assets/images/contrast.webp","Two posters side by side. One is pale and hard to see, with a red cross. The other is bold and dark and stands out clearly, with a green tick.")+para("Light grey on white is hard to read. Use dark text on a light background.","Free contrast checkers tell you whether your colours are easy enough to read. Search for 'WebAIM contrast checker'.")),

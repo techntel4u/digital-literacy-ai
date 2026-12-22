@@ -61,7 +61,7 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){retu
 function sector(){ return SECTORS.filter(function(s){return s.id===state.sector;})[0]; }
 function levelLabel(){ var l=STAGES.filter(function(x){return x.id===state.level;})[0]; return l?l.label:""; }
 function stageInfo(){ return STAGES.filter(function(x){return x.id===state.level;})[0]||{}; }
-function sectorBox(html,noLabel){ return '<div class="sector-box">'+(noLabel?'':'<b>In '+esc(sector().label)+':</b>')+html+'</div>'; }
+function sectorBox(html,noLabel){ return '<div class="sector-box">'+(noLabel?'':'<b>'+esc(secT("In "))+':</b>')+html+'</div>'; }
 function figure(src,alt,caption){
   return '<figure class="figure"><img src="'+src+'" width="1280" height="720" loading="lazy" alt="'+esc(alt)+'">'
     +'<figcaption>'+caption+'</figcaption></figure>';

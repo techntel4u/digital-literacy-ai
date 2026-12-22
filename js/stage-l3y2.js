@@ -23,6 +23,7 @@ var SECTOR_L3Y2 = {
  travel:{tool:"an AI chatbot that answers customers' booking questions",folio:"an itinerary you planned for a real group, and their feedback"},
  uniformed:{tool:"facial recognition cameras in a shopping centre",folio:"a community safety campaign you planned or ran"},
  education:{tool:"an AI tool that marks students' writing",folio:"a set of learning resources you made, and feedback from the learners"},
+ general:{tool:"an AI chatbot that answers people's questions about benefits and housing",folio:"a CV, a cover letter and one piece of work you are proud of"},
  science:{tool:"an AI tool that analyses lab results",folio:"a write-up of an investigation, with your own data and charts"}
 };
 function s3y2(){ return SECTOR_L3Y2[state.sector] || SECTOR_L3Y2.business; }
@@ -156,7 +157,7 @@ R.m1=function(){
      ["Who checks it?","Who looks at its work before it's used, and who is responsible if it goes wrong?"]]),
     [one("Bias in, bias out",leadPic("assets/images/y2-bias.webp","A set of scales weighs a tall pile of CVs against a short one, while a small robot looks on.")+para("AI tools learn from past data. If past decisions were unfair, a tool can learn to be unfair too.","One large company stopped using a tool that sorted CVs after it learned to mark down applications from women. It had been trained on years of CVs, mostly from men.")),
      one("Personal data and the law",para("Names, photos, recordings and health details are personal data. UK GDPR says organisations must use them fairly, keep them safe and only collect what they need.","Before using a tool with personal data, find out where it's stored, who can see it, and whether the tool learns from it.")),
-     one("In "+s.label,sectorBox("<p>Think about "+esc(t.tool)+". Go through the five questions. Would you recommend it?</p>",true)),
+     one(secT("In "),sectorBox("<p>Think about "+esc(t.tool)+". Go through the five questions. Would you recommend it?</p>",true)),
      classifyScreen("Try it: suitable or not?","m1suit","Is this a suitable way to use AI?",suit,"m1",LAB_SUIT),
      scenarioScreen("Your call: the free note-taker","m1free","Your manager wants to use a free AI app that records client meetings and writes the notes. You tried it, and the notes are accurate. What do you do?",free,"m1"),
      one("Make a recommendation","<div class='email-card'><b>Tool:</b> AI rota planner.<br><b>Does the job:</b> yes, rotas took 10 minutes instead of 2 hours in a test.<br><b>Fair:</b> check it doesn't always give the worst shifts to part-time staff.<br><b>Data:</b> it needs staff names and availability only. Stored in the UK.<br><b>Cost:</b> £3 a person a month, plus a morning's training.<br><b>Checks:</b> the manager approves every rota.<br><b>Recommendation:</b> try it for one month, then review.</div>"),
@@ -289,7 +290,7 @@ R.m5=function(){
      ["Your process","How you planned it, your drafts and the feedback you used."],
      ["The result","The finished work, shown clearly."],
      ["Your reflection","What worked, and what you'd change next time."]]),
-    [one("In "+s.label,sectorBox("<p>A strong portfolio piece in your sector could be "+esc(t.folio)+".</p>",true)),
+    [one(secT("In "),sectorBox("<p>A strong portfolio piece "+(state.sector==="general"?"for you":"in your sector")+" could be "+esc(t.folio)+".</p>",true)),
      one("Show how you got there",leadPic("assets/images/y2-process.webp","A student lays out his early sketches, a draft and the finished piece on a table, with arrows between them.")+para("Employers and universities want to see how you think, not just the finished piece.","A draft with notes on what you changed after feedback says more about you than a perfect final version alone.")),
      one("Permission and privacy",para("Before you include a photo of a person, get their permission, and write down that you have it.","Remove clients' names and details. Never include photos of children from a placement.")),
      one("Make it easy to see",leadPic("assets/images/y2-one-link.webp","A young woman in a headscarf holds up her phone showing her portfolio, which also shows on a laptop and a tablet.")+para("Put your portfolio in one place, with one link that works on a phone. A Google Site, a shared PDF or a professional profile all work.","Check the link in a private window, so you see what others will see.")),

@@ -144,7 +144,7 @@ R.m1=function(){
      ["It makes things up","AI can invent a fact, a quote or a book that doesn't exist. This is called a hallucination."],
      ["It can be out of date","Rules, prices and phone numbers change. The AI may have learned the old ones."],
      ["It can be unfair","AI learns from things people have written, so it can repeat unfair ideas about some groups of people. This is called bias."]]),
-    [one("In "+s.label,sectorBox("<p>"+esc(s.aiSlip)+"</p>",true)),
+    [one(secT("In "),sectorBox("<p>"+esc(s.aiSlip)+"</p>",true)),
      scenarioScreen("Your call: the missing book","m1ref","AI gives you a perfect quote for your work: 'Smith, 2024, page 12'. You search for the book and can't find it anywhere. What do you do?",ref,"m1"),
      classifyScreen("Try it: good use of AI?","m1uses","Would you do this? Tap your answer.",uses,"m1"),
      one("Who's responsible?",leadPic("assets/images/who-decides.webp","A learner at a laptop with a pen in her hand, thinking carefully about a suggestion that has popped up from the AI")+para("AI can help you, but whatever you hand in, send or act on is your responsibility.","'The AI told me' won't be accepted as a reason at college or at work."))])
@@ -252,7 +252,7 @@ R.m4=function(){
     one("Make it work for you","<p class='point-text'>Every phone and computer has settings that make it easier to use:</p><ul class='check-visual'><li>Bigger text</li><li>Dark mode</li><li>Read aloud</li><li>Live captions</li><li>Speak to type</li></ul>"),
     one("When something breaks",leadPic("assets/images/frozen-laptop.webp","A learner calmly restarting a laptop that has frozen, with a cup of tea beside him")+flowDiagram("Try these in order","",[["Check","Is it plugged in? Is the Wi-Fi on? Are you in the right account?"],["Restart","Close the app and open it. Then restart the device."],["Search","Type in the exact error message."],["Ask","Tell IT or your tutor what you've tried."]])),
     scenarioScreen("Your call: ten minutes to go","m4app","Your work is due in ten minutes and the app has frozen. What do you try first?",app,"m4"),
-    one("In "+s.label,sectorBox("<p>You'll need these habits for "+esc(s.job)+".</p>",true)),
+    one(secT("In "),sectorBox("<p>You'll need these habits for "+esc(s.job)+".</p>",true)),
     one("Learn something new",para("There's a short video for almost anything you want to do on a computer. The help pages from the company that made the app are the most up to date.","If you ask an AI tool how to do it and the buttons don't match, its answer may be out of date.")),
     classifyScreen("Try it: good habit?","m4do","Should you do this? Tap your answer.",items,"m4")
    ]
@@ -294,7 +294,7 @@ R.m5=function(){
     one("Let a spreadsheet do the maths","<div class='mock-sheet'><table><caption class='sr'>A small spreadsheet of costs</caption><tr><th></th><th>A</th><th>B</th></tr><tr><th>1</th><td><b>Item</b></td><td><b>Cost (£)</b></td></tr><tr><th>2</th><td>Gloves</td><td>12.50</td></tr><tr><th>3</th><td>Notebook</td><td>8.00</td></tr><tr><th>4</th><td>Pens</td><td>4.75</td></tr><tr><th>5</th><td>Bus fares</td><td>20.00</td></tr><tr><th>6</th><td>Total</td><td class='hl'>?</td></tr></table></div><p>Each row is one thing. Each column is one kind of information. A formula starts with an equals sign.</p>"),
     scenarioScreen("Your call: the total","m5sum","You want the total cost in box B6, so it updates if a price changes. What do you type?",sum,"m5"),
     one("When to use a chart",leadPic("assets/images/table-to-chart.webp","A messy table of scribbles turning into a clear bar chart")+para("A bar chart is good for comparing things. A line chart shows how something changes over time.","Give it a title that says what it shows, such as 'Bus fares cost the most'.")),
-    one("In "+s.label,sectorBox("<p>Clear documents matter when you're "+esc(s.job)+".</p>",true)),
+    one(secT("In "),sectorBox("<p>Clear documents matter when you're "+esc(s.job)+".</p>",true)),
     classifyScreen("Try it: can everyone use it?","m5do","Should you do this? Tap your answer.",items,"m5")
    ]
   };
@@ -374,7 +374,7 @@ R.m7=function(){
     one("Free trials and small print",para("Before you tap 'I agree', find out what it costs after the trial, when it renews and how to cancel.","An AI tool can shorten the terms for you. It may miss something, so read the parts about money yourself.")),
     one("Log in more safely","<p class='point-text'>Use the best one the site offers:</p><ol class='big-list'><li>A passkey</li><li>A strong password and 2-step verification</li></ol><p>A passkey uses your face, fingerprint or phone PIN, so there's no password to steal. If you need a password, put three random words together and use a different one for each account.</p><p class='source'>This follows <a href='https://www.ncsc.gov.uk/information/passkeys-what-you-need-to-know' target='_blank' rel='noopener noreferrer'>National Cyber Security Centre advice</a>.</p>"),
     one("Who can see you?",para("Check your privacy settings on each app. Choose who sees your posts, and turn off location for apps that don't need it.")),
-    one("At work in "+s.label,sectorBox("<p>The same care applies to information you use at work, such as "+esc(s.data)+". Lock the screen when you walk away.</p>",true)),
+    one(secT("At work in "),sectorBox("<p>The same care applies to information you use at work, such as "+esc(s.data)+". Lock the screen when you walk away.</p>",true)),
     one("Look after yourself",leadPic("assets/images/phone-down.webp","A learner relaxing on a sofa with a warm drink, watching the sunset, with her phone face down on the table beside her")+para("Apps are designed to keep you scrolling. If you're sleeping badly, or you feel worse after being online, change something.")+"<ul class='check-visual'><li>Turn off notifications you don't need</li><li>Put your phone away before bed</li><li>Set a time limit for an app</li></ul>"),
     one("If something upsets you",para("If someone threatens you, bullies you or sends you something harmful, don't reply and don't pass it on. Block them, report it in the app and tell your tutor or the college safeguarding team.")+"<div class='tip'><p style='margin:0'>If it's a sexual picture of someone under 18, don't save it or send it to anyone, even to show what happened. Tell the safeguarding team and they'll know what to do. If anyone is in danger now, call 999.</p></div>"),
     classifyScreen("Try it: safe or not?","m7do","Should you do this? Tap your answer.",items,"m7")

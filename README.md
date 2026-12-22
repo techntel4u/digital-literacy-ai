@@ -8,6 +8,10 @@ The original outline and student version were created by Tilly. Made into this c
 
 Level 1, Level 2, Level 3 Year 1 and Level 3 Year 2 are built and fully narrated. Entry is in preview at `?preview=entry`, waiting for pictures and narration. Level 4 to HND shows as 'Coming soon'. A stage that isn't ready yet can be tried by adding `?preview=` and its id to the address. What each stage covers in each module is planned in `PROGRESSION` in `js/data.js`, and tutors can read it in the tutor guide.
 
+## Sectors
+
+Learners choose one of 15 options. The last, 'Everyday life and work' (id `general`), is for ESOL learners, foundation courses and anyone not sure of their sector. It uses everyday examples (jobs, forms, appointments, bills) at every level, and the screen titles say 'In everyday life' or 'At work' in place of a sector name (`secT()` in `js/data.js`).
+
 ## How it works for learners
 
 Learners give their name, choose a sector (there are 14) and a stage, then work through seven modules and a final check. Level 1 takes about 2 hours, spread over several sessions.

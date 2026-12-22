@@ -63,12 +63,21 @@ var SECTORS = [
  {id:"science", mono:"SC", label:"Science & A Levels", sub:"Applied science, labs, academic study routes",
   aiSlip:"An AI tool could give you a reference to a study that doesn't exist.",
   claim:"Scientists have proved that we only use 10% of our brains", source:"your textbook or a science site such as the NHS or a university",
-  data:"other people's results, and names on samples or surveys", file:"Science_TitrationResults_2027-01-14", job:"recording results in a table exactly as you saw them"}
+  data:"other people's results, and names on samples or surveys", file:"Science_TitrationResults_2027-01-14", job:"recording results in a table exactly as you saw them"},
+ {id:"general", mono:"EV", label:"Everyday life and work", sub:"ESOL, foundation courses, or not sure yet",
+  aiSlip:"An AI tool could give you the wrong opening times for your doctor's surgery, and you could miss your appointment.",
+  claim:"The council is giving every family £500 if you reply with your bank details today", source:"the council's own website",
+  data:"your bank details, your home address, and your children's names and photos", file:"Personal_CV_2027-01-14", job:"filling in a job application form online"}
 ];
 
 /* A stage that isn't ready can be previewed by adding ?preview=<stage id> to the address, for example ?preview=l2.
    Learners without that address still see it as coming soon. */
 var PREVIEW_STAGE = (function(){ try{ var m = /[?&]preview=([a-z0-9]+)/.exec(location.search); return m ? m[1] : ""; }catch(e){ return ""; } })();
+/* Screen titles that name the sector. The 'Everyday life and work' option has no sector, so it reads more naturally. */
+function secT(prefix){
+  if(state.sector==="general") return prefix==="At work in " ? "At work" : "In everyday life";
+  return prefix + sector().label;
+}
 function stageOpen(l){ return !!(l && (l.ready || l.id===PREVIEW_STAGE)); }
 /* The six stages. ready:false stages show as 'coming next' and can't be chosen yet. */
 var STAGES = [

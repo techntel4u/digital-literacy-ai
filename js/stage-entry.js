@@ -23,6 +23,7 @@ var SECTOR_ENTRY = {
  travel:{work:"check customers' bookings on a computer",private:"passport numbers and travel dates"},
  uniformed:{work:"write a short report about what happened",private:"the names of people in a report"},
  education:{work:"make worksheets and keep records of learners",private:"learners' names and marks"},
+ general:{work:"look for jobs, fill in forms and book appointments",private:"your National Insurance number and photos of your children"},
  science:{work:"type your results into a table",private:"other people's results and names"}
 };
 function sEntry(){ return SECTOR_ENTRY[state.sector] || SECTOR_ENTRY.business; }
@@ -237,7 +238,7 @@ R.m4=function(){
     one("Find it again",para("Open "+esc(P().drive)+".","Look in your folder, or type the name in the search box at the top.")),
     one("Sign out",para("On a college computer, always sign out when you finish.","Then nobody else can open your work or your email.")),
     one("When it stops working",leadPic("assets/images/frozen-laptop.webp","A young man calmly turns his laptop off and on again. A cup of tea is next to him.")+flowDiagram("Try these in order","",[["Check","Is it on? Is the Wi-Fi on?"],["Restart","Close the app and open it again."],["Ask","Ask your tutor or IT."]])),
-    one("In "+s.label,sectorBox("<p>At work you might use a computer or a phone to "+esc(e.work)+".</p>",true)),
+    one(secT("In "),sectorBox("<p>"+(state.sector==="general"?"Every day":"At work")+" you might use a computer or a phone to "+esc(e.work)+".</p>",true)),
     scenarioScreen("Your call: the lost work","m4lost","You worked on a document for an hour. Now you cannot find it. What do you do first?",lost,"m4"),
     classifyScreen("Try it: good habit?","m4do","Should you do this? Tap your answer.",items,"m4")
    ]
@@ -330,7 +331,7 @@ R.m7=function(){
     one("What to do","<ol class='big-list'><li>Do not reply.</li><li>Do not tap the link.</li><li>Forward a scam text to 7726. It is free.</li><li>Delete it, and tell someone you trust.</li></ol>"),
     scenarioScreen("Your call: the phone call","m7call","Someone phones you. They say they are from your bank. They ask for the code on your phone. What do you do?",call,"m7"),
     one("Who to tell","<dl class='chan'><div><dt>Your tutor</dt><dd>For anything at college or online that worries you.</dd></div><div><dt>The safeguarding team</dt><dd>If someone hurts you, scares you or threatens you. Your tutor can take you to them.</dd></div><div><dt>Your bank</dt><dd>If someone takes your money. Call the number on your card, or call 159.</dd></div><div><dt>999</dt><dd>If someone is in danger now.</dd></div></dl>"),
-    one("At work in "+s.label,sectorBox("<p>At work, keep this private too: "+esc(e.private)+".</p>",true)),
+    one(secT("At work in "),sectorBox("<p>"+(state.sector==="general"?"Keep":"At work, keep")+" this private too: "+esc(e.private)+".</p>",true)),
     one("Look after yourself",leadPic("assets/images/phone-down.webp","A young woman relaxes on a sofa with a hot drink. Her phone is face down on the table.")+para("Take breaks from your phone. Put it away before bed.","If you feel bad after you go online, talk to someone.")),
     one("If something upsets you",para("If someone online scares you, bullies you or sends you something bad: do not reply. Block them. Tell your tutor or the safeguarding team.")+"<div class='tip'><p style='margin:0'>Someone may send you a sexual photo of a person under 18. Do not save it. Do not send it to anyone. Tell the safeguarding team. If anyone is in danger now, call 999.</p></div>"),
     classifyScreen("Try it: share or keep private?","m7do","Tap your answer.",items,"m7",LAB_PRIV)
