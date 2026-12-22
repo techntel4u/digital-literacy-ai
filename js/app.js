@@ -396,7 +396,8 @@ function closeMenu(){ var sd=$("side"); if(sd){ sd.classList.remove("open"); $("
 var START_QS=5, START_MAX_WRONG=1;
 function prevStage(){
   var at=STAGES.map(function(x){return x.id;}).indexOf(state.level);
-  for(var j=at-1;j>=0;j--){ var c=STAGE_CONTENT[STAGES[j].id]; if(c && c.quiz) return STAGES[j]; }
+  /* Entry is a support stage, so Level 1 learners are never tested on it. */
+  for(var j=at-1;j>=0;j--){ if(STAGES[j].id==="entry") continue; var c=STAGE_CONTENT[STAGES[j].id]; if(c && c.quiz) return STAGES[j]; }
   return null;
 }
 function prevStageDone(){ var p=prevStage(), d=p && fetchSaved(saveKey()+"|"+p.id); return !!(d && d.done && d.done.final); }
