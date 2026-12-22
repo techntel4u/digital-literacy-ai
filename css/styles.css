@@ -590,3 +590,8 @@ body{font-size:18px}
 #langHelp li{margin:.4em 0}
 #langHelp form{margin-top:16px;text-align:right}
 .hero-text .lang-btn{color:#7fe3ea;margin-top:4px}
+/* Entry: See your progress and My next step */
+.rate-row .was{font-size:.92em;color:var(--muted,#555);margin-top:4px}
+.rate-row .moved{grid-column:1/-1;font-size:.92em;color:#1d6b3a;min-height:1em}
+.focus-h{margin-top:22px}
+#nextBox .option[aria-pressed="true"],#focusBox .option[aria-pressed="true"]{font-weight:600}

@@ -444,6 +444,21 @@ STAGE_CONTENT.entry.links=[
  [],
  [{title:"How to report a scam",src:"GOV.UK",url:"https://www.gov.uk/report-suspicious-emails-websites-phishing"}]
 ];
+/* "My next step": Entry learners take the course at induction, so in place of a real-world task each module
+   ends with one step they choose to take from now on, or one they write themselves. */
+STAGE_CONTENT.entry.nextSteps={
+ m1:["I will check AI answers in another place.","I will ask a person when an AI answer looks wrong.","I will use AI to help me learn new words."],
+ m2:["I will ask my tutor before I use AI for college work.","I will do my own work, in my own words.","I will say so if I used AI."],
+ m3:["I will stop and check before I share a message.","I will look for news on a website I trust.","I will ask someone when I am not sure if something is true."],
+ m4:["I will give my files a good name.","I will save my work in the cloud.","I will sign out of college computers."],
+ m5:["I will read my work again and fix mistakes.","I will put a title at the top of my work.","I will use short, clear sentences."],
+ m6:["I will read my message again before I send it.","I will start emails with Hello and end with Thank you.","I will check who a message is for before I send it."],
+ m7:["I will keep my passwords and codes private.","I will tell someone if something online worries me.","I will send scam texts to 7726."]
+};
+/* Entry rates itself on these five areas, at the start of Module 1 and at the end. */
+STAGE_CONTENT.entry.selfAreas=["AI: I can check what AI tells me","Files: I can log in, save my work and find it again",
+ "Writing: I can type, check and save a short document","Messages: I can send a clear message to the right person",
+ "Staying safe: I can keep private things private and spot a trick"];
 STAGE_CONTENT.entry.activityNames={m1warm:"the warm-up",m1bus:"the bus time question",m1do:"the 'should you do this?' activity",
  m2friend:"the 'copy my work' question",m2do:"the 'should you do this?' activity",
  m3msg:"the 'college is closed' question",m3do:"the 'true or false?' activity",
@@ -451,4 +466,4 @@ STAGE_CONTENT.entry.activityNames={m1warm:"the warm-up",m1bus:"the bus time ques
  m5photo:"the poster photo question",m5do:"the 'easy to read?' activity",
  m6late:"the late bus question",m6do:"the 'kind and clear?' activity",
  m7call:"the phone call question",m7do:"the 'share or keep private?' activity",
- qc:"the two 'check your learning' questions",task:"the 'Do it for real' task"};
+ qc:"the two 'check your learning' questions",task:"the 'My next step' choice"};

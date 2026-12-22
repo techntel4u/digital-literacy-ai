@@ -3,7 +3,7 @@
 function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     tasks:{}, taskTick:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
-    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}, startCheck:null,
+    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}, startCheck:null, nextSteps:{}, focusArea:null, topThree:[], selfVer:0,
     readAloud:false, autoPlay:true, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
 }
 var state = freshState();
@@ -34,6 +34,7 @@ function loadProgress(email){
   mergeIn(profile);
   if(state.level && !STAGE_CONTENT[state.level]) state.level=null;
   if(state.level) mergeIn(fetchSaved(saveKey(email)+"|"+state.level));
+  fixSelfAreas();
   return true;
 }
 /* Move to another stage: keep who they are, and load anything they've already done there. */
@@ -42,7 +43,13 @@ function switchStage(id){
   saveProgress();
   var keep={}; PROFILE_KEYS.forEach(function(k){ keep[k]=state[k]; });
   state=freshState(); PROFILE_KEYS.forEach(function(k){ state[k]=keep[k]; });
-  state.level=id; mergeIn(fetchSaved(saveKey()+"|"+id)); saveProgress();
+  state.level=id; mergeIn(fetchSaved(saveKey()+"|"+id)); fixSelfAreas(); saveProgress();
+}
+/* Entry changed its five self-rating areas in December 2026. Ratings made against the old areas no longer match, so they're cleared. */
+function fixSelfAreas(){
+  if(state.level!=="entry" || state.selfVer===2) return;
+  if(Object.keys(state.selfStart).length || Object.keys(state.selfEnd).length){ state.selfStart={}; state.selfEnd={}; }
+  state.selfVer=2;
 }
 function hasStarted(){
   return !!(state.sector && state.level && (Object.keys(state.done).length>0 || Object.keys(state.pos).some(function(k){return state.pos[k]>0;}) || state.current>0));
@@ -87,7 +94,7 @@ function audioCard(tag,title,prompt,src,label,transcriptHtml){
 /* ================= SELF-RATING ================= */
 function wireSelfRating(boxId,key,onChange){
   var box=$(boxId); if(!box) return;
-  box.innerHTML=SELF_AREAS.map(function(h,i){
+  box.innerHTML=selfAreas().map(function(h,i){
     var btns=RATE_LABELS.map(function(l,v){
       return '<button type="button" class="rate-btn" data-rate="'+i+'" data-val="'+v+'" aria-pressed="'+(state[key][i]===v)+'">'+l+'</button>';
     }).join("");
@@ -103,7 +110,8 @@ function wireSelfRating(boxId,key,onChange){
     saveProgress(); if(onChange) onChange();
   });
 }
-function selfComplete(store){ return SELF_AREAS.every(function(_,i){return store[i]!==undefined;}); }
+function selfAreas(){ return C().selfAreas || SELF_AREAS; }
+function selfComplete(store){ return selfAreas().every(function(_,i){return store[i]!==undefined;}); }
 
 /* ================= ACTIVITIES ================= */
 function picks(id){ if(!state.picks[id] || typeof state.picks[id]!=="object") state.picks[id]={}; return state.picks[id]; }
@@ -194,7 +202,16 @@ function activityDone(req){
   if(typeof p==="number") return true;
   return Object.keys(p).length>=req.count;
 }
-function taskDone(id){ return !!state.taskTick[id] && (state.tasks[id]||"").trim().length>=15; }
+function taskDone(id){
+  if(C().nextSteps) return nextStepDone(id);
+  return !!state.taskTick[id] && (state.tasks[id]||"").trim().length>=15;
+}
+function nextStepDone(id){ var n=state.nextSteps[id]; return !!n && (n.pick!==null && n.pick!==undefined || (n.own||"").trim().length>=5); }
+/* The words of a learner's chosen step for a module, or "" if none. */
+function nextStepText(id){
+  var n=state.nextSteps[id], list=(C().nextSteps||{})[id]||[]; if(!n) return "";
+  return (n.pick!==null && n.pick!==undefined) ? list[n.pick] : (n.own||"").trim();
+}
 function missingFor(moduleId){
   var miss=[];
   (moduleRequirements[moduleId]||[]).forEach(function(r){ if(!activityDone(r)) miss.push(r.id); });
@@ -252,7 +269,40 @@ function quickCheckScreens(i){
       }};
   });
 }
+function nextStepScreen(i){
+  var id=MODULES[i].id, list=C().nextSteps[id];
+  if(!state.nextSteps[id]) state.nextSteps[id]={pick:null, own:""};
+  return {t:"My next step", act:"task", html:'<p class="point-text">What will you do from now on? Choose one.</p>'
+    +'<div class="options" id="nextBox">'+list.map(function(x,k){
+      return '<button type="button" class="option" data-step="'+k+'" aria-pressed="false">'+esc(x)+'</button>'; }).join("")+'</div>'
+    +'<label class="f" for="nextOwn">Or write your own</label>'
+    +'<textarea id="nextOwn" placeholder="I will ...">'+esc(state.nextSteps[id].own||"")+'</textarea>'
+    +'<p class="muted" id="nextNote" role="status"></p>',
+    gate:function(){ return nextStepDone(id); },
+    wire:function(){
+      var n=state.nextSteps[id];
+      function show(){
+        Array.prototype.forEach.call($("nextBox").querySelectorAll("[data-step]"),function(b){
+          var on=n.pick===parseInt(b.getAttribute("data-step"),10);
+          b.setAttribute("aria-pressed",on?"true":"false"); b.classList.toggle("picked-right",on);
+        });
+        $("nextNote").textContent=nextStepDone(id)?"Saved. You will see this again at the end.":"";
+      }
+      $("nextBox").addEventListener("click",function(e){
+        var b=e.target.closest("[data-step]"); if(!b) return;
+        var k=parseInt(b.getAttribute("data-step"),10);
+        n.pick=(n.pick===k)?null:k; if(n.pick!==null){ n.own=""; $("nextOwn").value=""; }
+        show(); checkModuleComplete(id); refreshGate();
+      });
+      $("nextOwn").addEventListener("input",function(){
+        n.own=this.value; if(n.own.trim()){ n.pick=null; }
+        show(); checkModuleComplete(id); refreshGate();
+      });
+      show();
+    }};
+}
 function taskScreens(i){
+  if(C().nextSteps) return [nextStepScreen(i)];
   var id=MODULES[i].id, t=C().tasks[id], out=[];
   out.push({t:"Do it for real", act:"task", html:'<div class="task-card"><h3>'+esc(t.title)+' <span class="muted">('+esc(t.time)+')</span></h3><ol>'
     +t.steps().map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ol></div>'
@@ -530,8 +580,10 @@ function finalScreens(){
       +'<ul class="check-visual"><li>One question at a time</li><li>You can only answer each question once</li><li>If you don&#39;t pass, you&#39;ll see which modules to look at again, then get a new set of questions</li></ul>'},
     {t:"Final check", act:"quiz", html:'<div id="quizArea"></div>', wire:renderQuiz,
       gate:function(){ return state.quizScore!==null && state.quizScore>=PASS_MARK; }},
+    C().nextSteps ? progressScreen() :
     {t:"Rate yourself again", html:'<p>The same five areas as at the start. Be honest.</p><div id="selfEndBox"></div>',
       act:"selfEnd", wire:function(){ wireSelfRating("selfEndBox","selfEnd",refreshGate); }, gate:function(){ return selfComplete(state.selfEnd); }},
+    C().nextSteps ? topThreeScreen() :
     {t:"Choose three commitments", act:"pledges", html:pledgeHtml(), wire:wirePledges, gate:function(){ return state.pledges.length===3; }},
     {t:"Your certificate", html:'<div id="certArea"></div>', wire:renderCertificate}
   ];
@@ -580,6 +632,65 @@ function renderQuiz(){
     });
   }
 }
+/* Entry: see your progress against each area, then choose the one to work on first. */
+function progressScreen(){
+  return {t:"See your progress", act:"selfEnd", html:'<p class="point-text">Look at what you said at the start. Where are you now? Be honest.</p><div id="progressBox"></div>'
+    +'<h3 class="focus-h">Which skill do you want to work on first?</h3><div class="options" id="focusBox">'
+    +selfAreas().map(function(h,i){ return '<button type="button" class="option" data-focus="'+i+'" aria-pressed="false">'+esc(h.split(":")[0])+'</button>'; }).join("")+'</div>',
+    gate:function(){ return selfComplete(state.selfEnd) && state.focusArea!==null; },
+    wire:function(){
+      var box=$("progressBox");
+      box.innerHTML=selfAreas().map(function(h,i){
+        var was=state.selfStart[i];
+        return '<div class="rate-row"><div><b>'+esc(h)+'</b><div class="was">At the start: <b>'+(was===undefined?"not rated":esc(RATE_LABELS[was]))+'</b></div></div>'
+          +'<div class="rate-btns" role="group" aria-label="'+esc(h)+', now">'+RATE_LABELS.map(function(l,v){
+            return '<button type="button" class="rate-btn" data-rate="'+i+'" data-val="'+v+'" aria-pressed="'+(state.selfEnd[i]===v)+'">'+esc(l)+'</button>'; }).join("")
+          +'</div><div class="moved" id="moved'+i+'" role="status"></div></div>';
+      }).join("");
+      function moved(i){
+        var a=state.selfStart[i], b=state.selfEnd[i], el=$("moved"+i); if(b===undefined||a===undefined){ el.textContent=""; return; }
+        el.textContent = b>a ? "You have moved up. Well done." : (b===a ? "The same as the start." : "Lower than the start. That is OK. Ask for help with this.");
+      }
+      selfAreas().forEach(function(_,i){ moved(i); });
+      box.addEventListener("click",function(e){
+        var b=e.target.closest("[data-rate]"); if(!b) return;
+        var i=parseInt(b.getAttribute("data-rate"),10); state.selfEnd[i]=parseInt(b.getAttribute("data-val"),10);
+        Array.prototype.forEach.call(box.querySelectorAll('[data-rate="'+i+'"]'),function(c){ c.setAttribute("aria-pressed",c===b?"true":"false"); });
+        moved(i); saveProgress(); refreshGate();
+      });
+      function showFocus(){ Array.prototype.forEach.call($("focusBox").querySelectorAll("[data-focus]"),function(c){
+        var on=state.focusArea===parseInt(c.getAttribute("data-focus"),10); c.setAttribute("aria-pressed",on?"true":"false"); c.classList.toggle("picked-right",on); }); }
+      $("focusBox").addEventListener("click",function(e){
+        var b=e.target.closest("[data-focus]"); if(!b) return;
+        state.focusArea=parseInt(b.getAttribute("data-focus"),10); showFocus(); saveProgress(); refreshGate();
+      });
+      showFocus();
+    }};
+}
+/* Entry: choose three of the steps chosen in the modules. */
+function topThreeScreen(){
+  return {t:"Choose your top three", act:"pledges", html:'<p class="point-text">These are the steps you chose in each module. Which three will help you most?</p><div id="topBox"></div>',
+    gate:function(){ return state.topThree.length===3; },
+    wire:function(){
+      var ids=MODULES.slice(0,7).map(function(m){return m.id;}).filter(function(id){ return nextStepText(id); });
+      state.topThree=state.topThree.filter(function(id){ return ids.indexOf(id)>=0; });
+      if(ids.length<3){
+        $("topBox").innerHTML='<p>You need a step from at least three modules first. Go back to the "My next step" screen in each module.</p>'; return;
+      }
+      $("topBox").innerHTML='<div class="pledge-grid" id="topGrid">'+ids.map(function(id){
+          return '<button type="button" class="pledge" data-top="'+id+'" aria-pressed="'+(state.topThree.indexOf(id)>=0)+'">'+esc(nextStepText(id))+'</button>'; }).join("")
+        +'</div><p class="score-line" id="topCount" role="status">'+state.topThree.length+' of 3 chosen</p>';
+      $("topGrid").addEventListener("click",function(e){
+        var b=e.target.closest("[data-top]"); if(!b) return;
+        var id=b.getAttribute("data-top"), at=state.topThree.indexOf(id);
+        if(at>=0){ state.topThree.splice(at,1); b.setAttribute("aria-pressed","false"); }
+        else if(state.topThree.length<3){ state.topThree.push(id); b.setAttribute("aria-pressed","true"); }
+        else { $("topCount").textContent="You already have three. Tap one you chose to swap it."; return; }
+        $("topCount").textContent=state.topThree.length+" of 3 chosen"+(state.topThree.length===3?". Done.":"");
+        saveProgress(); refreshGate();
+      });
+    }};
+}
 function pledgeHtml(){
   return '<p>Pick the three that will make the biggest difference for you.</p>'
     +'<div class="pledge-grid" id="pledgeGrid">'+C().pledges.map(function(p,i){
@@ -604,8 +715,10 @@ function certChecks(){
      go:modulesDone<7?MODULES.slice(0,7).findIndex(function(m){return !state.done[m.id];}):null, act:"last"},
     {ok:state.quizScore!==null && state.quizScore>=PASS_MARK, label:"Pass the final check", go:7, act:"quiz"},
     {ok:selfComplete(state.selfStart), label:"Rate yourself at the start of Module 1", go:0, act:"selfStart"},
-    {ok:selfComplete(state.selfEnd), label:"Rate yourself at the end", go:7, act:"selfEnd"},
-    {ok:state.pledges.length===3, label:"Choose three commitments", go:7, act:"pledges"}
+    C().nextSteps ? {ok:selfComplete(state.selfEnd) && state.focusArea!==null, label:"See your progress at the end", go:7, act:"selfEnd"}
+                  : {ok:selfComplete(state.selfEnd), label:"Rate yourself at the end", go:7, act:"selfEnd"},
+    C().nextSteps ? {ok:state.topThree.length===3, label:"Choose your top three steps", go:7, act:"pledges"}
+                  : {ok:state.pledges.length===3, label:"Choose three commitments", go:7, act:"pledges"}
   ];
 }
 function jumpTo(mod, act){
@@ -620,6 +733,15 @@ function passportHtml(){
   return '<section class="passport no-print"><h3>Your passport</h3><ol class="stamps">'+STAGES.map(function(x,i){
       var got=i===at; return '<li class="'+(got?"got":"")+'"><span>'+(got?"✓":"")+'</span>'+esc(x.label)+(got?'<em class="sr"> (done)</em>':'')+'</li>'; }).join("")+'</ol>'
     +(next?'<h4>Next: '+esc(next.label)+'</h4><ul>'+["m1","m3","m5"].map(function(id){ return '<li>'+esc(PROGRESSION[id][at+1])+'</li>'; }).join("")+'</ul>':'')+'</section>';
+}
+function entryStepsSummary(){
+  var top=state.topThree.map(nextStepText).filter(Boolean), f=state.focusArea;
+  return '<h3>My top three steps</h3><ul>'+top.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join("")+'</ul>'
+    +(f!==null&&f!==undefined?'<p><b>The skill I will work on first:</b> '+esc(selfAreas()[f].split(":")[0])+'</p>':'')
+    +'<h3>My next steps</h3>'+MODULES.slice(0,7).map(function(m,i){
+      var t=nextStepText(m.id);
+      return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(t?esc(t):'<span class="muted">Not chosen</span>')+'</p></div>';
+    }).join("");
 }
 function renderCertificate(){
   var area=$("certArea"), checks=certChecks(), all=checks.every(function(c){return c.ok;});
@@ -659,17 +781,17 @@ function renderCertificate(){
     +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
     +'</div>'+'<div class="cf-id">'+(state.credentialId?'Credential ID '+esc(state.credentialId)+' &middot; ':'')+'A college programme. Not an Essential Digital Skills qualification.</div>'+'</div></div>'
     +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
-    +SELF_AREAS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].replace(/^(?!I )./,function(c){return c.toLowerCase();})+' at the end'+'</li>';}).join("")
-    +'</ul><h3>What I did</h3>'
+    +selfAreas().map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].replace(/^(?!I )./,function(c){return c.toLowerCase();})+' at the end'+'</li>';}).join("")
+    +'</ul>'+(C().nextSteps ? entryStepsSummary() : '<h3>What I did</h3>'
     +MODULES.slice(0,7).map(function(m,i){
       var r=(state.tasks[m.id]||"").trim();
       return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(r?esc(r).replace(/\n/g,"<br>"):'<span class="muted">Nothing written</span>')+'</p></div>';
-    }).join("")+'</div></div>'
+    }).join(""))+'</div></div>'
     +passportHtml()
     +'<div id="sharePanel"></div>'
     +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
     +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save as PDF</button></div>'
-    +'<p class="muted">Show your certificate to your tutor. Keep your three commitments somewhere you will see them, and look back at them at half-term.</p>';
+    +'<p class="muted">Show your certificate to your tutor. Keep your '+(C().nextSteps?'top three steps':'three commitments')+' somewhere you will see them, and look back at them at half-term.</p>';
   if($("certName")) $("certName").addEventListener("change",function(){ state.name=this.value.trim(); saveProgress(); renderCertificate(); updateProgress(); });
   $("printBtn").addEventListener("click",function(){ window.print(); });
   if(window.Badge) Badge.renderShare($("sharePanel"));

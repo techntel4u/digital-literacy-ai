@@ -25,9 +25,10 @@ function tutorPack(){
   p("The course tells learners to follow the stricter rule if two rules don't match. That's our advice, and JCQ doesn't say it, so check it fits college policy.");
   p("## How it works");
   p("Learners choose their sector and stage, then work through seven modules and a final check. Plan for about "+Math.round(totalMins()/5)*5+" minutes at this stage, including the practical tasks, spread over several sessions.");
-  p("Each module has short screens with one idea each, activities with feedback, a review, two quick-check questions and a practical task called 'Do it for real'. A module is complete when the activities, the quick check and the task are done. Learners have to tick the task and write a short record of what they did.");
+  if(c.nextSteps) p("Each module has short screens with one idea each, activities with feedback, a review, two quick-check questions and a 'My next step' screen. On that screen learners choose one thing they will do from now on, or write their own. A module is complete when the activities, the quick check and the next step are done. At the end, learners see their start ratings beside their ratings now, choose the skill to work on first, and pick their top three steps.");
+  else p("Each module has short screens with one idea each, activities with feedback, a review, two quick-check questions and a practical task called 'Do it for real'. A module is complete when the activities, the quick check and the task are done. Learners have to tick the task and write a short record of what they did.");
   p("The final check has 14 questions and the pass mark is "+PASS_MARK+". Anyone who doesn't pass is told which modules to go back to, then gets a different set of questions.");
-  p("The printed certificate includes their self-ratings and what they wrote for each task, so you can keep it as evidence. Progress saves in the browser on the device they use. Nothing goes to Moodle or any other college system.");
+  p("The printed certificate includes their self-ratings and "+(c.nextSteps?"the steps they chose":"what they wrote for each task")+", so you can keep it as evidence. Progress saves in the browser on the device they use. Nothing goes to Moodle or any other college system.");
   p("This is a college programme. It uses the DfE Essential digital skills standards (December 2026) as a guide to level. It isn't an Essential Digital Skills qualification and doesn't cover every statement in the standards.");
   p("## How learners move up");
   p("The seven module names stay the same at every stage and the work gets harder. The DfE standards stop at Level 2, so the Level 3 and Level 4 stages are the college's own.");
@@ -43,13 +44,14 @@ function tutorPack(){
     p("### Key words"); c.keywords[m.id].forEach(function(g){ p("- "+g[0]+": "+g[1]); });
     p("### Activity answers"); a.answers.forEach(function(x){ p("- "+x); });
     p("### Quick check answers"); c.quickChecks[i].forEach(function(q){ p("- "+q.q+" Answer: "+q.options[q.answer]+"."); });
-    p("### Practical task: "+t.title); t.steps().forEach(function(x){ p("- "+x); }); p("Learners record: "+t.record);
-    p("Optional extra: "+c.extras[m.id]);
+    if(c.nextSteps){ p("### My next step (learners choose one or write their own)"); c.nextSteps[m.id].forEach(function(x){ p("- "+x); }); }
+    else { p("### Practical task: "+t.title); t.steps().forEach(function(x){ p("- "+x); }); p("Learners record: "+t.record);
+    p("Optional extra: "+c.extras[m.id]); }
   });
   p("## Final check answers (pass mark "+PASS_MARK+" out of 14)");
   c.quiz.forEach(function(form,f){ p("### Set "+"AB"[f]+(f?", used on a retake":", used first")); form.forEach(function(q,i){ p((i+1)+". (Module "+(q.mod+1)+") "+q.q+" Answer: "+q.options[q.answer]+"."); }); });
-  p("## Self-rating, at the start and the end"); p("Learners choose from: "+RATE_LABELS.join(", ").toLowerCase()+"."); SELF_AREAS.forEach(function(h){ p("- "+h); });
-  p("## Commitments (learners choose three)"); c.pledges.forEach(function(x){ p("- "+x); });
+  p("## Self-rating, at the start and the end"); p("Learners choose from: "+RATE_LABELS.join(", ").toLowerCase()+"."); (c.selfAreas||SELF_AREAS).forEach(function(h){ p("- "+h); });
+  if(!c.nextSteps){ p("## Commitments (learners choose three)"); c.pledges.forEach(function(x){ p("- "+x); }); }
   p("## Sector examples");
   SECTORS.forEach(function(x){ p("### "+x.label); p("- AI mistake: "+x.aiSlip); p("- Claim to check: "+x.claim+". Look at "+x.source+"."); p("- Keep out of AI tools and posts: "+x.data+"."); });
   p("## Sources"); p("- [Essential digital skills standards, DfE, December 2026](https://www.gov.uk/government/publications/essential-digital-skills-standards-2026)"); p("- [AI use in assessments, JCQ, revised 20 November 2026](https://www.jcq.org.uk/knowledge-hub/ai-use-in-assessments-your-role-in-protecting-the-integrity-of-qualifications/)"); p("- [Passkeys: what you need to know, NCSC](https://www.ncsc.gov.uk/information/passkeys-what-you-need-to-know)"); p("- [Report Fraud](https://www.reportfraud.police.uk/)");

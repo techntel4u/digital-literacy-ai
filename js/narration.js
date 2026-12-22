@@ -395,6 +395,7 @@ var NARRATION_FILES = [
   "sector-l3y2tool-hospitality","sector-l3y2tool-science","sector-l3y2tool-sport","sector-l3y2tool-travel",
   "sector-l3y2tool-uniformed",
   /* Entry: start and finish, and Module 1 */
+  "entry-m1-next-step","entry-m2-next-step","entry-m3-next-step","entry-m4-next-step","entry-m5-next-step","entry-m6-next-step","entry-m7-next-step","entry-final-progress","entry-final-top-three",
   "entry-final-cert-not-ready","entry-final-cert-ready","entry-final-commitments","entry-final-fail",
   "entry-final-intro","entry-final-pass","entry-final-rate-again","entry-m1-ai-can-be-wrong",
   "entry-m1-ai-can-be-wrong-picture","entry-m1-ai-is-all-around-you","entry-m1-ai-is-all-around-you-picture","entry-m1-ask-a-person",
@@ -505,6 +506,8 @@ function screenClips(mod, sc){
     if(t==="The final check") return [pre+"final-intro"];
     if(t==="Rate yourself again") return [pre+"final-rate-again"];
     if(t==="Choose three commitments") return [pre+"final-commitments"];
+    if(t==="See your progress") return [pre+"final-progress"];
+    if(t==="Choose your top three") return [pre+"final-top-three"];
     if(t==="Your certificate") return [pre+(state.done.final?"final-cert-ready":"final-cert-not-ready")];
     return [];
   }
@@ -514,6 +517,7 @@ function screenClips(mod, sc){
   if(t==="What you've learned") return [pre+mod+"-review"];
   if(t==="Check your learning") return [pre+mod+"-check-"+/Question (\d)/.exec(sc.html)[1]];
   if(t==="Do it for real") return [pre+mod+"-task"];
+  if(t==="My next step") return [pre+mod+"-next-step"];
   if(t.indexOf("Want a bit more")===0) return [pre+mod+"-extra"];
   if(sc.done) return missingFor(mod).length ? [] : [pre+mod+"-complete"];
   /* A screen with a picture can have a description in the second voice. It plays after the screen once it's recorded. */
