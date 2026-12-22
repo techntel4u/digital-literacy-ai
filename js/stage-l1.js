@@ -82,20 +82,28 @@ STAGE_CONTENT.l1 = {
 };
 
 /* ---------- small picture-like examples used on the screens ---------- */
+/* A set of short points, all on one screen. Each point keeps its own audio clip, and they play in order. */
 function points(kicker, list){
-  return list.map(function(p,i){
-    return {t:p[0], html:"<div class='point'><span class='point-k'>"+esc(kicker)+" "+(i+1)+" of "+list.length+"</span>"
-      +"<p class='point-text'>"+p[1]+"</p></div>"};
-  });
+  return [{t:kicker, points:list.map(function(p){ return p[0]; }),
+    html:"<div class='points'>"+list.map(function(p,i){
+      return "<div class='point'><span class='point-k'>"+(i+1)+"</span><div><h3 class='point-h'>"+esc(p[0])+"</h3>"
+        +"<p class='point-text'>"+p[1]+"</p></div></div>"; }).join("")+"</div>",
+    clips:function(){
+      var m=MODULES[state.current].id, pre=STAGE_CLIP_PREFIX(), out=[];
+      list.forEach(function(p){ var c=pre+m+"-"+slug(p[0]); out.push(c); if(NARRATION_FILES.indexOf(c+"-picture")>=0) out.push(c+"-picture"); });
+      return out;
+    }}];
 }
 function one(t, html, extra){ var s={t:t, html:html}; if(extra) Object.keys(extra).forEach(function(k){ s[k]=extra[k]; }); return s; }
 function para(){ return Array.prototype.map.call(arguments,function(x){ return "<p class='point-text'>"+x+"</p>"; }).join(""); }
 function classifyScreen(t, id, intro, items, moduleId, labels){
+  items=mixItems(items);
   return {t:t, act:id, html:classifyActivity(id,intro,items),
     wire:function(){ wireClassify(id,items,moduleId,labels); },
     gate:function(){ return Object.keys(state.picks[id]||{}).length>=items.length; }};
 }
 function scenarioScreen(t, id, situation, options, moduleId){
+  options=orderScenario(id, options);
   return {t:t, act:id, html:scenarioActivity(id,situation,options),
     wire:function(){ wireScenario(id,options,moduleId); },
     gate:function(){ return typeof state.picks[id]==="number"; }};
@@ -517,6 +525,14 @@ STAGE_CONTENT.l1.nextSteps={
   "I will have some time away from my screen every day."
  ]
 };
+/* The five areas learners rate themselves on, at the start of Module 1 and at the end. */
+STAGE_CONTENT.l1.selfAreas=[
+ "AI: I can check an AI answer and use AI honestly",
+ "Checking: I can check a post or claim before I share it",
+ "Files: I can name, organise and find my work in the cloud",
+ "Creating and sharing: I can make a clear document and share it safely",
+ "Staying safe: I can protect my accounts and spot scams"
+];
 STAGE_CONTENT.l1.activityNames={m1warm:"the warm-up",m1ref:"the missing book question",m1uses:"the 'good use of AI?' activity",m2do:"the 'honest or not?' activity",m2plan:"the 'only the plan' question",
  m3src:"the 'which would you trust?' activity",m3claim:"the sector claim question",m4app:"the frozen app question",m4do:"the 'good habit?' activity",m5pic:"the photo question",m5sum:"the spreadsheet question",m5do:"the 'can everyone use it?' activity",
  m6chan:"the 'something private' question",m6link:"the shared link question",m6do:"the 'would you do this?' activity",m7bank:"the bank message question",m7buy:"the trainers question",m7do:"the 'safe or not?' activity",

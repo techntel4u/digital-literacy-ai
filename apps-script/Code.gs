@@ -14,6 +14,16 @@
  *      with only the learner's name, course, course area, stage and completion date.
  *      Email and person code stay in the sheet. To withdraw a certificate, change its Status to "Revoked".
  *
+ * PROGRESS (added December 2026): the courses also keep each learner's progress here, so they can carry on from any
+ * computer. The course talks to this script through a hidden frame and gets a short message back.
+ * POST {action:'progress', course, ref, items:[{key, data}]}: saves the signed-in learner's progress in the
+ *      "Progress" tab, one row per learner, course and key (the key is 'profile' or a stage, such as 'l3y1').
+ * GET  ?action=load&course=DL&ref=...: sends back the signed-in learner's own rows. Nobody can load anyone else's.
+ * POST {action:'record', embed:true, ref}: the same as the button, but answers with a message instead of a page,
+ *      so the certificate is saved without the learner having to press anything.
+ * After changing this file: Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
+ * The web app URL stays the same.
+ *
  * The academic year runs from 1 August to 31 July, so a completion in March 2027 is in 2026-27.
  */
 var HEADERS = ['Recorded at', 'Academic year', 'Course', 'Credential ID', 'Name', 'Email', 'Person code', 'Course area', 'Level',
@@ -87,6 +97,73 @@ function page_(title, kind, bodyHtml) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/* A tiny page that sends a message to the course page that opened it in a hidden frame. */
+function message_(obj) {
+  var json = JSON.stringify(obj).replace(/</g, '\\u003c');
+  return HtmlService.createHtmlOutput('<script>try{window.top.postMessage(' + json + ',"*")}catch(e){}</script>')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+var PROGRESS_HEADERS = ['Email', 'Course', 'Key', 'Updated', 'Data 1', 'Data 2', 'Data 3', 'Data 4'];
+var CHUNK = 45000;   // a cell holds up to 50,000 characters
+
+function progressSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName('Progress');
+  if (!sh) {
+    sh = ss.insertSheet('Progress', ss.getNumSheets());   // at the end, so the completions stay on the first tab
+    sh.appendRow(PROGRESS_HEADERS);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, PROGRESS_HEADERS.length).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function signedIn_() {
+  try { return String(Session.getActiveUser().getEmail() || '').toLowerCase(); } catch (err) { return ''; }
+}
+
+function saveProgress_(d) {
+  var email = signedIn_(), course = /^(DL|PP)$/.test(d.course) ? d.course : '';
+  if (!email || !course || !Array.isArray(d.items)) return message_({ cwc: 'saved', ref: d.ref, error: 'nosignin' });
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var sh = progressSheet_(), last = sh.getLastRow();
+    var keys = last > 1 ? sh.getRange(2, 1, last - 1, 3).getValues() : [];
+    d.items.slice(0, 4).forEach(function (it) {
+      var key = String(it && it.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 20);
+      if (!key || !it.data) return;
+      var text = JSON.stringify(it.data);
+      if (text.length > CHUNK * 4) return;   // far bigger than any real progress
+      var parts = [0, 1, 2, 3].map(function (i) { return text.slice(i * CHUNK, (i + 1) * CHUNK); });
+      var row = null;
+      for (var i = 0; i < keys.length; i++) {
+        if (String(keys[i][0]).toLowerCase() === email && keys[i][1] === course && keys[i][2] === key) { row = i + 2; break; }
+      }
+      var values = [email, course, key, new Date()].concat(parts.map(function (p) { return p ? "'" + p : ''; }));
+      if (row) sh.getRange(row, 1, 1, values.length).setValues([values]);
+      else { sh.appendRow(values); keys.push([email, course, key]); }
+    });
+  } finally {
+    lock.releaseLock();
+  }
+  return message_({ cwc: 'saved', ref: d.ref });
+}
+
+function loadProgress_(p) {
+  var email = signedIn_(), course = /^(DL|PP)$/.test(p.course) ? p.course : '';
+  if (!email || !course) return message_({ cwc: 'progress', ref: p.ref, error: 'nosignin' });
+  var sh = progressSheet_(), last = sh.getLastRow(), rows = [];
+  if (last > 1) {
+    sh.getRange(2, 1, last - 1, PROGRESS_HEADERS.length).getValues().forEach(function (r) {
+      if (String(r[0]).toLowerCase() !== email || r[1] !== course) return;
+      var text = [r[4], r[5], r[6], r[7]].map(function (x) { return String(x || ''); }).join('');   // Sheets drops the leading ' it was saved with
+      rows.push({ key: r[2], data: text });
+    });
+  }
+  return message_({ cwc: 'progress', ref: p.ref, rows: rows });
+}
+
 function now_() {
   return Utilities.formatDate(new Date(), 'Europe/London', "d MMMM yyyy 'at' HH:mm");
 }
@@ -97,7 +174,9 @@ function doPost(e) {
     var raw = (e && e.parameter && e.parameter.data) || (e && e.postData && e.postData.contents) || '';
     d = JSON.parse(raw);
   } catch (err) { d = null; }
+  if (d && d.action === 'progress') return saveProgress_(d);
   var m = d && ID_PATTERN.exec(String(d.id || '').toUpperCase());
+  if (d && d.embed && (d.action !== 'record' || !m)) return message_({ cwc: 'recorded', ref: d.ref, error: 'bad' });
   if (!d || d.action !== 'record' || !m) {
     return page_('Something went wrong', 'bad', '<p>We couldn\'t read your certificate details. Go back to the course and press <b>Save to my college record</b> again.</p>');
   }
@@ -126,6 +205,7 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+  if (d.embed) return message_({ cwc: 'recorded', ref: d.ref, id: id });
   return page_('Saved to your college record', 'good',
     '<p>Well done, ' + esc_(d.name) + '. Your certificate for <b>' + esc_(COURSES[m[1]]) + '</b>'
     + (d.level ? ' (' + esc_(d.level) + ')' : '') + ' is saved.</p>'
@@ -135,6 +215,7 @@ function doPost(e) {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.action === 'load') return loadProgress_(p);
   if (p.action !== 'verify') {
     return page_('Go back to the course', 'info',
       '<p>If you were saving your certificate, you had to sign in first, so the details were lost on the way.</p>'

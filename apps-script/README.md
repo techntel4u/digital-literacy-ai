@@ -19,8 +19,9 @@ This takes about 10 minutes and only needs doing once.
 1. Click **Deploy > New deployment**.
 2. Next to "Select type", click the cog and choose **Web app**.
 3. Set **Execute as** to **Me**, and **Who has access** to **Anyone within City of Wolverhampton College**.
-   The courses open the script as a page in a new tab, so it works for anyone signed in to a college Google account.
-   Learners press "Save to my college record" on their certificate. To prove a certificate to an employer, the learner
+   The courses talk to the script through a hidden frame, so it works for anyone signed in to a college Google account.
+   Each learner's progress is saved as they go, and their certificate is saved as soon as it's ready. If a browser
+   blocks this, learners see a "Save to my college record" button instead, which opens the script in a new tab. To prove a certificate to an employer, the learner
    opens their check link while signed in. The Email column is the account Google says is signed in.
 4. Click **Deploy**, allow the permissions Google asks for, and copy the **Web app URL**. It ends in `/exec`.
 
@@ -37,6 +38,10 @@ Optional: add the college LinkedIn Page number as `linkedinOrgId`, so LinkedIn s
 certificate. Marketing can find it in the Page's admin view (it's the number in the admin page address).
 
 ## Managing records
+
+- The **Progress** tab (made automatically, at the end) keeps each learner's progress, so they can carry on from any
+  computer. One row per learner, course and stage. The script only ever sends a learner their own rows. You can
+  delete rows at the end of the academic year; learners keep what's in their own browser.
 
 - Each completion adds one row to the first tab, including email and person code for tracking.
   From Level 2 up, the row also shows the starting check: each attempt's score (for example "3/5, then 5/5"),

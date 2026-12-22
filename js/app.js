@@ -4,7 +4,7 @@ function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     tasks:{}, taskTick:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
     quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}, startCheck:null, nextSteps:{}, focusArea:null, topThree:[], selfVer:0, flow:"", seen:{},
-    readAloud:false, autoPlay:true, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
+    readAloud:false, autoPlay:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false, recorded:false};
 }
 var state = freshState();
 var SAVE_BASE = "digital-literacy-ai-v1";
@@ -22,10 +22,11 @@ function store(key,obj){ try{ localStorage.setItem(key, JSON.stringify(obj)); }c
 function fetchSaved(key){ try{ return JSON.parse(localStorage.getItem(key)||"null"); }catch(e){ return null; } }
 function saveProgress(){
   if(GOOGLE_MODE && !state.email) return;
-  var profile={}, progress={};
+  var profile={_at:Date.now()}, progress={_at:Date.now()};
   Object.keys(state).forEach(function(k){ (PROFILE_KEYS.indexOf(k)>=0?profile:progress)[k]=state[k]; });
   store(saveKey(), profile);
   if(state.level) store(saveKey()+"|"+state.level, progress);
+  if(window.Cloud) Cloud.save();
 }
 function mergeIn(d){ if(!d) return; var f=freshState(); Object.keys(f).forEach(function(k){ if(d[k]!==undefined && d[k]!==null) state[k]=d[k]; }); }
 function loadProgress(email){
@@ -62,6 +63,12 @@ function settleVersion(){
   if(state.level==="entry" && state.flow==="new" && state.selfVer!==2){
     if(Object.keys(state.selfStart).length || Object.keys(state.selfEnd).length){ state.selfStart={}; state.selfEnd={}; }
     state.selfVer=2;
+  }
+  /* Levels 1 to 3 got their own five areas, with AI, in December 2026. Ratings against the old areas are cleared,
+     except for anyone who has already finished: their certificate keeps the areas they rated. */
+  if(state.level && state.level!=="entry" && state.selfVer!==3 && !state.completedISO){
+    if(Object.keys(state.selfStart).length || Object.keys(state.selfEnd).length){ state.selfStart={}; state.selfEnd={}; state.focusArea=null; }
+    state.selfVer=3;
   }
 }
 /* Finished before the change, with a certificate already made. */
@@ -125,7 +132,10 @@ function wireSelfRating(boxId,key,onChange){
     saveProgress(); if(onChange) onChange();
   });
 }
-function selfAreas(){ return (state.flow==="old" && state.selfVer!==2) ? SELF_AREAS : (C().selfAreas || SELF_AREAS); }
+function selfAreas(){
+  if(state.level==="entry") return (state.flow==="old" && state.selfVer!==2) ? SELF_AREAS : (C().selfAreas || SELF_AREAS);
+  return (state.selfVer!==3 && state.completedISO) ? SELF_AREAS : (C().selfAreas || SELF_AREAS);
+}
 function selfComplete(store){ return selfAreas().every(function(_,i){return store[i]!==undefined;}); }
 
 /* ================= ACTIVITIES ================= */
@@ -139,36 +149,38 @@ function wireClassify(id, items, moduleId, labels){
   var L=labels||LAB_DO;
   var root=document.querySelector('[data-activity="'+id+'"]'); if(!root) return;
   var body=root.querySelector(".act-body");
-  function firstOpen(){ var p=picks(id); for(var i=0;i<items.length;i++){ if(p[i]===undefined) return i; } return -1; }
+  /* Answers are saved by each item's original number, so a change of order doesn't mix them up. */
+  function kk(i){ return items[i].n!==undefined ? items[i].n : i; }
+  function firstOpen(){ var p=picks(id); for(var i=0;i<items.length;i++){ if(p[kk(i)]===undefined) return i; } return -1; }
   function summary(){
-    var p=picks(id), right=items.filter(function(it,i){ return (p[i]==="pro")===it.pro; }).length;
+    var p=picks(id), right=items.filter(function(it,i){ return (p[kk(i)]==="pro")===it.pro; }).length;
     body.innerHTML='<div class="result '+(right===items.length?"pass":"ok")+'"><b>You got '+right+' out of '+items.length+'.</b> '
       +(right===items.length?"You got them all right.":"Have a look at the ones you missed below.")+'</div>'
       +'<details class="review"'+(right<items.length?' open':'')+'><summary>See all '+items.length+'</summary>'
-      +items.map(function(it,i){ var c=(p[i]==="pro")===it.pro;
+      +items.map(function(it,i){ var c=(p[kk(i)]==="pro")===it.pro;
         return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+esc(it.text)+'</b></p><p>'+(it.pro?L.yesNote:L.noNote)+" "+esc(it.why)+'</p></div>'; }).join("")
       +'</details>';
     refreshGate();
   }
   function show(i){
-    var it=items[i], v=picks(id)[i];
+    var it=items[i], v=picks(id)[kk(i)];
     body.innerHTML='<p class="q-count" data-n="'+(i+1)+'">'+L.item+' '+(i+1)+' of '+items.length+'</p>'
       +'<div class="q-bar"><span style="width:'+Math.round(i/items.length*100)+'%"></span></div>'
       +(it.kind?'<div class="mock-post"><b>'+esc(it.kind)+'</b><p class="statement">'+esc(it.text)+'</p></div>':'<p class="statement">'+esc(it.text)+'</p>')
       +'<div class="choice-row"><button type="button" class="choice big" data-val="pro"><span aria-hidden="true">✓ </span>'+esc(L.yes)+'</button>'
       +'<button type="button" class="choice big" data-val="not"><span aria-hidden="true">✕ </span>'+esc(L.no)+'</button></div>'
       +'<div class="feedback" role="status"></div><div class="inner-next"></div>';
-    if(window.Narr) Narr.statement(id,i,body.querySelector(".statement"));
+    if(window.Narr) Narr.statement(id,kk(i),body.querySelector(".statement"));
     body.querySelector(".choice-row").addEventListener("click",function(e){
-      var b=e.target.closest(".choice"); if(!b || picks(id)[i]!==undefined) return;
-      var val=b.getAttribute("data-val"); picks(id)[i]=val; saveProgress();
+      var b=e.target.closest(".choice"); if(!b || picks(id)[kk(i)]!==undefined) return;
+      var val=b.getAttribute("data-val"); picks(id)[kk(i)]=val; saveProgress();
       var correct=(val==="pro")===it.pro;
       Array.prototype.forEach.call(body.querySelectorAll(".choice"),function(c){ c.disabled=true; });
       b.classList.add(correct?"picked-right":"picked-wrong");
       var fb=body.querySelector(".feedback");
       fb.className="feedback show "+(correct?"good":"warn");
       fb.innerHTML="<b>"+(labels?(correct?"Right. ":"Not quite. ")+(it.pro?L.yesNote:L.noNote):(correct?(it.pro?"Right, do it.":"Right, don't do it."):(it.pro?"Not quite. You should do this.":"Not quite. You shouldn't do this.")))+"</b> "+esc(it.why);
-      if(window.Narr) Narr.tryitFeedback(id,i,correct,it.pro,fb,labels);
+      if(window.Narr) Narr.tryitFeedback(id,kk(i),correct,it.pro,fb,labels);
       var last=i===items.length-1;
       body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next one")+' →</button>';
       body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });
@@ -204,9 +216,54 @@ function wireScenario(id, options, moduleId){
     var btn=e.target.closest(".option"); if(!btn) return;
     state.picks[id]=parseInt(btn.getAttribute("data-opt"),10);
     showScenarioPick(root,options,state.picks[id]); saveProgress();
-    if(window.Narr) Narr.scenarioFeedback(id,state.picks[id],options[state.picks[id]].best,root.querySelector(".feedback"));
+    if(window.Narr){ var o=options[state.picks[id]]; Narr.scenarioFeedback(id,o.k!==undefined?o.k:state.picks[id],o.best,root.querySelector(".feedback")); }
     checkModuleComplete(moduleId); refreshGate();
   });
+}
+
+/* ================= ANSWER ORDER =================
+   Entry, Level 3 Year 1, Level 3 Year 2 and Level 1's quick checks were written with the right answers in a repeating pattern
+   (B, C, A, B, C, A...), which learners could spot. These fixed orders put the right answer in a mixed position.
+   The questions' audio reads the options in this new order. Scenario options keep their original letter (k),
+   because each option's feedback clip is named after it. */
+var ANSWER_ORDER={
+  entry:{quiz:["ACCBABCAABCBBA","BAACBCABCCABAB"], qc:"CABBACBCAACBCA",
+    scen:{m1bus:"A",m2friend:"C",m3msg:"B",m4lost:"C",m5photo:"A",m6late:"B",m7call:"A"}},
+  l3y1:{quiz:["BACCABBCAACBAB","CBAABCCABBACCA"], qc:"ACBBCAABCCABAC",
+    scen:{m1fake:"C",m2asked:"B",m3claim:"A",m4missing:"C",m5feedback:"B",m6unhappy:"A",m7bank:"B"}},
+  l1:{qc:"BACCABACBBCAAB"},   /* Level 1's quick checks only. Its final check was already mixed. */
+  l3y2:{quiz:["CABACBBACCBAAB","ABCCBAACBBCAAC"], qc:"BCAACBBACABCAB",
+    scen:{m1free:"A",m2viva:"C",m3survey:"B",m4app:"A",m5group:"C",m6post:"B",m7mule:"A"}}
+};
+/* Move the right answer of a question to the given letter, keeping the other options in their order. */
+function placeAnswer(q, letter){
+  var to="ABC".indexOf(letter); if(to<0 || q.answer===to || q.placed) return;
+  var right=q.options[q.answer], rest=q.options.filter(function(_,i){ return i!==q.answer; });
+  rest.splice(to,0,right); q.options=rest; q.answer=to; q.placed=true;
+}
+(function(){
+  Object.keys(ANSWER_ORDER).forEach(function(L){
+    var c=STAGE_CONTENT[L], o=ANSWER_ORDER[L]; if(!c) return;
+    if(o.quiz) (c.quiz||[]).forEach(function(form,f){ form.forEach(function(q,i){ placeAnswer(q,o.quiz[f][i]); }); });
+    (c.quickChecks||[]).forEach(function(pair,m){ pair.forEach(function(q,i){ placeAnswer(q,o.qc[m*2+i]); }); });
+  });
+})();
+function orderScenario(id, options){
+  var o=ANSWER_ORDER[state.level], letter=o && o.scen && o.scen[id]; if(!letter) return options;
+  var to="ABC".indexOf(letter), from=options.findIndex(function(x){ return x.best; });
+  var out=options.map(function(x,i){ var y={}; Object.keys(x).forEach(function(k){ y[k]=x[k]; }); y.k=i; return y; });
+  if(from===to) return out;
+  var best=out[from], rest=out.filter(function(_,i){ return i!==from; }); rest.splice(to,0,best); return rest;
+}
+/* Some "Try it" activities alternated right and wrong (yes, no, yes, no...). This swaps two pairs so the order
+   can't be guessed. Each item keeps its original number (n) for its audio and the learner's saved answers. */
+function mixItems(items){
+  var out=items.map(function(x,i){ var y={}; Object.keys(x).forEach(function(k){ y[k]=x[k]; }); y.n=i; return y; });
+  var alt=out.every(function(x,i){ return i===0 || x.pro!==out[i-1].pro; });
+  if(!alt || out.length<4) return out;
+  var t=out[1]; out[1]=out[2]; out[2]=t;
+  if(out.length>=6){ t=out[4]; out[4]=out[5]; out[5]=t; }
+  return out;
 }
 
 /* ================= MODULE COMPLETION ================= */
@@ -248,7 +305,7 @@ function introScreens(i){
   out.push({t:m.title, html:'<p class="point-text">'+RENDER_INTRO[i]+'</p>'
     +(o?'<div class="outcome"><b>In this module you will learn to</b> '+esc(o)+'</div>':'')
     +reminderLink(m.id)
-    +'<p class="muted">About '+m.mins+' minutes.</p>'});
+    +'<p class="muted">About '+Math.round(m.mins*(C().pace||1))+' minutes.</p>'});
   if(i<7 && kw){
     out.push({t:"Key words", html:'<div class="glossary">'+kw.map(function(g){
       return '<div><b>'+esc(g[0])+'</b>'+esc(g[1])+'</div>';
@@ -263,7 +320,7 @@ function quickCheckScreens(i){
       +'<div class="options" id="qcBox">'+item.options.map(function(o,oi){
         return '<button type="button" class="option" data-opt="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>'; }).join("")
       +'</div><div class="feedback" role="status" id="qcFb"></div>',
-      gate:function(){ return picks(key)[qi]===item.answer; },
+      gate:function(){ return picks(key)[qi]===item.answer || !!state.qcDone[id]; },
       wire:function(){
         function show(oi){
           Array.prototype.forEach.call($("qcBox").querySelectorAll(".option"),function(c){
@@ -398,23 +455,6 @@ function refreshGate(){
   nb.hidden=!open;
   var hint=$("gateHint"); if(hint) hint.hidden=open;
 }
-/* A short pause before Next on reading screens, the first time only. It depends on how much there is to read
-   (3 to 8 seconds). Activities and questions have no pause, because they already wait for an answer. */
-var pauseTimer=null;
-function pauseSeconds(){
-  var words=(document.querySelector(".screen-body").textContent||"").trim().split(/\s+/).length;
-  return Math.max(3,Math.min(8,Math.round(words/6)));
-}
-function startPause(m,sc,k){
-  clearTimeout(pauseTimer);
-  var nb=$("nextBtn"), hint=$("gateHint"), key=m.id+"-"+k;
-  if(!nb || nb.hidden || sc.gate || sc.done || sc.start || state.done[m.id] || state.seen[key] || sc.t.indexOf("Want a bit more")===0) return;
-  nb.disabled=true; nb.classList.add("waiting"); hint.textContent="Read or listen first"; hint.hidden=false;
-  pauseTimer=setTimeout(function(){
-    state.seen[key]=true; saveProgress();
-    nb.disabled=false; nb.classList.remove("waiting"); hint.hidden=true;
-  }, pauseSeconds()*1000);
-}
 function renderScreen(){
   var i=state.current, m=MODULES[i], k=state.pos[m.id], n=currentScreens.length, sc=currentScreens[k];
   var isLast=k===n-1;
@@ -442,7 +482,6 @@ function renderScreen(){
     if(!isLast){ state.pos[m.id]=k+1; saveProgress(); renderScreen(); return; }
     showModule(i+1,0);
   });
-  startPause(m,sc,k);
   updateProgress(); saveProgress();
   if(sc.start) $("barTitle").textContent="Starting check";
   window.scrollTo({top:0,left:0,behavior:"instant"});
@@ -521,7 +560,7 @@ function startCheckScreens(){
   var s=state.startCheck, failed=s.score!==null && !s.passed, out=[];
   out.push({t:"Before you start", start:true, clips:function(){ return [pre+"start-intro"]; },
     html:'<p class="point-text">'+esc(levelLabel())+' builds on '+esc(p.label)+'. Answer five quick questions so the course knows where to start you.</p>'
-      +'<ul class="summary-list"><li>Get one wrong or none, and you go straight into '+esc(levelLabel())+'. Where you slipped up, that module starts with a short reminder.</li>'
+      +'<ul class="summary-list"><li>Get none or one wrong, and you go straight into '+esc(levelLabel())+'. Where you slipped up, that module starts with a short reminder.</li>'
       +'<li>Get two or more wrong, and you\'ll go through a short recap of '+esc(p.label)+' first, then try again with new questions.</li></ul>'
       +'<p class="muted">It isn\'t marked and it doesn\'t go on your certificate.</p>'});
   out.push({t:"Starting check", start:true, act:"start", html:'<div id="startArea"></div>',
@@ -598,8 +637,8 @@ function renderStartCheck(){
   var p=prevStage();
   if(s.passed){
     area.innerHTML='<div class="done-badge">✓</div><p class="point-text" style="text-align:center">You got '+s.score+' out of '+s.items.length+'. You\'re ready for '+esc(levelLabel())+'.</p>'
-      +(s.weak.length?'<p>This module will start with a short reminder from '+esc(p.label)+':</p><ul class="summary-list">'
-        +s.weak.map(function(mid){ var m=MODULES.filter(function(x){return x.id===mid;})[0]; return '<li>'+esc(m.title)+'</li>'; }).join("")+'</ul>':'');
+      +(s.weak.length?'<p>'+(s.weak.length===1?'This module':'These modules')+' will start with a short reminder from '+esc(p.label)+':</p><ul class="summary-list">'
+        +s.weak.map(function(mid){ var mi=MODULES.findIndex(function(x){return x.id===mid;}); return '<li>Module '+(mi+1)+': '+esc(MODULES[mi].title)+'</li>'; }).join("")+'</ul>':'');
   } else {
     area.innerHTML='<p class="point-text">You got '+s.score+' out of '+s.items.length+'. That\'s fine. A quick recap of '+esc(p.label)+' will help before you start.</p>'
       +'<p>The recap has the main points from each '+esc(p.label)+' module, with one question each. It takes about 15 minutes. Then you\'ll try the check again.</p>';
@@ -867,6 +906,12 @@ function onGoogleSignIn(resp){
   if(!state.name) state.name=p.name||"";
   saveProgress();
   showSignedIn();
+  /* Then fetch anything saved on another computer. If it's newer, use it. */
+  if(window.Cloud) Cloud.load(email,function(ok,changed){
+    if(!ok){ Cloud.show("local"); return; }
+    Cloud.show("saved");
+    if(changed && $("welcome") && !$("welcome").hidden){ var n=state.name; loadProgress(email); state.email=email; if(!state.name) state.name=n; showSignedIn(); }
+  });
 }
 function showSignedIn(){
   var signed=!!state.email;
@@ -883,7 +928,10 @@ function showSignedIn(){
   $("resumeHere").hidden=!resume;
   if(resume){
     var doneCount=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
-    $("resumeHereText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name.split(" ")[0]):"")+".</b> You've done "+doneCount+" of 7 modules.";
+    var finished=!!state.done.final;
+    $("resumeHereText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name.split(" ")[0]):"")+".</b> "
+      +(finished?"You've finished "+esc(levelLabel())+". Your certificate is ready.":"You've done "+doneCount+" of 7 modules.");
+    $("resumeHereBtn").textContent=finished?"See my certificate →":"Carry on →";
     $("detailsBlock").hidden=true;
   }
   $("sideSignOut").hidden=!signed;
@@ -927,7 +975,7 @@ function showWelcome(){
   $("learnerName").value=state.name||"";
   state.personCode=String(state.personCode||"").replace(/\D/g,""); $("personCode").value=state.personCode;
   if(GOOGLE_MODE) showSignedIn();
-  $("saveNote").textContent=COURSE_CONFIG.credentialEndpoint ? "Your progress is kept in this browser. When you finish, your name, email, person code, sector, stage, scores and completion date are sent to the college's completions list." : "Your details and progress are kept in this browser. Your name goes on your certificate.";
+  $("saveNote").textContent=COURSE_CONFIG.credentialEndpoint ? "Your progress is saved in this browser and to your college account. When you finish, your name, email, person code, sector, stage, scores and completion date are saved to the college's completions list." : "Your details and progress are kept in this browser. Your name goes on your certificate.";
   $("sectorGrid").innerHTML=SECTORS.map(function(s){
     return '<button type="button" class="sector" data-sector="'+s.id+'" aria-pressed="'+(state.sector===s.id)+'">'
       +'<span class="mono">'+s.mono+'</span><span><b>'+esc(s.label)+'</b><span>'+esc(s.sub)+'</span></span></button>';
@@ -939,7 +987,8 @@ function showWelcome(){
   $("resumeBanner").hidden=!canResume; $("freshStart").hidden=canResume;
   if(canResume){
     var doneCount=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
-    $("resumeText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name):"")+".</b> "+doneCount+" of 7 modules done.";
+    $("resumeText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name):"")+".</b> "+(state.done.final?"You've finished "+esc(levelLabel())+". Your certificate is ready.":doneCount+" of 7 modules done.");
+    $("resumeBtn").textContent=state.done.final?"See my certificate →":"Carry on →";
   }
   refreshStart(); wizTo(0);
 }
@@ -951,7 +1000,8 @@ function refreshStart(){
 }
 function startCourse(){
   $("welcome").hidden=true; $("course").hidden=false; if(window.Narr) Narr.stop();
-  buildNav(); showModule(state.current||0);
+  buildNav();
+  if(state.done.final) showModule(7,"last"); else showModule(state.current||0);
 }
 function init(){
   if(GOOGLE_MODE) setUpGoogle(); else loadProgress();

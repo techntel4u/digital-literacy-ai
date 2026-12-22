@@ -28,12 +28,104 @@ var SECTOR_L3 = {
 };
 function s3(){ return SECTOR_L3[state.sector] || SECTOR_L3.business; }
 
+/* More sector examples for Level 3 Year 1, added December 2026 after a learner walkthrough.
+   wr: a write-up of the Module 1 test task (right, wrong, missing). ai: an AI log example for Module 2.
+   em: a placement email for Module 6 (who, where, arrive, bring, ask, course). buy: a work purchase for Module 7.
+   acct: keeping work accounts safe in this sector, for Module 7. */
+var SECTOR_L3_MORE = {
+ business:{wr:["you can return most online orders within 14 days","it said shops never have to refund sale items","how long the shop has to pay the refund"],
+  ai:"You use AI to suggest questions for a customer survey. Log which questions you kept, how you changed them and who approved the survey.",
+  em:["Mr Patel","in your office","9am","my ID","who I should ask for at reception","Business"],
+  buy:"You might order printer ink or stationery for the office. Watch for invoices for 'directory listings' or 'domain renewals' that nobody ordered.",
+  acct:"At work you may use a finance or customer system. Never share your login, and lock your screen when you leave your desk."},
+ digital:{wr:["install an authenticator app and scan the code","it said to text the backup codes to the new starter","what to do if they lose their phone"],
+  ai:"You use AI to explain an error in your code. Log what you asked, what you changed in your code and how you tested it.",
+  em:["Ms Begum","with your IT support team","9am","my ID","whether I'll need to bring my own laptop","Computing"],
+  buy:"You might buy software licences or a cloud subscription. Watch for fake renewal emails that ask you to pay by bank transfer.",
+  acct:"In IT you may be given admin access. Use it only for the job it was given for, never share it, and use a normal account for everyday work."},
+ childcare:{wr:["short activities with plenty of movement","it suggested peanut butter biscuits for snack time","checking the child's allergy plan with the room leader"],
+  ai:"You use AI for ideas for a sensory play activity. Log the ideas you used, how you adapted them and who checked they were safe.",
+  em:["Mrs Clarke","at your nursery","8am","my DBS certificate","what I should wear","Early Years"],
+  buy:"You might buy craft materials or toys for the setting. Check toys have a UKCA or CE mark, and buy from suppliers you can check.",
+  acct:"Settings use apps such as Tapestry to record children's learning. Never share your login, and only take photos on the setting's own devices."},
+ health:{wr:["don't move them, check for injuries and call for help","it said to help them straight back up off the floor","recording the fall and telling the senior on shift"],
+  ai:"You use AI to suggest questions for a survey of residents about activities. Log which questions you kept, how you reworded them and who checked them.",
+  em:["Ms Ahmed","at Oakfield Care Home","7:45am for the morning handover","my DBS certificate","who I should ask for when I arrive","Health and Social Care"],
+  buy:"You might order gloves, aprons or activity supplies for residents. Use the home's approved suppliers, and ignore 'cheap PPE' offers from sellers you can't check.",
+  acct:"On placement you may use a care records system. Never share your login, lock the screen when you step away, and only open the records you need for your job."},
+ construction:{wr:["check the scaffold tag and the guard rails","it said anyone on site can change the scaffold","checking it again after bad weather"],
+  ai:"You use AI to draft a materials list for a job. Log what you asked, what you corrected and who checked the quantities.",
+  em:["Mr Hughes","on your site","7:30am","my boots, hi-vis and hard hat","where I should report when I arrive","Construction"],
+  buy:"You might buy materials from a builders' merchant. Watch for emails saying a merchant's bank details have changed, and keep every delivery note.",
+  acct:"Sites use apps for permits, timesheets and safety checks. Use your own login, so the record shows who really did each check."},
+ engineering:{wr:["switch off and lock off at the isolator","it said a warning sign on the switch is enough","testing that the machine is dead before you start"],
+  ai:"You use AI to explain a fault code. Log what it said, how you checked it in the maker's manual and what you did.",
+  em:["Mr Kowalski","in your workshop","8am","my safety boots and overalls","which entrance I should use","Engineering"],
+  buy:"You might order parts or tools for a job. Check the parts are genuine and the seller is real, and keep the invoice with the job record.",
+  acct:"Workshops use systems for job cards and maintenance records. Use your own login, so every sign-off shows who did the work."},
+ hairbeauty:{wr:["put a small amount behind the ear or in the elbow","it said you can go ahead after 10 minutes, when the maker says 48 hours","recording the test on the client's record card"],
+  ai:"You use AI to write captions for the salon's social media. Log which captions you used, what you changed and who approved them.",
+  em:["Ms Grant","at your salon","9am","my own scissors and combs","whether I should wear a uniform","Hair and Beauty"],
+  buy:"You might order products for the salon. Buy from the brand's approved stockists, because fake products can harm clients.",
+  acct:"Salons keep client details in a booking system. Never share your login, and never copy client details onto your own phone."},
+ hospitality:{wr:["it listed the gluten in the flour","it said the dish was nut-free without checking the sauce","the mustard in the dressing"],
+  ai:"You use AI to write menu descriptions for an event. Log what you kept, what you changed and how you checked every allergen.",
+  em:["Mr Okafor","in your kitchen","2pm","my whites and my knives","which shift I'll be working","Hospitality and Catering"],
+  buy:"You might order food or drink for an event. Use approved suppliers, check delivery times and keep the records for food safety.",
+  acct:"Tills and booking systems use your own code or login. Never let anyone use yours, because it records every sale and refund."},
+ creative:{wr:["the café's name, colours and customers","it made up a budget the client never gave","the deadline and where the logo will be used"],
+  ai:"You use AI for mood board ideas. Log which ideas you used, how you made them your own and which parts are all your work.",
+  em:["Ms Lewis","at your studio","10am","my portfolio","which software you use, so I can practise first","Creative Media"],
+  buy:"You might buy stock images, fonts or software for a client. Check the licence lets you use them for that client's work.",
+  acct:"You may be given access to a client's social media or website. Use only what you need, never change their password, and hand access back when you finish."},
+ sport:{wr:["a warm-up, six stations and a cool-down","it set two minutes a station with no rest for beginners","checking for injuries or health conditions first"],
+  ai:"You use AI to suggest drills for a training session. Log which drills you used, how you adapted them and who checked the session.",
+  em:["Mr Reid","at your leisure centre","8am","my kit","which sessions I'll be helping with","Sport"],
+  buy:"You might buy equipment or book a venue for a session. Check the equipment meets safety standards, and keep the booking confirmation.",
+  acct:"Leisure centres keep members' details in a booking system. Never share your login, and never take members' details home."},
+ travel:{wr:["you need a valid passport","it said UK citizens need a full visa for a holiday","applying for an ESTA before you travel"],
+  ai:"You use AI to draft an itinerary. Log what you kept, what you checked on official websites and what you changed.",
+  em:["Ms Novak","at your travel agency","9am","my ID","what the dress code is","Travel and Tourism"],
+  buy:"You might book transport or tickets for a group. Book through official websites, and keep every confirmation.",
+  acct:"Booking systems hold customers' passport and payment details. Never share your login, and lock your screen when you step away."},
+ uniformed:{wr:["make the scene safe and check for injuries","it said you never have to give your details to the other driver","calling 999 if anyone is hurt or the road is blocked"],
+  ai:"You use AI to summarise a public safety campaign. Log what you asked, how you checked the facts and what you wrote yourself.",
+  em:["Sergeant Hall","at your community safety day","9am","my ID","where I should report when I arrive","Public Services"],
+  buy:"You might buy kit or book a venue for a campaign. Use approved suppliers and keep the paperwork, because public money must be accounted for.",
+  acct:"Services use systems that hold sensitive information. Only look at what you need for your job, because every search can be checked."},
+ education:{wr:["a quick picture task with slices of pizza","its questions were far too hard for 11-year-olds","how you'll check who has understood"],
+  ai:"You use AI for ideas for a worksheet. Log which questions you kept, how you changed them and who checked them.",
+  em:["Mrs Singh","at your school","8:15am","my DBS certificate","which class I'll be working with","Education"],
+  buy:"You might buy resources for a class. Use the school's approved suppliers, and keep the receipt for the school's records.",
+  acct:"Schools use registers and learning platforms. Never share your login, and lock the screen before pupils can see it."},
+ general:{wr:["you can apply online through GOV.UK","it said you have to pay a fee","the documents you'll need to prove who you are"],
+  ai:"You use AI to explain a hard word in a reading task. Log what you asked, what it said and how you checked it.",
+  em:["Mr Evans","at the community centre","10am","my ID","who I should ask for when I arrive","Level 3"],
+  buy:"You might buy supplies for a college event. Ask before you spend, pay the approved way and keep the receipt.",
+  acct:"Your college account opens your email, files and grades. Never share your password, and sign out of shared computers."},
+ science:{wr:["tie back long hair and wear eye protection","it said to use the yellow flame for heating","what to do if someone gets burnt"],
+  ai:"You use AI to explain the method for an experiment. Log what it said, how you checked it against your lab's guidance and what you changed.",
+  em:["Dr Shah","in your lab","9am","my lab coat and goggles","whether I need any safety training first","Applied Science"],
+  buy:"You might order chemicals or lab equipment. Only approved staff can order chemicals, and every order must be recorded.",
+  acct:"Labs keep records of experiments and chemicals. Use your own login, so every record shows who did the work."}
+};
+Object.keys(SECTOR_L3_MORE).forEach(function(k){ var a=SECTOR_L3[k], b=SECTOR_L3_MORE[k]; Object.keys(b).forEach(function(f){ a[f]=b[f]; }); });
+/* A placement email for the learner's sector. */
+function sectorEmail(){
+  var e=s3().em;
+  return "<div class='email-card'><b>Subject:</b> Work experience on 12 March<br><br>Dear "+esc(e[0])+",<br><br>Thank you for offering me work experience "+esc(e[1])+" on 12 March. I'll arrive at "+esc(e[2])+" and bring "+esc(e[3])+".<br><br>Could you tell me "+esc(e[4])+"?<br><br>Kind regards,<br>Jordan Lee<br>Level 3 "+esc(e[5])+" student, City of Wolverhampton College</div>";
+}
+
+
 /* Sector clips for Level 3 Year 1. Same shape as SECTOR_CLIPS in narration.js. */
 var SECTOR_CLIPS_L3Y1 = {
- m1:{"In ":["sector-l3test-@"]},
+ m1:{"In ":["sector-l3test-@"],"Write up what you found":["sector-l3writeup-@"]},
+ m2:{"In ":["sector-l3ailog-@"]},
  m3:{"Your call: a claim in your sector":["sector-l3claim-@"]},
  m4:{"In ":["sector-l3project-@"]},
- m5:{"In ":["sector-l3audience-@"]}
+ m5:{"In ":["sector-l3audience-@"]},
+ m6:{"A good example":["sector-l3email-@"]},
+ m7:{"In ":["sector-l3buy-@"],"Your work accounts":["sector-l3acct-@"]}
 };
 
 var LAB_RELY={yes:"Use and check",no:"Keep it human",yesNote:"You can use AI for this, then check it.",noNote:"Keep this one human.",item:"Job"};
@@ -50,7 +142,7 @@ STAGE_CONTENT.l3y1 = {
   "set up and run a shared project space, with clear folders, the right access and a copy of the final work.",
   "make a piece of work for a real audience in your sector, test it with someone and check that everyone can use it.",
   "write professional emails to clients and employers, follow up politely and handle a difficult reply.",
-  "buy or book safely for a work task, check a supplier, keep the records and spot invoice scams."
+  "buy or book safely for a work task, spot invoice scams, and keep your work accounts and your time safe."
  ],
  keywords:{
   m1:[["Test case","A task you give a tool to see how well it does."],["Edge case","An unusual example that's more likely to trip a tool up."],["Human check","A person with the right knowledge checking the work before it's used."],["Accountable","Responsible for what happens, and expected to explain it."]],
@@ -160,7 +252,7 @@ R.m1=function(){
      one("Try the hard cases",para("Tools often do well on the usual case and slip on the unusual one.","Try a harder version: an unusual customer, a local rule or a recent change. That's where mistakes show.")),
      classifyScreen("Try it: use and check, or keep it human?","m1rely","Could you use AI for this job, as long as you check it?",rely,"m1",LAB_RELY),
      scenarioScreen("Your call: the made-up source","m1fake","You ask an AI tool to sum up the rules for a task at work. It gives a neat answer with two sources. One link goes to a page that doesn't exist. What do you do?",fake,"m1"),
-     one("Write up what you found","<div class='email-card'><b>Task:</b> list the steps for a fire drill in a small shop.<br><b>Tool:</b> Gemini, 3 February 2027.<br><b>Right:</b> raise the alarm, leave by the nearest exit, meet at the assembly point.<br><b>Wrong:</b> it said to collect your belongings first.<br><b>Missing:</b> who checks that everyone is out.<br><b>Verdict:</b> fine as a first draft. Someone who knows the site must check it.</div><p class='muted'>A short write-up like this helps you and your team decide what a tool is good for.</p>"),
+     one("Write up what you found","<div class='email-card'><b>Task:</b> "+esc(t.test.replace(/\.$/,""))+"<br><b>Tool:</b> Gemini, 3 February 2027.<br><b>Right:</b> "+esc(t.wr[0])+".<br><b>Wrong:</b> "+esc(t.wr[1])+".<br><b>Missing:</b> "+esc(t.wr[2])+".<br><b>Verdict:</b> fine as a first draft. Someone who knows the rules must check it.</div><p class='muted'>A short write-up like this helps you and your team decide what a tool is good for.</p>"),
      one("Who's accountable?",leadPic("assets/images/accountable.webp","A supervisor and a young trainee look over a printed report together at a desk.")+para("If AI helps with your work and something goes wrong, you're still responsible. At work, so is your employer.","That's why workplaces have rules about which tools you can use and what you must check.")),
      one("Keep real people out",para("Never put customer, patient or client details into a tool your employer hasn't approved.","When you test a tool, use made-up names and details."))])
   };
@@ -186,7 +278,8 @@ R.m2=function(){
    screens:[].concat(
     [catchUp("m2"),
      one("Why keep a record?",para("In a longer project, you might use AI many times over several weeks.","If your assessor asks how you made your work, a record lets you show them. It protects you.")),
-     one("What goes in an AI log",leadPic("assets/images/ai-log.webp","A student in a headscarf keeps a log on her laptop, with her notes and sticky notes beside her.")+"<div class='mock-sheet'><table><caption class='sr'>Two entries from an AI log</caption><tr><th>Date</th><th>Tool</th><th>What I asked</th><th>What I used</th><th>How I checked</th></tr><tr><td>3 Feb</td><td>Gemini</td><td>Ideas for survey questions</td><td>2 of 8 ideas, reworded</td><td>Tutor approved the survey</td></tr><tr><td>10 Feb</td><td>Copilot</td><td>Explain what a median is</td><td>Nothing copied. Used it to understand</td><td>Checked in my maths notes</td></tr></table></div><p class='muted'>Keep it in the same folder as the project.</p>")],
+     one("What goes in an AI log",leadPic("assets/images/ai-log.webp","A student in a headscarf keeps a log on her laptop, with her notes and sticky notes beside her.")+"<div class='mock-sheet stack'><table><caption class='sr'>Two entries from an AI log</caption><tr><th>Date</th><th>Tool</th><th>What I asked</th><th>What I used</th><th>How I checked</th></tr><tr><td data-label='Date'>3 Feb</td><td data-label='Tool'>Gemini</td><td data-label='What I asked'>Ideas for survey questions</td><td data-label='What I used'>2 of 8 ideas, reworded</td><td data-label='How I checked'>Tutor approved the survey</td></tr><tr><td data-label='Date'>10 Feb</td><td data-label='Tool'>Copilot</td><td data-label='What I asked'>Explain what a median is</td><td data-label='What I used'>Nothing copied. Used it to understand</td><td data-label='How I checked'>Checked in my maths notes</td></tr></table></div><p class='muted'>Keep it in the same folder as the project.</p>"),
+     one(secT("In "),sectorBox("<p>"+esc(s3().ai)+"</p>",true))],
     points("Evidence you can keep",[
      ["Screenshots","Of each chat, with the date showing."],
      ["Version history","Docs and Word save every version, so you can show how your work grew."],
@@ -228,7 +321,7 @@ R.m3=function(){
      ["Compared with what?","Was there a group that didn't get the treatment, for comparison?"],
      ["Does it say that?","Does the original really say what people say it says?"]]),
     [one("Together isn't the same as cause",leadPic("assets/images/ice-cream.webp","A sunny beach with a queue at an ice cream van on one side, and a man with sunburnt shoulders on the other.")+para("Ice cream sales and sunburn both go up in summer. Ice cream doesn't cause sunburn. Sunny weather causes both.","When two things happen together, look for another reason before you say one causes the other.")),
-     scenarioScreen("Your call: a claim in your sector","m3claim","You see this: '"+esc(t.claim)+"' To check it, you'd need "+esc(t.origin)+". What do you do first?",claim,"m3"),
+     scenarioScreen("Your call: a claim in your sector","m3claim","You see this: '"+esc(t.claim)+"' To check it, you'd need "+esc(t.origin)+". What's the best way to check it?",claim,"m3"),
      classifyScreen("Try it: good evidence or weak?","m3prove","Does this give good evidence that something works, or causes something?",prove,"m3",LAB_PROVE),
      one("Use AI carefully here",para("AI can help you find where a claim came from, but it can also invent a source.","Open every link, and check the original says what the AI says it does."))])
   };
@@ -291,7 +384,7 @@ R.m5=function(){
     [catchUp("m5"),
      one("Start with the brief",leadPic("assets/images/real-audience.webp","A student shows a leaflet to an older woman at a community centre. They smile as they look through it together.")+flowDiagram("Four questions","",[["Who is it for?","Think about their age, needs and what they already know."],["What should they do?","What must they know or do after seeing it?"],["Where will they see it?","On a phone, a wall, a screen or paper?"],["What does it need?","Size, length, colours and any house style."]])),
      one(secT("In "),sectorBox("<p>"+(state.sector==="general"?"You":"In your sector, you")+" might make "+esc(t.audience)+".</p>",true)),
-     one("Say it plainly","<div class='mock-pair'><div class='mock-doc bad'><h4>Hard to follow</h4><p>Patrons are advised that the facility will be inaccessible for the duration of essential maintenance works.</p></div><div class='mock-doc good'><h4>Plain English</h4><p>The gym is closed on Monday 3 March for repairs.</p></div></div>"),
+     one("Say it plainly","<div class='mock-pair'><div class='mock-doc bad'><h4>Hard to follow</h4><p>Patrons are advised that the facility will be inaccessible for the duration of essential maintenance works.</p></div><div class='mock-doc good'><h4>Plain English</h4><p>The gym is closed while we carry out repairs.</p></div></div>"),
      one("Accessibility basics","<ul class='check-visual'><li>Headings made with heading styles</li><li>Text big enough to read easily</li><li>Strong colour contrast</li><li>Alt text on pictures</li><li>Links that say where they go</li><li>Colour never the only way of showing meaning</li></ul>"),
      one("Check the contrast",leadPic("assets/images/contrast.webp","Two posters side by side. One is pale and hard to see, with a red cross. The other is bold and dark and stands out clearly, with a green tick.")+para("Light grey on white is hard to read. Use dark text on a light background.","Free contrast checkers tell you whether your colours are easy enough to read. Search for 'WebAIM contrast checker'.")),
      one("Test it with a real person",para("Before you finish, show it to someone like your audience. Watch them use it.","Where they hesitate is where it needs work.")),
@@ -320,7 +413,7 @@ R.m6=function(){
    screens:[].concat(
     [catchUp("m6"),
      one("Know who you're talking to",leadPic("assets/images/pro-email.webp","A young man in a smart shirt writes an email at a tidy desk, with an open notebook beside him.")+para("A message to a friend, a tutor and a client all sound different.","With clients and employers, be polite, clear and brief. Use their name, say why you're writing and say what happens next.")),
-     one("A good example","<div class='email-card'><b>Subject:</b> Work experience on 12 March<br><br>Dear Ms Ahmed,<br><br>Thank you for offering me a place on 12 March. I'll arrive at 9am as you asked, and I'll bring my ID.<br><br>Could you tell me who I should ask for at reception?<br><br>Kind regards,<br>Jordan Lee<br>Level 3 Business student, City of Wolverhampton College</div>")],
+     one("A good example",sectorEmail())],
     points("A good professional email",[
      ["Clear subject","Say what it's about, such as 'Work experience on 12 March'."],
      ["The right greeting","'Dear' and their name. 'Hello' if you already know them."],
@@ -360,10 +453,13 @@ R.m7=function(){
      ["Reviews","On other websites, not just their own."],
      ["Safe payment","Card or the company's account. Never a bank transfer to someone you can't check."],
      ["The terms","Check delivery times, returns and cancellation."]]),
-    [one("Keep the records",para("Save the order confirmation, the invoice and the receipt in the right folder, with clear names.","Businesses must keep financial records, usually for several years.")),
+    [one(secT("In "),sectorBox("<p>"+esc(s3().buy)+"</p>",true)),
+     one("Keep the records",para("Save the order confirmation, the invoice and the receipt in the right folder, with clear names.","Businesses must keep financial records, usually for several years.")),
      one("Bank details changed?",leadPic("assets/images/bank-scam.webp","An office worker makes a phone call while looking at an email about a bank, with a red warning sign beside it.")+para("A common scam on businesses is an email saying a supplier's bank details have changed. It can come from a real-looking address, or from the supplier's own account after it's been hacked.")+"<div class='tip'><p style='margin:0'>Always phone the supplier on a number you already have before you change any payment details.</p></div>"),
      scenarioScreen("Your call: new bank details","m7bank","An email from a supplier you use says their bank details have changed. It asks you to pay this month's invoice to the new account. What do you do?",bank,"m7"),
      classifyScreen("Try it: safe or not?","m7do","Should you do this? Tap your answer.",items,"m7"),
+     one("Your work accounts",para("Work systems record who did what, using your login. If someone else uses it, their mistakes are recorded as yours.")+sectorBox("<p>"+esc(s3().acct)+"</p>")),
+     one("Your time",para("Work messages can arrive at any time. Outside your hours, switch off work notifications unless you're on call.","Take your breaks, and tell your manager or placement supervisor if your workload is too much.")),
      one("If something upsets you",para("If someone threatens you, bullies you or sends you something harmful, don't reply and don't pass it on. Block them, report it in the app and tell your tutor or the college safeguarding team.")+"<div class='tip'><p style='margin:0'>If it's a sexual picture of someone under 18, don't save it or send it to anyone, even to show what happened. Tell the safeguarding team and they'll know what to do. If anyone is in danger now, call 999.</p></div>")])
   };
 };
@@ -378,7 +474,7 @@ STAGE_CONTENT.l3y1.summary=function(id,s){
   m4:["Keep a group project in one shared space from the start.","Use numbered folders and one naming pattern.","Give each person the access they need: edit, comment or view.","Tidy once a week, and keep a copy of the final version."],
   m5:["Start with the brief: who it's for, what they need and where they'll see it.","Use plain English, headings, good contrast and alt text.","Don't use colour alone to show meaning.","Test it with someone like your audience, then improve it."],
   m6:["With clients and employers, be polite, clear and brief.","Use a clear subject, the right greeting, one main point and a signature.","Follow up after two or three working days, politely.","Stay calm with a difficult message, check the facts and say what you'll do.","Write every message as if your manager might read it."],
-  m7:["When you buy for work, get permission and pay in an approved way.","Check a supplier is real: address, company number, reviews and safe payment.","Keep order confirmations, invoices and receipts, with clear names.","If a supplier's bank details change, phone them on a number you already have.","If something online upsets you, tell your tutor or the safeguarding team."]
+  m7:["When you buy for work, get permission and pay in an approved way.","Check a supplier is real: address, company number, reviews and safe payment.","Keep order confirmations, invoices and receipts, with clear names.","If a supplier's bank details change, phone them on a number you already have.","Use only your own login at work, and switch off work notifications outside your hours.","If something online upsets you, tell your tutor or the safeguarding team."]
  }[id]||[];
 };
 
@@ -411,7 +507,7 @@ STAGE_CONTENT.l3y1.quiz=[
   {mod:2,q:"A company paid for a study that praises its own product. What's this called?",options:["A conflict of interest","A small sample size","A secondary source"],answer:0,why:"They gain if you believe it (Module 3)."},
   {mod:3,q:"Why number your project folders, such as '01 Plan'?",options:["It keeps them in a clear order","It stops people deleting them by mistake","It makes them easier to search for"],answer:0,why:"Everyone knows where things go (Module 4)."},
   {mod:3,q:"Someone leaves your project group. What should you check?",options:["That their files have been moved into the right folders","The sharing settings","That they've saved a copy of their work"],answer:1,why:"People who leave shouldn't still have access (Module 4)."},
-  {mod:4,q:"Which is the best plain English version of 'Patrons are advised the facility will be inaccessible'?",options:["'The gym is closed on Monday.'","'Please note the gym will not be accessible.'","'Members are advised the gym is temporarily closed.'"],answer:0,why:"Short, clear words, and it says when (Module 5)."},
+  {mod:4,q:"Which is the best plain English version of 'Patrons are advised the facility will be inaccessible for essential maintenance'?",options:["'The gym is closed for repairs.'","'Please note the gym will not be accessible.'","'Members are advised the gym is temporarily closed.'"],answer:0,why:"Short, everyday words, and it adds nothing the original didn't say (Module 5)."},
   {mod:4,q:"What should a link say?",options:["'Click here to book'","Where it goes, such as 'Book your place'","The full web address, so people can see where it goes"],answer:1,why:"Screen reader users often hear links on their own, so the words must make sense alone (Module 5)."},
   {mod:5,q:"Which is the best greeting for an employer you haven't met?",options:["'Hi there'","'Dear Ms Ahmed'","'To whom it may concern'"],answer:1,why:"'Dear' and their name, if you know it (Module 6)."},
   {mod:5,q:"A client emails to complain. What do you do first?",options:["Reply straight away to apologise","Read it calmly and check what was agreed","Forward it to your manager to deal with"],answer:1,why:"Facts first, then a calm reply that says what you'll do (Module 6)."},
@@ -502,6 +598,16 @@ STAGE_CONTENT.l3y1.nextSteps={
   "I will check a company's address and number before I pay them."
  ]
 };
+/* The five areas learners rate themselves on, at the start of Module 1 and at the end. */
+STAGE_CONTENT.l3y1.selfAreas=[
+ "AI: I can test an AI tool and keep a record of how I use it",
+ "Checking: I can trace a claim back to its original source",
+ "Projects: I can set up and run a shared project space",
+ "Audiences: I can make work and write messages for clients and employers",
+ "Staying safe: I can buy for work safely and keep work accounts secure"
+];
+/* Level 3 learners read faster, so the minutes shown on each module are about 70% of the course default. */
+STAGE_CONTENT.l3y1.pace=0.7;
 STAGE_CONTENT.l3y1.activityNames={m1warm:"the warm-up",m1rely:"the 'use and check, or keep it human?' activity",m1fake:"the made-up source question",
  m2log:"the 'good record or not enough?' activity",m2asked:"the 'did you write this?' question",
  m3claim:"the claim question",m3prove:"the 'good evidence or weak?' activity",

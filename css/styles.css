@@ -609,3 +609,20 @@ body{font-size:18px}
 @media(max-width:560px){.summary-print .plan-row{grid-template-columns:1fr;gap:2px}}
 @media print{.prog-bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.summary-print .plan-row{break-inside:avoid;margin:4px 0}}
 .btn.waiting,.btn.waiting:hover{background:var(--line);color:var(--muted);cursor:default;box-shadow:none;transform:none;opacity:1}
+/* A set of points on one screen */
+.points{display:grid;gap:12px}
+.points .point{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:16px 18px}
+.points .point-k{display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:50%;background:var(--teal-d,#0f6b74);color:#fff;font-size:1rem;letter-spacing:0;margin:0}
+.points .point-h{margin:0 0 4px;font-size:1.08rem}
+.points .point-text{font-size:1.05rem}
+@media (prefers-color-scheme: dark){.points .point-k{color:#fff}}
+/* Text tables (such as the AI log): left-aligned, and on a phone each row becomes a card with labels. */
+.mock-sheet.stack table{max-width:none}
+.mock-sheet.stack td,.mock-sheet.stack td:last-child{text-align:left;vertical-align:top}
+@media (max-width:600px){
+  .mock-sheet.stack table,.mock-sheet.stack tbody,.mock-sheet.stack tr,.mock-sheet.stack td{display:block;width:100%}
+  .mock-sheet.stack tr:first-child{display:none}
+  .mock-sheet.stack tr{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;padding:6px 0;background:var(--card,#fff)}
+  .mock-sheet.stack td{border:0;padding:4px 14px;display:grid;grid-template-columns:7.5rem 1fr;gap:8px}
+  .mock-sheet.stack td::before{content:attr(data-label);font-weight:700;color:var(--muted)}
+}

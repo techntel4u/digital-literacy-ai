@@ -72,7 +72,7 @@ var Narr = (function(){
   }
   /* Feedback gets its own small button, and plays by itself when Read aloud is on. */
   /* Recordings play by themselves unless the learner has turned "Play automatically" off. The device's voice never starts by itself. */
-  function autoOn(){ return state.autoPlay !== false; }
+  function autoOn(){ return state.autoPlay === true; }
   function auto(src){ return autoOn() && recorded(src.clips && src.clips()); }
   function feedback(el, clips){
     var src = {els:function(){ return [el]; }, clips:function(){ return clips; }};

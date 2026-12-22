@@ -555,6 +555,14 @@ STAGE_CONTENT.l2.nextSteps={
   "I will check which apps can use my location, camera and microphone."
  ]
 };
+/* The five areas learners rate themselves on, at the start of Module 1 and at the end. */
+STAGE_CONTENT.l2.selfAreas=[
+ "AI: I can compare AI answers and reference any AI I use",
+ "Checking: I can weigh up sources that disagree",
+ "Files: I can work across Google and Microsoft and get help with problems",
+ "Creating and sharing: I can use spreadsheets and charts, and give useful feedback",
+ "Staying safe: I can protect my accounts and my money"
+];
 STAGE_CONTENT.l2.activityNames={m1warm:"the warm-up",m1two:"the two answers question",m1prompt:"the 'clear or needs more?' activity",m2brief:"the 'allowed or not?' activity",m2ref:"the reference question",m2friend:"the 'last year's essay' question",m2do:"the 'honest or not?' activity",
  m3ev:"the 'stronger or weaker?' activity",m3disp:"the sources question",m3do:"the 'good habit?' activity",m4cant:"the 'can't open it' question",m4do:"the 'good habit?' activity",m5avg:"the average question",m5chart:"the chart question",m5do:"the 'good idea?' activity",
  m6bcc:"the 30 employers question",m6group:"the group work question",m6do:"the 'would you do this?' activity",m7mum:"the new number question",m7sell:"the selling question",m7do:"the 'safe or not?' activity",

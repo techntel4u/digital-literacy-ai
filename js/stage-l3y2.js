@@ -510,6 +510,16 @@ STAGE_CONTENT.l3y2.nextSteps={
   "I will switch off work notifications when I'm not working."
  ]
 };
+/* The five areas learners rate themselves on, at the start of Module 1 and at the end. */
+STAGE_CONTENT.l3y2.selfAreas=[
+ "AI: I can judge whether an AI tool is fair, safe and worth using",
+ "Checking: I can judge the evidence behind a study or a chart",
+ "Projects: I can choose the right tools for a project",
+ "Presence: I can build a portfolio and a professional online presence",
+ "Next steps: I can manage my pay, my identity and my time at work"
+];
+/* Level 3 learners read faster, so the minutes shown on each module are about 70% of the course default. */
+STAGE_CONTENT.l3y2.pace=0.7;
 STAGE_CONTENT.l3y2.activityNames={m1warm:"the warm-up",m1suit:"the 'suitable or not?' activity",m1free:"the free note-taker question",
  m2good:"the 'good practice or a problem?' activity",m2viva:"the viva question",
  m3survey:"the survey question",m3strong:"the 'strong or weak evidence?' activity",
