@@ -2,11 +2,14 @@
 /* Course settings.
    googleClientId: the OAuth client ID (type "Web application") from Google Cloud Console,
                    with https://techntel4u.github.io added as an authorised JavaScript origin.
-   allowedDomain:  the college's Google Workspace domain for student accounts, without the @.
+   allowedDomain:  the college's Google Workspace domains, without the @. Separate several with commas.
+   signIn:         "test" means sign-in only appears when the address ends ?signin=test, so it can be tried
+                   before learners see it. Change it to "on" when it works.
    While googleClientId is empty, the course asks for the learner's name instead of signing in. */
 var COURSE_CONFIG = {
-  googleClientId: "",
-  allowedDomain: "",
+  googleClientId: "110867537581-3g7097qtvu5dudb68eo5ufnbpsr0892p.apps.googleusercontent.com",
+  allowedDomain: "students.wolvcoll.ac.uk, wolvcoll.ac.uk",
+  signIn: "test",
   /* Which apps students use: "google" (Google Drive and Docs) or "microsoft" (OneDrive and Word).
      Changing this one word updates the instructions in every practical task. */
   platform: "google",
