@@ -472,6 +472,44 @@ STAGE_CONTENT.l3y2.links=[
  [],
  [{title:"Check your Income Tax",src:"GOV.UK",url:"https://www.gov.uk/check-income-tax-current-year"},{title:"Money muling",src:"National Crime Agency",url:"https://nationalcrimeagency.gov.uk/what-we-do/crime-threats/fraud-and-economic-crime/money-muling"},{title:"Student Space",src:"Student Minds",url:"https://studentspace.org.uk/"}]
 ];
+/* "My next step": each module ends with one step the learner chooses to take from now on, or writes themselves. */
+STAGE_CONTENT.l3y2.nextSteps={
+ "m1": [
+  "I will ask who could be treated unfairly before I recommend an AI tool.",
+  "I will check where my data goes before I sign up to a new tool.",
+  "I will work out what a tool really costs before I choose it."
+ ],
+ "m2": [
+  "I will check the AI policy of every course or job I start.",
+  "I will be ready to explain every part of my work.",
+  "I will write a full AI statement for every long piece of work."
+ ],
+ "m3": [
+  "I will read the method before I trust a study.",
+  "I will look for who was left out of the evidence.",
+  "I will check that a chart compares like with like."
+ ],
+ "m4": [
+  "I will choose tools from what a project needs, not what's popular.",
+  "I will compare cost, access and data before I pick a tool.",
+  "I will check everyone in my group can open the tools we choose."
+ ],
+ "m5": [
+  "I will keep my best work, with permission, in a portfolio.",
+  "I will explain my process as well as the result.",
+  "I will ask permission before I use anyone's photo or name."
+ ],
+ "m6": [
+  "I will search my own name before I apply for jobs.",
+  "I will send an agenda and write up the actions for meetings I run.",
+  "I will keep one professional profile up to date."
+ ],
+ "m7": [
+  "I will check my tax code on my first payslip.",
+  "I will never let anyone use my bank account to move money.",
+  "I will switch off work notifications when I'm not working."
+ ]
+};
 STAGE_CONTENT.l3y2.activityNames={m1warm:"the warm-up",m1suit:"the 'suitable or not?' activity",m1free:"the free note-taker question",
  m2good:"the 'good practice or a problem?' activity",m2viva:"the viva question",
  m3survey:"the survey question",m3strong:"the 'strong or weak evidence?' activity",
@@ -479,4 +517,4 @@ STAGE_CONTENT.l3y2.activityNames={m1warm:"the warm-up",m1suit:"the 'suitable or 
  m5group:"the group project question",m5keep:"the 'include it or leave it out?' activity",
  m6post:"the old post question",m6chance:"the 'helps or harms?' activity",
  m7mule:"the easy money question",m7safe:"the 'safe or scam?' activity",
- qc:"the two 'check your learning' questions",task:"the 'Do it for real' task"};
+ qc:"the two 'check your learning' questions",task:"the 'My next step' choice"};

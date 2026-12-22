@@ -479,7 +479,45 @@ STAGE_CONTENT.l1.links=[
  [{title:"How to report a scam",src:"GOV.UK",url:"https://www.gov.uk/report-suspicious-emails-websites-phishing"},
   {title:"Passkeys: what you need to know",src:"National Cyber Security Centre",url:"https://www.ncsc.gov.uk/information/passkeys-what-you-need-to-know"}]
 ];
+/* "My next step": each module ends with one step the learner chooses to take from now on, or writes themselves. */
+STAGE_CONTENT.l1.nextSteps={
+ "m1": [
+  "I will check an AI answer before I use it.",
+  "I will only use AI tools the college allows.",
+  "I will tell my tutor if an AI answer looks wrong."
+ ],
+ "m2": [
+  "I will ask my tutor before I use AI in assessed work.",
+  "I will say when I've used AI, and keep my screenshots.",
+  "I will write my work in my own words."
+ ],
+ "m3": [
+  "I will stop and check before I share a post.",
+  "I will use Stop, Investigate, Find and Trace on surprising claims.",
+  "I will look for the same story on a source I trust."
+ ],
+ "m4": [
+  "I will give my files clear names and keep them in the cloud.",
+  "I will keep each subject's work in its own folder.",
+  "I will install updates when my device asks me to."
+ ],
+ "m5": [
+  "I will use headings and alt text in my documents.",
+  "I will make my links say where they go.",
+  "I will read my work again before I hand it in."
+ ],
+ "m6": [
+  "I will check who can open a file before I share it.",
+  "I will keep other people's details out of AI tools and posts.",
+  "I will think before I post, because employers search names online."
+ ],
+ "m7": [
+  "I will turn on a passkey or 2-step verification for my main accounts.",
+  "I will go to the real website or app and never use the link in a message.",
+  "I will have some time away from my screen every day."
+ ]
+};
 STAGE_CONTENT.l1.activityNames={m1warm:"the warm-up",m1ref:"the missing book question",m1uses:"the 'good use of AI?' activity",m2do:"the 'honest or not?' activity",m2plan:"the 'only the plan' question",
  m3src:"the 'which would you trust?' activity",m3claim:"the sector claim question",m4app:"the frozen app question",m4do:"the 'good habit?' activity",m5pic:"the photo question",m5sum:"the spreadsheet question",m5do:"the 'can everyone use it?' activity",
  m6chan:"the 'something private' question",m6link:"the shared link question",m6do:"the 'would you do this?' activity",m7bank:"the bank message question",m7buy:"the trainers question",m7do:"the 'safe or not?' activity",
- qc:"the two 'check your learning' questions",task:"the 'Do it for real' task"};
+ qc:"the two 'check your learning' questions",task:"the 'My next step' choice"};

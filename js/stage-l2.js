@@ -517,7 +517,45 @@ STAGE_CONTENT.l2.links=[
  [],
  [{title:"Have I Been Pwned",src:"haveibeenpwned.com",url:"https://haveibeenpwned.com/"},{title:"How to report a scam",src:"GOV.UK",url:"https://www.gov.uk/report-suspicious-emails-websites-phishing"}]
 ];
+/* "My next step": each module ends with one step the learner chooses to take from now on, or writes themselves. */
+STAGE_CONTENT.l2.nextSteps={
+ "m1": [
+  "I will check two sources before I trust an AI answer on something important.",
+  "I will give AI tools clear questions and check what comes back.",
+  "I will notice when an AI answer sounds sure but gives no source."
+ ],
+ "m2": [
+  "I will reference my sources, including any AI I use.",
+  "I will check what each brief says about AI before I start.",
+  "I will write my references as I go, not at the end."
+ ],
+ "m3": [
+  "I will look at who wrote something, when and what evidence they show.",
+  "I will check whether other sources agree before I decide.",
+  "I will say when I can't tell yet, instead of guessing."
+ ],
+ "m4": [
+  "I will send final versions as PDFs.",
+  "I will describe a problem clearly when I ask for help.",
+  "I will check my files open properly in both Word and Google Docs."
+ ],
+ "m5": [
+  "I will check my charts start at zero and have a clear title.",
+  "I will use functions like SUM and AVERAGE instead of working things out by hand.",
+  "I will sort and check my data before I make a chart."
+ ],
+ "m6": [
+  "I will give feedback that is specific and kind.",
+  "I will use BCC when I email lots of people who don't know each other.",
+  "I will reply to every comment on my work."
+ ],
+ "m7": [
+  "I will use a password manager and a different password for every account.",
+  "I will agree a safe word with my family for calls asking for money.",
+  "I will check which apps can use my location, camera and microphone."
+ ]
+};
 STAGE_CONTENT.l2.activityNames={m1warm:"the warm-up",m1two:"the two answers question",m1prompt:"the 'clear or needs more?' activity",m2brief:"the 'allowed or not?' activity",m2ref:"the reference question",m2friend:"the 'last year's essay' question",m2do:"the 'honest or not?' activity",
  m3ev:"the 'stronger or weaker?' activity",m3disp:"the sources question",m3do:"the 'good habit?' activity",m4cant:"the 'can't open it' question",m4do:"the 'good habit?' activity",m5avg:"the average question",m5chart:"the chart question",m5do:"the 'good idea?' activity",
  m6bcc:"the 30 employers question",m6group:"the group work question",m6do:"the 'would you do this?' activity",m7mum:"the new number question",m7sell:"the selling question",m7do:"the 'safe or not?' activity",
- qc:"the two 'check your learning' questions",task:"the 'Do it for real' task"};
+ qc:"the two 'check your learning' questions",task:"the 'My next step' choice"};

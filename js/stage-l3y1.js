@@ -464,6 +464,44 @@ STAGE_CONTENT.l3y1.links=[
  [],
  [{title:"Search the register of companies",src:"Companies House",url:"https://find-and-update.company-information.service.gov.uk/"},{title:"Report fraud",src:"Action Fraud",url:"https://www.actionfraud.police.uk/"}]
 ];
+/* "My next step": each module ends with one step the learner chooses to take from now on, or writes themselves. */
+STAGE_CONTENT.l3y1.nextSteps={
+ "m1": [
+  "I will test AI on real tasks before I rely on it.",
+  "I will keep real people's details out of AI tools.",
+  "I will check AI answers against an expert source in my sector."
+ ],
+ "m2": [
+  "I will keep an AI log for every project.",
+  "I will keep my drafts so I can show how my work grew.",
+  "I will take a screenshot of any AI chat I use for my work."
+ ],
+ "m3": [
+  "I will trace important claims back to where they started.",
+  "I will read the original source, not just the headline.",
+  "I will note what changed as a claim was passed on."
+ ],
+ "m4": [
+  "I will keep group projects in one shared space from the start.",
+  "I will give each person only the access they need.",
+  "I will agree a naming pattern for files with my group."
+ ],
+ "m5": [
+  "I will test my work with someone from its real audience.",
+  "I will check my colours, headings and alt text before I share my work.",
+  "I will write in plain English for the people who will use it."
+ ],
+ "m6": [
+  "I will write every work message as if my manager might read it.",
+  "I will ask someone to read important emails before I send them.",
+  "I will use a clear subject, one main point and a signature."
+ ],
+ "m7": [
+  "I will phone a supplier before I change any bank details.",
+  "I will keep receipts and records for anything I buy for work.",
+  "I will check a company's address and number before I pay them."
+ ]
+};
 STAGE_CONTENT.l3y1.activityNames={m1warm:"the warm-up",m1rely:"the 'use and check, or keep it human?' activity",m1fake:"the made-up source question",
  m2log:"the 'good record or not enough?' activity",m2asked:"the 'did you write this?' question",
  m3claim:"the claim question",m3prove:"the 'good evidence or weak?' activity",
@@ -471,7 +509,7 @@ STAGE_CONTENT.l3y1.activityNames={m1warm:"the warm-up",m1rely:"the 'use and chec
  m5feedback:"the feedback question",m5works:"the 'works for everyone?' activity",
  m6unhappy:"the unhappy client question",m6pro:"the 'professional or not yet?' activity",
  m7bank:"the bank details question",m7do:"the 'safe or not?' activity",
- qc:"the two 'check your learning' questions",task:"the 'Do it for real' task"};
+ qc:"the two 'check your learning' questions",task:"the 'My next step' choice"};
 
 /* Spread the right answers across first, second and third place, so guessing the middle one doesn't work. */
 (function(){
