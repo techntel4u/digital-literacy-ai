@@ -33,7 +33,7 @@ var SECTOR_CLIPS_L3Y2 = {
  m5:{"In ":["sector-l3y2folio-@"]}
 };
 
-var LAB_SUIT={yes:"Suitable",no:"Not yet",yesNote:"That one's suitable.",noNote:"That one's not suitable yet.",item:"Situation"};
+var LAB_SUIT={yes:"Suitable",no:"Not suitable",yesNote:"That one's suitable.",noNote:"That one's not suitable.",item:"Situation"};
 var LAB_GOOD={yes:"Good practice",no:"A problem",yesNote:"That's good practice.",noNote:"That's a problem.",item:"Example"};
 var LAB_REASON={yes:"Good reason",no:"Weak reason",yesNote:"That's a good reason.",noNote:"That's a weak reason.",item:"Reason"};
 var LAB_KEEP={yes:"Include it",no:"Leave it out",yesNote:"Include that one.",noNote:"Leave that one out.",item:"Item"};
@@ -147,17 +147,17 @@ R.m1=function(){
      one("Rate yourself","<p>Be honest. You'll do this again at the end to see what's changed.</p><div id='selfStartBox'></div>",
       {act:"selfStart", wire:function(){ wireSelfRating("selfStartBox","selfStart",refreshGate); }, gate:function(){ return selfComplete(state.selfStart); }}),
      catchUp("m1"),
-     one("More than one question",para("When you tested an AI tool, you asked one question: does it get things right?","Before a business relies on a tool, there are five."))],
+     one("More than one question",leadPic("assets/images/y2-five-questions.webp","A woman at a desk looks at an AI tool on her laptop, with five icons beside it: a tick, a balance, a padlock, a coin and a magnifying glass.")+para("When you tested an AI tool, you asked one question: does it get things right?","Before a business relies on a tool, there are five."))],
     points("Five questions",[
      ["Does it do the job?","Test it on real tasks, including the unusual ones."],
      ["Is it fair?","Could it treat some people worse than others, because of their age, sex, race, disability or where they're from?"],
      ["Where does the data go?","Is personal data stored safely, used to train the tool, or sent abroad?"],
      ["What does it really cost?","Add up the price, staff time, training and the time spent checking its work."],
      ["Who checks it?","Who looks at its work before it's used, and who is responsible if it goes wrong?"]]),
-    [one("Bias in, bias out",para("AI tools learn from past data. If past decisions were unfair, a tool can learn to be unfair too.","One large company stopped using a tool that sorted CVs after it learned to mark down applications from women. It had been trained on years of CVs, mostly from men.")),
+    [one("Bias in, bias out",leadPic("assets/images/y2-bias.webp","A set of scales weighs a tall pile of CVs against a short one, while a small robot looks on.")+para("AI tools learn from past data. If past decisions were unfair, a tool can learn to be unfair too.","One large company stopped using a tool that sorted CVs after it learned to mark down applications from women. It had been trained on years of CVs, mostly from men.")),
      one("Personal data and the law",para("Names, photos, recordings and health details are personal data. UK GDPR says organisations must use them fairly, keep them safe and only collect what they need.","Before using a tool with personal data, find out where it's stored, who can see it, and whether the tool learns from it.")),
      one("In "+s.label,sectorBox("<p>Think about "+esc(t.tool)+". Go through the five questions. Would you recommend it?</p>",true)),
-     classifyScreen("Try it: suitable or not yet?","m1suit","Is this a suitable way to use AI?",suit,"m1",LAB_SUIT),
+     classifyScreen("Try it: suitable or not?","m1suit","Is this a suitable way to use AI?",suit,"m1",LAB_SUIT),
      scenarioScreen("Your call: the free note-taker","m1free","Your manager wants to use a free AI app that records client meetings and writes the notes. You tried it, and the notes are accurate. What do you do?",free,"m1"),
      one("Make a recommendation","<div class='email-card'><b>Tool:</b> AI rota planner.<br><b>Does the job:</b> yes, rotas took 10 minutes instead of 2 hours in a test.<br><b>Fair:</b> check it doesn't always give the worst shifts to part-time staff.<br><b>Data:</b> it needs staff names and availability only. Stored in the UK.<br><b>Cost:</b> £3 a person a month, plus a morning's training.<br><b>Checks:</b> the manager approves every rota.<br><b>Recommendation:</b> try it for one month, then review.</div>"),
      one("Who's responsible?",para("Using AI doesn't hand over responsibility. The organisation that chooses a tool is responsible for what it does to customers, staff and the public.","That's why someone must always be named to check it."))])
@@ -184,14 +184,14 @@ R.m2=function(){
    screens:[].concat(
     [catchUp("m2"),
      one("Every place has its own rules",para("Universities, employers and even single modules can have different rules about AI. Some allow it for planning, some for editing, some not at all.","Find the policy before you start, not after you've finished.")),
-     one("Defend, don't just declare",para("A short statement such as 'I used AI for ideas' isn't enough at this level.","A full statement says which tool, what you asked, why, what you kept, what you rejected and how you checked it.")),
+     one("Defend, don't just declare",leadPic("assets/images/y2-viva.webp","A student talks a lecturer through his printed project across a table.")+para("A short statement such as 'I used AI for ideas' isn't enough at this level.","A full statement says which tool, what you asked, why, what you kept, what you rejected and how you checked it.")),
      one("A full AI statement","<div class='email-card'>'I used Copilot to suggest a structure for my literature review. I kept two of its five headings and wrote everything else myself. I asked it to summarise one article, but the summary missed the main finding, so I read the article in full instead. Every source in my reference list is one I read myself.'</div><p class='muted'>Notice how it shows judgement, not just use.</p>")],
     points("Referencing at university level",[
      ["Every borrowed idea","Cite it, whether you quote it, summarise it or put it in your own words."],
      ["Page numbers","Add the page number for every direct quote, for example (Patel, 2024, p. 12)."],
      ["Cited in","If you only read about an author in someone else's work, say so: (Smith, 2019, cited in Patel, 2024)."],
      ["One style","Use the style your course asks for, and use it the same way all the way through."]]),
-    [one("Paraphrasing tools",para("Apps that reword text don't make someone else's ideas yours. You still need to reference the source.","Many universities treat using them on others' work as breaking the rules.")),
+    [one("Paraphrasing tools",leadPic("assets/images/y2-referencing.webp","A student writes at a desk, with glowing lines linking her work to an open book.")+para("Apps that reword text don't make someone else's ideas yours. You still need to reference the source.","Many universities treat using them on others' work as breaking the rules.")),
      classifyScreen("Try it: good practice or a problem?","m2good","Is this good practice?",good,"m2",LAB_GOOD),
      scenarioScreen("Your call: the viva question","m2viva","In a viva, your assessor asks why you used AI in your project, and whether the work is really yours. What do you say?",viva,"m2"),
      one("If you're accused",para("Stay calm and ask what the concern is. Show your drafts, version history, notes and AI log.","You can usually ask for someone to support you, such as a student union adviser or a tutor."))])
@@ -223,11 +223,11 @@ R.m3=function(){
      ["Time period","Did they choose dates that make the result look bigger?"],
      ["Results not reported","Did they measure other things and only mention the ones that worked?"],
      ["The real numbers","Do they give percentages without the numbers behind them?"]]),
-    [one("Averages can hide things",para("In a team of ten, nine people earn £25,000 and the manager earns £250,000. The mean is £47,500, but nobody earns anything like that.","The median, the middle value, is £25,000. It tells you much more about a typical person.")),
+    [one("Averages can hide things",leadPic("assets/images/y2-average.webp","Ten people stand by a bar chart. Nine bars are short and the same height. One is enormously tall.")+para("In a team of ten, nine people earn £25,000 and the manager earns £250,000. The mean is £47,500, but nobody earns anything like that.","The median, the middle value, is £25,000. It tells you much more about a typical person.")),
      one("Risk can sound bigger",para("'Doubles your risk' sounds frightening. But if the risk goes from 1 in 10,000 to 2 in 10,000, it's still very small.","Always ask: doubles from what, to what?")),
      scenarioScreen("Your call: the survey","m3survey","A company's website says 90% of customers are happy. You find out they only asked people who had left an online review. You're writing a report. What do you do?",survey,"m3"),
      classifyScreen("Try it: strong or weak evidence?","m3strong","Is this strong evidence, or weak?",strong,"m3",LAB_PROVE),
-     one("Charts can choose what you see",para("A chart can be accurate and still mislead, by choosing the years, cutting the axis or showing totals when the population has grown.","Ask what the chart would look like with all the data."))])
+     one("Charts can choose what you see",leadPic("assets/images/y2-chart.webp","A man with a magnifying glass looks at a line chart where only one part of the line is lit up.")+para("A chart can be accurate and still mislead, by choosing the years, cutting the axis or showing totals when the population has grown.","Ask what the chart would look like with all the data."))])
   };
 };
 
@@ -250,7 +250,7 @@ R.m4=function(){
    intro:"Running a shared project space is a good start. Choosing the tools in the first place matters too, because the wrong choice can cost time, money or people's data.",
    screens:[].concat(
     [catchUp("m4"),
-     one("Start from the job, not the tool",flowDiagram("Four steps","",[["List the needs","Sharing files, talking, planning, making the final piece."],["Check what you have","College accounts may already cover most of it."],["Compare options","Against the needs, cost, access and data."],["Decide and explain","Write down what you chose, and why."]]))],
+     one("Start from the job, not the tool",leadPic("assets/images/y2-choose-tools.webp","Three students at a table compare two groups of app icons against a checklist.")+flowDiagram("Four steps","",[["List the needs","Sharing files, talking, planning, making the final piece."],["Check what you have","College accounts may already cover most of it."],["Compare options","Against the needs, cost, access and data."],["Decide and explain","Write down what you chose, and why."]]))],
     points("What to compare",[
      ["Does it do the job?","Against the needs you listed, not every feature it has."],
      ["Can everyone use it?","On the devices they have, with any accessibility needs."],
@@ -260,7 +260,7 @@ R.m4=function(){
     [one("An example comparison","<div class='mock-sheet'><table><caption class='sr'>Two sets of tools compared for a group video project</caption><tr><th>Need</th><th>Google Drive and Docs</th><th>WhatsApp and email</th></tr><tr><td>Share large files</td><td>Yes</td><td>No, files too big</td></tr><tr><td>Everyone can use</td><td>Yes, college accounts</td><td>Yes</td></tr><tr><td>Tutor can see progress</td><td>Yes, shared folder</td><td>No</td></tr><tr><td>Cost</td><td>Free with college account</td><td>Free</td></tr></table></div><p class='muted'>Decision: Google Drive and Docs, because it meets every need.</p>"),
      classifyScreen("Try it: good reason or weak?","m4reason","Is this a good reason to choose a tool?",reason,"m4",LAB_REASON),
      scenarioScreen("Your call: the new app","m4app","Halfway through a group project, one of your group wants everyone to move to a new free project app they've found. What do you do?",app,"m4"),
-     one("Explain your choice",para("At work, you'll often have to explain a choice to a manager or a client.","Keep it short: what the project needs, what you chose, why it's better than the other option, and any risk."))])
+     one("Explain your choice",leadPic("assets/images/y2-explain.webp","A young woman in a blazer explains a simple slide to a manager and a client on a video call.")+para("At work, you'll often have to explain a choice to a manager or a client.","Keep it short: what the project needs, what you chose, why it's better than the other option, and any risk."))])
   };
 };
 
@@ -290,9 +290,9 @@ R.m5=function(){
      ["The result","The finished work, shown clearly."],
      ["Your reflection","What worked, and what you'd change next time."]]),
     [one("In "+s.label,sectorBox("<p>A strong portfolio piece in your sector could be "+esc(t.folio)+".</p>",true)),
-     one("Show how you got there",para("Employers and universities want to see how you think, not just the finished piece.","A draft with notes on what you changed after feedback says more about you than a perfect final version alone.")),
+     one("Show how you got there",leadPic("assets/images/y2-process.webp","A student lays out his early sketches, a draft and the finished piece on a table, with arrows between them.")+para("Employers and universities want to see how you think, not just the finished piece.","A draft with notes on what you changed after feedback says more about you than a perfect final version alone.")),
      one("Permission and privacy",para("Before you include a photo of a person, get their permission, and write down that you have it.","Remove clients' names and details. Never include photos of children from a placement.")),
-     one("Make it easy to see",para("Put your portfolio in one place, with one link that works on a phone. A Google Site, a shared PDF or a professional profile all work.","Check the link in a private window, so you see what others will see.")),
+     one("Make it easy to see",leadPic("assets/images/y2-one-link.webp","A young woman in a headscarf holds up her phone showing her portfolio, which also shows on a laptop and a tablet.")+para("Put your portfolio in one place, with one link that works on a phone. A Google Site, a shared PDF or a professional profile all work.","Check the link in a private window, so you see what others will see.")),
      scenarioScreen("Your call: the group project","m5group","Your best piece of work was a group project. You did about half of it. Should it go in your portfolio?",group,"m5"),
      classifyScreen("Try it: include it or leave it out?","m5keep","Should this go in your portfolio?",keep,"m5",LAB_KEEP)])
   };
@@ -317,14 +317,14 @@ R.m6=function(){
    intro:"Writing professional emails is a good start. Running a meeting yourself, and knowing what an employer finds when they search your name, are the next steps into work.",
    screens:[].concat(
     [catchUp("m6"),
-     one("Before the meeting",para("Send an agenda: what the meeting is for, what it will cover and how long it will take. Add the link and any papers.","People come ready, and the meeting is shorter."))],
+     one("Before the meeting",leadPic("assets/images/y2-meeting.webp","A laptop shows a video call with four young people, next to a short checklist with ticks.")+para("Send an agenda: what the meeting is for, what it will cover and how long it will take. Add the link and any papers.","People come ready, and the meeting is shorter."))],
     points("Running the meeting",[
      ["Start on time","Say who's there and what you'll cover."],
      ["Keep to the agenda","Note new topics for another time."],
      ["Give everyone a turn","Ask quieter people directly. Use the chat too."],
      ["Recording","Only record if everyone agrees, and say where the recording will be kept."]]),
     [one("After the meeting","<div class='email-card'><b>Project meeting, 4 March: actions</b><br>Amira: finish the survey questions by Friday.<br>Josh: book the room for filming by Wednesday.<br>Me: send the draft to our tutor by Monday.<br>Next meeting: 11 March, 2pm.</div><p class='muted'>Send action points the same day, so everyone knows who's doing what.</p>"),
-     one("Search yourself",para("Most employers look you up online before an interview.","Search your full name in a private window. Check the first two pages, images and any old accounts.")),
+     one("Search yourself",leadPic("assets/images/y2-search-yourself.webp","A young man looks at search results about himself and moves an old photo into the bin.")+para("Most employers look you up online before an interview.","Search your full name in a private window. Check the first two pages, images and any old accounts.")),
      classifyScreen("Try it: helps or harms?","m6chance","Would this help or harm your chances with an employer?",chance,"m6",LAB_CHANCE),
      scenarioScreen("Your call: the old post","m6post","Searching your name, you find a public post you shared at 14, making fun of a group of people. What do you do?",post,"m6"),
      one("A professional profile",para("A simple profile, such as on LinkedIn, helps employers find you. Use a clear photo, a one-line headline, your course and your skills.","Keep it honest and up to date."))])
@@ -350,14 +350,14 @@ R.m7=function(){
    intro:"Buying safely for work is a good start. Moving into work or university brings a payslip or student loan, new accounts and new pressures, all at the same time.",
    screens:[].concat(
     [catchUp("m7"),
-     one("Your first payslip",para("Gross pay is what you earn before anything is taken off. Net pay is what you get.","Check your tax code. A code ending in 'W1', 'M1' or 'X' can mean emergency tax, and you may pay too much until it's sorted.")),
+     one("Your first payslip",leadPic("assets/images/y2-payslip.webp","A young woman reads her payslip at the kitchen table, with a calculator and her banking app.")+para("Gross pay is what you earn before anything is taken off. Net pay is what you get.","Check your tax code. A code ending in 'W1', 'M1' or 'X' can mean emergency tax, and you may pay too much until it's sorted.")),
      one("Student finance",para("You apply, and check your account, through GOV.UK. Scammers send emails and texts that look like Student Finance.","Never log in through a link in a message. Go to the website yourself."))],
     points("Protect your identity",[
      ["Strong, different passwords","With two-step verification on email and banking."],
      ["Don't post your documents","Never share photos of your passport, driving licence, offer letter or bank card."],
      ["Check your credit report","Free services let you see if anyone has borrowed in your name."],
      ["Renting","Never pay a deposit before you've seen the property and checked the landlord."]]),
-    [one("Money mules",para("Criminals sometimes offer young people money to let them use their bank account. They're moving stolen money.","It's a crime. You could lose your bank account, find it hard to get credit, or be prosecuted.")),
+    [one("Money mules",leadPic("assets/images/y2-mule.webp","A young person holds up a hand to say no to a message offering money, with a red warning sign beside it.")+para("Criminals sometimes offer young people money to let them use their bank account. They're moving stolen money.","It's a crime. You could lose your bank account, find it hard to get credit, or be prosecuted.")),
      scenarioScreen("Your call: easy money","m7mule","Someone you met online offers you £200 to let a payment go into your bank account and then send it on. They say it's to avoid fees. What do you do?",mule,"m7"),
      classifyScreen("Try it: safe or scam?","m7safe","Is this safe, or a scam?",safe,"m7",LAB_SAFE),
      one("Look after yourself",para("New jobs and courses can mean messages at all hours. Turn off work notifications when you're not working, and take proper breaks.","If you're struggling, talk to someone. Universities and employers have support services, and Student Space is free for students.")),
@@ -471,7 +471,7 @@ STAGE_CONTENT.l3y2.links=[
  [],
  [{title:"Check your Income Tax",src:"GOV.UK",url:"https://www.gov.uk/check-income-tax-current-year"},{title:"Money muling",src:"National Crime Agency",url:"https://nationalcrimeagency.gov.uk/what-we-do/crime-threats/fraud-and-economic-crime/money-muling"},{title:"Student Space",src:"Student Minds",url:"https://studentspace.org.uk/"}]
 ];
-STAGE_CONTENT.l3y2.activityNames={m1warm:"the warm-up",m1suit:"the 'suitable or not yet?' activity",m1free:"the free note-taker question",
+STAGE_CONTENT.l3y2.activityNames={m1warm:"the warm-up",m1suit:"the 'suitable or not?' activity",m1free:"the free note-taker question",
  m2good:"the 'good practice or a problem?' activity",m2viva:"the viva question",
  m3survey:"the survey question",m3strong:"the 'strong or weak evidence?' activity",
  m4app:"the new app question",m4reason:"the 'good reason or weak?' activity",
