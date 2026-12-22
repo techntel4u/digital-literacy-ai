@@ -140,7 +140,7 @@ R.m1=function(){
     [classifyScreen("Warm-up: true or false?","m1warm","Five quick questions. It is not a test.",warm,"m1",LAB_TF),
      one("Rate yourself","<p>Be honest. You will do this again at the end, to see what has changed.</p><div id='selfStartBox'></div>",
       {act:"selfStart", wire:function(){ wireSelfRating("selfStartBox","selfStart",refreshGate); }, gate:function(){ return selfComplete(state.selfStart); }}),
-     one("AI is all around you",leadPic("assets/images/entry-ai-around.webp","A young man on a bus looks at his phone. Small pictures around him show a map, a chat, a photo and suggested words.")+"<ul class='check-visual'><li>Your phone suggests the next word</li><li>A map app finds the quickest way</li><li>A chatbot answers questions</li><li>An app changes your photo</li></ul>"),
+     one("AI is all around you",leadPic("assets/images/entry-ai-around.webp","A young man with Down's syndrome sits on a bus and looks at his phone. Small pictures around him show a map, a chat, a photo and suggested words.")+"<ul class='check-visual'><li>Your phone suggests the next word</li><li>A map app finds the quickest way</li><li>A chatbot answers questions</li><li>An app changes your photo</li></ul>"),
      one("How a chatbot answers",flowDiagram("Three steps","",[["You ask","You type or say a question."],["It guesses","It guesses the best words to answer."],["It answers","It sounds sure, even when it is wrong."]])),
      one("AI can be wrong",leadPic("assets/images/entry-ai-wrong.webp","A woman in a headscarf frowns at a chatbot answer on her laptop. She holds a paper timetable that shows a different time.")+para("AI can make mistakes. It can give a wrong time, a wrong number or a wrong name.","It does not say 'I am not sure'. So you need to check."))],
     points("How to check",[
@@ -324,7 +324,7 @@ R.m7=function(){
   return {
    intro:"Some things must stay private. When you know what to keep private, and who to tell, you stay safe online.",
    screens:[
-    one("Keep it private",leadPic("assets/images/entry-private.webp","A young woman in a headscarf covers her phone screen with her hand as she types her password.")+"<ul class='check-visual'><li>Passwords and codes</li><li>Bank card numbers</li><li>Your home address</li><li>Photos of your passport or ID card</li></ul>"),
+    one("Keep it private",leadPic("assets/images/entry-private.webp","A young white woman with short red hair covers her phone screen with her hand as she types her password.")+"<ul class='check-visual'><li>Passwords and codes</li><li>Bank card numbers</li><li>Your home address</li><li>Photos of your passport or ID card</li></ul>"),
     one("A code is like a key",para("Sometimes a website sends a code to your phone. It is like a key to your account.","Never give this code to anyone. Banks and the college never ask for it.")),
     one("Is it a scam?",phoneMsg("Unknown number","Congratulations! You won £500. Send your bank details to get your money.")+"<ul class='check-visual warnlist'><li>You did not enter a competition</li><li>It asks for your bank details</li><li>It is too good to be true</li></ul>"),
     one("What to do","<ol class='big-list'><li>Do not reply.</li><li>Do not tap the link.</li><li>Forward a scam text to 7726. It is free.</li><li>Delete it, and tell someone you trust.</li></ol>"),
@@ -341,7 +341,6 @@ R.m7=function(){
 
 /* ================= END-OF-MODULE REVIEW ================= */
 STAGE_CONTENT.entry.summary=function(id,s){
- var e=SECTOR_ENTRY[s&&s.id]||SECTOR_ENTRY.business;
  return {
   m1:["AI is in many apps, like maps and chatbots.","AI can be wrong, even when it sounds sure.","Check the answer in another place, or ask a person.","You decide what to do."],
   m2:["Your college work must be your own, in your own words.","Ask your tutor before you use AI.","Do not use a translator to write your work for you.","If you used AI, say so."],
@@ -349,7 +348,7 @@ STAGE_CONTENT.entry.summary=function(id,s){
   m4:["Log in with your college email and password.","Keep your work in "+P().drive+".","Give files a good name: what it is, and the date.","Sign out of college computers."],
   m5:["Put a title at the top.","Use short sentences.","Read your work again and fix mistakes.","Use your own photos."],
   m6:["Use full words and sentences when you write to your tutor.","A good email has a subject, Hello, a short message and Thank you.","Check who the message is for before you send it.","Be kind in group chats."],
-  m7:["Keep passwords, codes and card numbers private.","Never give the code from your phone to anyone.","Forward scam texts to 7726.","Tell your tutor or the safeguarding team if something worries you.","At work, keep "+e.private+" private."]
+  m7:["Keep passwords, codes and card numbers private.","Never give the code from your phone to anyone.","Forward scam texts to 7726.","Tell your tutor or the safeguarding team if something worries you."]
  }[id]||[];
 };
 
