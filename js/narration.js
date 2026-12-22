@@ -395,6 +395,7 @@ var NARRATION_FILES = [
   "sector-l3y2tool-hospitality","sector-l3y2tool-science","sector-l3y2tool-sport","sector-l3y2tool-travel",
   "sector-l3y2tool-uniformed",
   /* Entry: start and finish, and Module 1 */
+  "m1-next-step","m2-next-step","m3-next-step","m4-next-step","m5-next-step","m6-next-step","m7-next-step","final-progress","final-top-three","l2-m1-next-step","l2-m2-next-step","l2-m3-next-step","l2-m4-next-step","l2-m5-next-step","l2-m6-next-step","l2-m7-next-step","l2-final-progress","l2-final-top-three","l3y1-m1-next-step","l3y1-m2-next-step","l3y1-m3-next-step","l3y1-m4-next-step","l3y1-m5-next-step","l3y1-m6-next-step","l3y1-m7-next-step","l3y1-final-progress","l3y1-final-top-three","l3y2-m1-next-step","l3y2-m2-next-step","l3y2-m3-next-step","l3y2-m4-next-step","l3y2-m5-next-step","l3y2-m6-next-step","l3y2-m7-next-step","l3y2-final-progress","l3y2-final-top-three",
   "entry-m1-next-step","entry-m2-next-step","entry-m3-next-step","entry-m4-next-step","entry-m5-next-step","entry-m6-next-step","entry-m7-next-step","entry-final-progress","entry-final-top-three",
   "entry-final-cert-not-ready","entry-final-cert-ready","entry-final-commitments","entry-final-fail",
   "entry-final-intro","entry-final-pass","entry-final-rate-again","entry-m1-ai-can-be-wrong",
