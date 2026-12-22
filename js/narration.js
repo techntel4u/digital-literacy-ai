@@ -201,6 +201,23 @@ var NARRATION_FILES = [
   "sector-l2tools-uniformed",
   /* Level 2: re-recorded so they suit learners who start at Level 2 */
   "l2-m1-intro","l2-m1-warm-05-why","l2-m2-a-fuller-ai-statement","l2-m2-intro","l2-m3-intro","l2-m5-intro","l2-m6-intro","l2-m7-intro",
+  /* Level 3, Year 1 batch 1: start, finish and Module 1 */
+  "l3y1-final-cert-not-ready","l3y1-final-cert-ready","l3y1-final-commitments","l3y1-final-fail",
+  "l3y1-final-intro","l3y1-final-pass","l3y1-final-rate-again","l3y1-m1-catch-up-from-level-2",
+  "l3y1-m1-check-1","l3y1-m1-check-1-why","l3y1-m1-check-2","l3y1-m1-check-2-why",
+  "l3y1-m1-complete","l3y1-m1-extra","l3y1-m1-facts","l3y1-m1-intro",
+  "l3y1-m1-keep-real-people-out","l3y1-m1-key-words","l3y1-m1-made-up","l3y1-m1-missing",
+  "l3y1-m1-out-of-date","l3y1-m1-rate-yourself","l3y1-m1-rely-01","l3y1-m1-rely-01-why",
+  "l3y1-m1-rely-02","l3y1-m1-rely-02-why","l3y1-m1-rely-03","l3y1-m1-rely-03-why",
+  "l3y1-m1-rely-04","l3y1-m1-rely-04-why","l3y1-m1-rely-05","l3y1-m1-rely-05-why",
+  "l3y1-m1-review","l3y1-m1-task","l3y1-m1-test-it-like-a-professional","l3y1-m1-test-it-like-a-professional-picture",
+  "l3y1-m1-try-it-use-and-check-or-keep-it-human","l3y1-m1-try-the-hard-cases","l3y1-m1-unfair","l3y1-m1-warm-01",
+  "l3y1-m1-warm-01-why","l3y1-m1-warm-02","l3y1-m1-warm-02-why","l3y1-m1-warm-03",
+  "l3y1-m1-warm-03-why","l3y1-m1-warm-04","l3y1-m1-warm-04-why","l3y1-m1-warm-05",
+  "l3y1-m1-warm-05-why","l3y1-m1-warm-up-true-or-false","l3y1-m1-whos-accountable","l3y1-m1-whos-accountable-picture",
+  "l3y1-m1-write-up-what-you-found","l3y1-m1-your-call-the-made-up-source","l3y1-m1-your-call-the-made-up-source-a-why","l3y1-m1-your-call-the-made-up-source-b-why",
+  "l3y1-m1-your-call-the-made-up-source-c-why","l3y1-start-intro","l3y1-start-pass","l3y1-start-recap",
+  "l3y1-start-retry"
 ];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
