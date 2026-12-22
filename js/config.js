@@ -16,7 +16,7 @@ var COURSE_CONFIG = {
   /* Link to the college's AI rules for students. While empty, learners are told to ask their tutor. */
   aiPolicyUrl: "https://sites.google.com/wolvcoll.ac.uk/artifical-intelligence-ai-hub/artifical-intelligence",
   /* Completion record and badge checking (see apps-script/README.md). */
-  credentialEndpoint: "https://script.google.com/a/macros/wolvcoll.ac.uk/s/AKfycbwIpQKB6k-YK4u-yj54L1ltAOk-62Tc1_rtNjWAoyDjzvOY-S7M-j2aKXBnfM6KmjLw/exec",
+  credentialEndpoint: "https://script.google.com/macros/s/AKfycbwIpQKB6k-YK4u-yj54L1ltAOk-62Tc1_rtNjWAoyDjzvOY-S7M-j2aKXBnfM6KmjLw/exec",
   linkedinOrgId: "",
   siteUrl: "https://techntel4u.github.io/digital-literacy-ai/"
 };
