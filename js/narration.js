@@ -393,7 +393,22 @@ var NARRATION_FILES = [
   "sector-l3y2tool-childcare","sector-l3y2tool-construction","sector-l3y2tool-creative","sector-l3y2tool-digital",
   "sector-l3y2tool-education","sector-l3y2tool-engineering","sector-l3y2tool-hairbeauty","sector-l3y2tool-health",
   "sector-l3y2tool-hospitality","sector-l3y2tool-science","sector-l3y2tool-sport","sector-l3y2tool-travel",
-  "sector-l3y2tool-uniformed"
+  "sector-l3y2tool-uniformed",
+  /* Entry: start and finish, and Module 1 */
+  "entry-final-cert-not-ready","entry-final-cert-ready","entry-final-commitments","entry-final-fail",
+  "entry-final-intro","entry-final-pass","entry-final-rate-again","entry-m1-ai-can-be-wrong",
+  "entry-m1-ai-can-be-wrong-picture","entry-m1-ai-is-all-around-you","entry-m1-ai-is-all-around-you-picture","entry-m1-ask-a-person",
+  "entry-m1-check-1","entry-m1-check-1-why","entry-m1-check-2","entry-m1-check-2-why",
+  "entry-m1-complete","entry-m1-do-01","entry-m1-do-01-why","entry-m1-do-02",
+  "entry-m1-do-02-why","entry-m1-do-03","entry-m1-do-03-why","entry-m1-do-04",
+  "entry-m1-do-04-why","entry-m1-do-05","entry-m1-do-05-why","entry-m1-extra",
+  "entry-m1-how-a-chatbot-answers","entry-m1-intro","entry-m1-key-words","entry-m1-look-again",
+  "entry-m1-rate-yourself","entry-m1-review","entry-m1-task","entry-m1-think",
+  "entry-m1-try-it-should-you-do-this","entry-m1-warm-01","entry-m1-warm-01-why","entry-m1-warm-02",
+  "entry-m1-warm-02-why","entry-m1-warm-03","entry-m1-warm-03-why","entry-m1-warm-04",
+  "entry-m1-warm-04-why","entry-m1-warm-05","entry-m1-warm-05-why","entry-m1-warm-up-true-or-false",
+  "entry-m1-you-decide","entry-m1-your-call-the-bus-time","entry-m1-your-call-the-bus-time-a-why","entry-m1-your-call-the-bus-time-b-why",
+  "entry-m1-your-call-the-bus-time-c-why"
 ];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
