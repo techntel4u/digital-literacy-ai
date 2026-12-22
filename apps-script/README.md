@@ -1,6 +1,6 @@
 # Switching on certificate checking
 
-Learners get a credential ID (for example `CWC-PP-7K3F9Q`) when they finish the course. It's printed on the
+Learners get a credential ID (for example `CWC-DL-7K3F9Q`) when they finish the course. It's printed on the
 certificate and the digital badge. To let employers check an ID, the course saves each completion to a Google Sheet,
 and `verify.html` asks the sheet whether an ID is genuine.
 
@@ -39,10 +39,12 @@ certificate. Marketing can find it in the Page's admin view (it's the number in 
 ## Managing records
 
 - Each completion adds one row to the first tab, including email and person code for tracking.
+  From Level 2 up, the row also shows the starting check: each attempt's score (for example "3/5, then 5/5"),
+  which modules opened with a catch-up screen, and how many recaps the learner did. "Skipped" means they had
+  already finished the stage before on the same account.
   The checking page never shows those.
 - For the Professionalism Programme, the last three columns show the CORE commitments the learner chose, each starting with
-  its CORE skill. If they change their choices and press "Save again", their row is updated.
-  The checking page never shows them.
+  its CORE skill. If they change their choices and press "Save again", their row is updated. Blank for this course.
 - After changing `Code.gs`, go to **Deploy > Manage deployments**, click the pencil, choose **New version**, then **Deploy**.
   This keeps the same Web app URL.
 - To withdraw a certificate, change its **Status** from `Valid` to `Revoked`.
