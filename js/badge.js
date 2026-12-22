@@ -18,6 +18,15 @@ var Badge = (function(){
   function site(){ return CFG.siteUrl || (location.origin + location.pathname.replace(/[^/]*$/, "")); }
   function verifyUrl(){ return site() + "verify.html?id=" + encodeURIComponent(state.credentialId); }
 
+  /* The starting check for the completion record: each attempt's score, the catch-ups shown and how many recaps. */
+  function startCheckSummary(){
+    var p = (typeof prevStage==="function") ? prevStage() : null, sc = state.startCheck;
+    if(!p) return {check:"Not needed (first stage)", catchUps:"", recaps:""};
+    if(!sc || !sc.history || !sc.history.length) return {check:"Skipped: finished "+p.label+" on this account", catchUps:"", recaps:""};
+    var names = (sc.weak||[]).map(function(mid){ var m = MODULES.filter(function(x){ return x.id===mid; })[0]; return m ? m.title : mid; });
+    return {check: sc.history.map(function(h){ return h.score+"/"+h.of; }).join(", then "),
+      catchUps: names.join("; ") || "None", recaps: String(sc.recaps||0)};
+  }
   /* Send the completion record once (only when an endpoint is set). */
   function send(){
     if(!CFG.credentialEndpoint || state.credentialSent || !state.credentialId) return;
@@ -25,7 +34,8 @@ var Badge = (function(){
     var body = JSON.stringify({
       action:"record", id:state.credentialId, name:state.name||"", email:state.email||"",
       personCode:state.personCode||"", sector:s.label||"", level:levelLabel(), completed:state.completedISO||"",
-      score:state.quizScore
+      score:state.quizScore, startCheck:startCheckSummary().check, catchUps:startCheckSummary().catchUps,
+      recaps:startCheckSummary().recaps
     });
     try{
       fetch(CFG.credentialEndpoint, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:body})

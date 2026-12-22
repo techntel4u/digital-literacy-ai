@@ -8,12 +8,13 @@
  *      It returns only the learner's name, course area, stage and completion date. Email and person code
  *      stay in the sheet. To withdraw a certificate, change its Status to "Revoked".
  */
-var HEADERS = ['Recorded at', 'Credential ID', 'Name', 'Email', 'Person code', 'Course area', 'Level', 'Completed on', 'Final check score', 'Status'];
+var HEADERS = ['Recorded at', 'Credential ID', 'Name', 'Email', 'Person code', 'Course area', 'Level', 'Completed on', 'Final check score', 'Status', 'Starting check', 'Catch-ups shown', 'Recaps'];
 var ID_PATTERN = /^CWC-DL-[A-Z2-9]{6}$/;
 
 function sheet_() {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];   // the first tab
   if (sh.getLastRow() === 0) sh.appendRow(HEADERS);
+  else if (sh.getLastColumn() < HEADERS.length) sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);   // add new columns to an older sheet
   return sh;
 }
 
@@ -50,7 +51,7 @@ function doPost(e) {
     if (findRow_(sh, id)) return json_({ ok: true, existing: true });
     sh.appendRow([
       new Date(), id, clean_(d.name), clean_(d.email), clean_(d.personCode, 30), clean_(d.sector), clean_(d.level),
-      clean_(d.completed, 10), Number(d.score) || '', 'Valid'
+      clean_(d.completed, 10), Number(d.score) || '', 'Valid', clean_(d.startCheck), clean_(d.catchUps, 300), clean_(d.recaps, 5)
     ]);
     return json_({ ok: true });
   } finally {

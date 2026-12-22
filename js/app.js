@@ -751,7 +751,7 @@ function showWelcome(){
   $("learnerName").value=state.name||"";
   $("personCode").value=state.personCode||"";
   if(GOOGLE_MODE) showSignedIn();
-  $("saveNote").textContent=COURSE_CONFIG.credentialEndpoint ? "Your progress is kept in this browser. When you finish, your name, email, person code, sector, stage, score and completion date are sent to the college's completions list." : "Your details and progress are kept in this browser. Your name goes on your certificate.";
+  $("saveNote").textContent=COURSE_CONFIG.credentialEndpoint ? "Your progress is kept in this browser. When you finish, your name, email, person code, sector, stage, scores and completion date are sent to the college's completions list." : "Your details and progress are kept in this browser. Your name goes on your certificate.";
   $("sectorGrid").innerHTML=SECTORS.map(function(s){
     return '<button type="button" class="sector" data-sector="'+s.id+'" aria-pressed="'+(state.sector===s.id)+'">'
       +'<span class="mono">'+s.mono+'</span><span><b>'+esc(s.label)+'</b><span>'+esc(s.sub)+'</span></span></button>';

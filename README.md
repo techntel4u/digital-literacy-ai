@@ -27,6 +27,8 @@ This is a college programme. It uses the DfE Essential digital skills standards 
 1. Read `tutor.html`. The top lists what tutors need to have ready, such as the college's AI rules and the safeguarding contact.
 2. If the AI rules are online, put the link in `aiPolicyUrl` in `js/config.js`.
 3. Check the JCQ guidance on AI at the start of each year and update Module 2 if it has changed.
+4. Switch on Google sign-in: create an OAuth client ID in Google Cloud Console (consent screen Internal, type Web application, authorised origin `https://techntel4u.github.io`). Put the Client ID and the students' email domain in `googleClientId` and `allowedDomain` in `js/config.js`. The same client ID can be used for the Professionalism Programme.
+5. Switch on the completion record: paste `apps-script/Code.gs` into the Google Sheet "Digital Literacy in the Age of AI completions" (Extensions, Apps Script), deploy it as a Web app (Execute as Me, access Anyone) and put the `/exec` address in `credentialEndpoint`. The steps are in `apps-script/README.md`.
 
 The tutor guide has all the answers in it. It isn't linked from the course, but anyone with the address can open it.
 

@@ -37,6 +37,9 @@ certificate. Marketing can find it in the Page's admin view (it's the number in 
 ## Managing records
 
 - Each completion adds one row to the first tab, including email and person code for tracking.
+  From Level 2 up, the row also shows the starting check: each attempt's score (for example "3/5, then 5/5"),
+  which modules opened with a catch-up screen, and how many recaps the learner did. "Skipped" means they had
+  already finished the stage before on the same account.
   The checking page never shows those.
 - To withdraw a certificate, change its **Status** from `Valid` to `Revoked`.
 - Learners who finished before checking was switched on are saved the next time they open their certificate.
