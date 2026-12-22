@@ -121,7 +121,7 @@ var Badge = (function(){
       + '<p>Download your digital badge to post on social media, or add your certificate to LinkedIn.'+(CFG.credentialEndpoint?' To show an employer it\'s genuine, open your check link while signed in to your college account.':'')+'</p>'
       + '<div class="share-grid"><img id="badgeImg" alt="Your digital badge" width="600" height="600">'
       + '<div class="share-actions">'
-      + '<p class="cred">Credential ID <b>'+esc(state.credentialId)+'</b></p>'
+      + '<p class="cred">Credential ID <b translate="no">'+esc(state.credentialId)+'</b></p>'
       + '<button type="button" class="btn amber" id="badgeDownload">Download my badge</button>'
       + '<button type="button" class="btn secondary" id="badgeShare" hidden>Share my badge</button>'
       + '<a class="btn linkedin" id="badgeLinkedIn" target="_blank" rel="noopener noreferrer" href="'+linkedInUrl()+'">Add to LinkedIn</a>'

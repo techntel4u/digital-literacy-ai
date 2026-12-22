@@ -129,7 +129,7 @@ function wireClassify(id, items, moduleId, labels){
   }
   function show(i){
     var it=items[i], v=picks(id)[i];
-    body.innerHTML='<p class="q-count">'+L.item+' '+(i+1)+' of '+items.length+'</p>'
+    body.innerHTML='<p class="q-count" data-n="'+(i+1)+'">'+L.item+' '+(i+1)+' of '+items.length+'</p>'
       +'<div class="q-bar"><span style="width:'+Math.round(i/items.length*100)+'%"></span></div>'
       +(it.kind?'<div class="mock-post"><b>'+esc(it.kind)+'</b><p class="statement">'+esc(it.text)+'</p></div>':'<p class="statement">'+esc(it.text)+'</p>')
       +'<div class="choice-row"><button type="button" class="choice big" data-val="pro"><span aria-hidden="true">✓ </span>'+esc(L.yes)+'</button>'
@@ -226,7 +226,7 @@ function introScreens(i){
 function quickCheckScreens(i){
   var id=MODULES[i].id, key="qc-"+id;
   return C().quickChecks[i].map(function(item,qi){
-    return {t:"Check your learning", act:"qc", html:'<p class="q-count">Question '+(qi+1)+' of 2</p><p class="q-text">'+esc(item.q)+'</p>'
+    return {t:"Check your learning", act:"qc", html:'<p class="q-count" data-n="'+(qi+1)+'">Question '+(qi+1)+' of 2</p><p class="q-text">'+esc(item.q)+'</p>'
       +'<div class="options" id="qcBox">'+item.options.map(function(o,oi){
         return '<button type="button" class="option" data-opt="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>'; }).join("")
       +'</div><div class="feedback" role="status" id="qcFb"></div>',
@@ -339,7 +339,7 @@ function renderScreen(){
   if(window.Narr) Narr.stop();
   var html='<div class="screen-top"><span>'+(sc.start?"Before Module 1":(i<7?("Module "+(i+1)+" of 7"):"Final check"))+'</span><span>'+(k+1)+' / '+n+'</span></div>'
     +'<div class="q-bar thin"><span style="width:'+Math.round((k+1)/n*100)+'%"></span></div>'
-    +'<h2 id="screenTitle" tabindex="-1">'+esc(sc.t)+'</h2>'
+    +'<h2 id="screenTitle" tabindex="-1" data-t="'+esc(sc.t)+'">'+esc(sc.t)+'</h2>'
     +'<div class="screen-body">'+sc.html+'</div>'
     +'<div class="mod-nav">'
     +((k>0||i>0)?'<button type="button" class="btn secondary" id="backBtn">← Back</button>':'<span></span>')
@@ -493,7 +493,7 @@ function renderStartCheck(){
   var s=state.startCheck, area=$("startArea"), n=Object.keys(s.answers).length;
   if(s.score===null && n<s.items.length){
     var item=startItem(n);
-    area.innerHTML='<p class="q-count">Question '+(n+1)+' of '+s.items.length+'</p>'
+    area.innerHTML='<p class="q-count" data-n="'+(n+1)+'">Question '+(n+1)+' of '+s.items.length+'</p>'
       +'<div class="q-bar"><span style="width:'+Math.round(n/s.items.length*100)+'%"></span></div>'
       +'<p class="q-text">'+esc(item.q)+'</p><div class="options">'
       +item.options.map(function(o,oi){ return '<button type="button" class="option" data-start="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>'; }).join("")+'</div>';
@@ -540,7 +540,7 @@ function renderQuiz(){
   var Q=currentQuiz(), area=$("quizArea"), n=Object.keys(state.quizAnswers).length;
   if(n<Q.length){
     var qi=n, item=Q[qi];
-    area.innerHTML='<p class="q-count">Question '+(qi+1)+' of '+Q.length+' <span class="muted">· from Module '+(item.mod+1)+'</span></p>'
+    area.innerHTML='<p class="q-count" data-n="'+(qi+1)+'">Question '+(qi+1)+' of '+Q.length+' <span class="muted">· from Module '+(item.mod+1)+'</span></p>'
       +'<div class="q-bar"><span style="width:'+Math.round(qi/Q.length*100)+'%"></span></div>'
       +'<p class="q-text">'+esc(item.q)+'</p><div class="options">'
       +item.options.map(function(o,oi){return '<button type="button" class="option" data-quiz="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>';}).join("")
@@ -838,3 +838,23 @@ function init(){
   showWelcome();
 }
 if($("welcome")) init();
+
+/* ================= READ THIS IN YOUR LANGUAGE =================
+   Learners use the browser's own translate. Narration stays in English. */
+function langSteps(){
+  var ua=navigator.userAgent||"", ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  var android=/Android/.test(ua), edge=/Edg\//.test(ua), firefox=/Firefox|FxiOS/.test(ua), safari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|FxiOS/.test(ua);
+  if(ios&&safari) return ["Tap <b>aA</b> or the page menu next to the web address.","Tap <b>Translate to…</b> and choose your language."];
+  if(ios) return ["Tap the menu (<b>⋯</b>).","Tap <b>Translate</b>, then choose your language."];
+  if(android) return ["Tap the menu (<b>⋮</b>) at the top.","Tap <b>Translate</b>. Then tap <b>⋮</b> next to the languages to choose yours."];
+  if(edge) return ["Right-click on the page.","Choose <b>Translate to</b> and pick your language."];
+  if(firefox) return ["Click the translate button (<b>文A</b>) next to the web address.","Choose your language and click <b>Translate</b>."];
+  if(safari) return ["Click the translate button next to the web address, or open the <b>View</b> menu.","Choose <b>Translate to…</b> and pick your language."];
+  return ["Right-click on the page.","Choose <b>Translate to</b>, then pick your language. On a Chromebook, tap with two fingers to right-click."];
+}
+function openLangHelp(){
+  var d=$("langHelp"); if(!d) return;
+  $("langSteps").innerHTML=langSteps().map(function(x){ return "<li>"+x+"</li>"; }).join("");
+  if(d.showModal) d.showModal(); else d.setAttribute("open","");
+}
+document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-lang-help]"); if(b) openLangHelp(); });

@@ -90,8 +90,8 @@ var Narr = (function(){
       current = {els:function(){ return [title, document.querySelector(".screen-body")]; }, clips:function(){
         var c = screenClips(modId, sc), n;
         var act = document.querySelector("[data-activity]"), q = document.querySelector(".act-body .q-count");
-        if(act && q && (n=/ (\d+) of/.exec(q.textContent))) c = c.concat(pre()+itemClip(act.getAttribute("data-activity"), n[1]-1));
-        if(sc.t==="Final check"){ q = document.querySelector("#quizArea .q-count"); n = q && /Question (\d+)/.exec(q.textContent); c = n ? [pre()+"final-"+"ab"[(state.quizForm||0)%2]+"-"+two(n[1])] : [pre()+(state.quizScore>=PASS_MARK?"final-pass":"final-fail")]; }
+        if(act && q && (n=q.getAttribute("data-n"))) c = c.concat(pre()+itemClip(act.getAttribute("data-activity"), n-1));
+        if(sc.t==="Final check"){ q = document.querySelector("#quizArea .q-count"); n = q && q.getAttribute("data-n"); c = n ? [pre()+"final-"+"ab"[(state.quizForm||0)%2]+"-"+two(n)] : [pre()+(state.quizScore>=PASS_MARK?"final-pass":"final-fail")]; }
         return c;
       }};
       screenBtn = bar(title, current, {toggle:true});
@@ -107,7 +107,7 @@ var Narr = (function(){
       feedback(el, [first, pre()+itemClip(id,i)+"-why"]);
     },
     scenarioFeedback: function(id, i, best, el){
-      var base = id.slice(0,2)+"-"+slug(document.getElementById("screenTitle").textContent);
+      var base = id.slice(0,2)+"-"+slug(document.getElementById("screenTitle").getAttribute("data-t"));
       feedback(el, [best?"common-good-choice":"common-not-best", pre()+base+"-"+"abc"[i]+"-why"].concat(best?[]:["common-try-another"]));
     },
     clipFeedback: feedback,
