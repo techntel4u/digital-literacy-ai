@@ -300,7 +300,24 @@ var NARRATION_FILES = [
   "l3y1-m7-intro","l3y1-m7-task","sector-l3claim-business","sector-l3claim-childcare",
   "sector-l3claim-construction","sector-l3claim-creative","sector-l3claim-digital","sector-l3claim-education",
   "sector-l3claim-engineering","sector-l3claim-hairbeauty","sector-l3claim-health","sector-l3claim-hospitality",
-  "sector-l3claim-science","sector-l3claim-sport","sector-l3claim-travel","sector-l3claim-uniformed"
+  "sector-l3claim-science","sector-l3claim-sport","sector-l3claim-travel","sector-l3claim-uniformed",
+  /* Level 3 Year 2: start and finish, and Module 1 */
+  "l3y2-final-cert-not-ready","l3y2-final-cert-ready","l3y2-final-commitments","l3y2-final-fail",
+  "l3y2-final-intro","l3y2-final-pass","l3y2-final-rate-again","l3y2-m1-bias-in-bias-out",
+  "l3y2-m1-bias-in-bias-out-picture","l3y2-m1-catch-up-from-level-3-year-1","l3y2-m1-check-1","l3y2-m1-check-1-why",
+  "l3y2-m1-check-2","l3y2-m1-check-2-why","l3y2-m1-complete","l3y2-m1-does-it-do-the-job",
+  "l3y2-m1-extra","l3y2-m1-intro","l3y2-m1-is-it-fair","l3y2-m1-key-words",
+  "l3y2-m1-make-a-recommendation","l3y2-m1-more-than-one-question","l3y2-m1-more-than-one-question-picture","l3y2-m1-personal-data-and-the-law",
+  "l3y2-m1-rate-yourself","l3y2-m1-review","l3y2-m1-suit-01","l3y2-m1-suit-01-why",
+  "l3y2-m1-suit-02","l3y2-m1-suit-02-why","l3y2-m1-suit-03","l3y2-m1-suit-03-why",
+  "l3y2-m1-suit-04","l3y2-m1-suit-04-why","l3y2-m1-suit-05","l3y2-m1-suit-05-why",
+  "l3y2-m1-task","l3y2-m1-try-it-suitable-or-not","l3y2-m1-warm-01","l3y2-m1-warm-01-why",
+  "l3y2-m1-warm-02","l3y2-m1-warm-02-why","l3y2-m1-warm-03","l3y2-m1-warm-03-why",
+  "l3y2-m1-warm-04","l3y2-m1-warm-04-why","l3y2-m1-warm-05","l3y2-m1-warm-05-why",
+  "l3y2-m1-warm-up-true-or-false","l3y2-m1-what-does-it-really-cost","l3y2-m1-where-does-the-data-go","l3y2-m1-who-checks-it",
+  "l3y2-m1-whos-responsible","l3y2-m1-your-call-the-free-note-taker","l3y2-m1-your-call-the-free-note-taker-a-why","l3y2-m1-your-call-the-free-note-taker-b-why",
+  "l3y2-m1-your-call-the-free-note-taker-c-why","l3y2-start-intro","l3y2-start-pass","l3y2-start-recap",
+  "l3y2-start-retry"
 ];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
