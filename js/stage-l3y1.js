@@ -148,7 +148,7 @@ R.m1=function(){
      one("Rate yourself","<p>Be honest. You'll do this again at the end to see what's changed.</p><div id='selfStartBox'></div>",
       {act:"selfStart", wire:function(){ wireSelfRating("selfStartBox","selfStart",refreshGate); }, gate:function(){ return selfComplete(state.selfStart); }}),
      catchUp("m1"),
-     one("Test it like a professional",flowDiagram("Four steps","",[["Pick a real task","Use something you'd really do on placement or at work."],["Ask it","Give the tool the task, with made-up details."],["Check it","Compare the answer with an expert source."],["Record it","Note what was right, wrong and missing."]]))],
+     one("Test it like a professional",leadPic("assets/images/test-ai-tool.webp","A student in a college workshop checks an answer on his laptop against a printed guidance booklet, making notes as he goes.")+flowDiagram("Four steps","",[["Pick a real task","Use something you'd really do on placement or at work."],["Ask it","Give the tool the task, with made-up details."],["Check it","Compare the answer with an expert source."],["Record it","Note what was right, wrong and missing."]]))],
     points("What to look for",[
      ["Facts","Is every fact right? Check names, numbers, dates and rules."],
      ["Missing","What has it left out that matters?"],
@@ -160,7 +160,7 @@ R.m1=function(){
      classifyScreen("Try it: use and check, or keep it human?","m1rely","Could you use AI for this job, as long as you check it?",rely,"m1",LAB_RELY),
      scenarioScreen("Your call: the made-up source","m1fake","You ask an AI tool to sum up the rules for a task at work. It gives a neat answer with two sources. One link goes to a page that doesn't exist. What do you do?",fake,"m1"),
      one("Write up what you found","<div class='email-card'><b>Task:</b> list the steps for a fire drill in a small shop.<br><b>Tool:</b> Gemini, 3 February 2027.<br><b>Right:</b> raise the alarm, leave by the nearest exit, meet at the assembly point.<br><b>Wrong:</b> it said to collect your belongings first.<br><b>Missing:</b> who checks that everyone is out.<br><b>Verdict:</b> fine as a first draft. Someone who knows the site must check it.</div><p class='muted'>A short write-up like this helps you and your team decide what a tool is good for.</p>"),
-     one("Who's accountable?",para("If AI helps with your work and something goes wrong, you're still responsible. At work, so is your employer.","That's why workplaces have rules about which tools you can use and what you must check.")),
+     one("Who's accountable?",leadPic("assets/images/accountable.webp","A supervisor and a young trainee look over a printed report together at a desk.")+para("If AI helps with your work and something goes wrong, you're still responsible. At work, so is your employer.","That's why workplaces have rules about which tools you can use and what you must check.")),
      one("Keep real people out",para("Never put customer, patient or client details into a tool your employer hasn't approved.","When you test a tool, use made-up names and details."))])
   };
 };
@@ -185,7 +185,7 @@ R.m2=function(){
    screens:[].concat(
     [catchUp("m2"),
      one("Why keep a record?",para("In a longer project, you might use AI many times over several weeks.","If your assessor asks how you made your work, a record lets you show them. It protects you.")),
-     one("What goes in an AI log","<div class='mock-sheet'><table><caption class='sr'>Two entries from an AI log</caption><tr><th>Date</th><th>Tool</th><th>What I asked</th><th>What I used</th><th>How I checked</th></tr><tr><td>3 Feb</td><td>Gemini</td><td>Ideas for survey questions</td><td>2 of 8 ideas, reworded</td><td>Tutor approved the survey</td></tr><tr><td>10 Feb</td><td>Copilot</td><td>Explain what a median is</td><td>Nothing copied. Used it to understand</td><td>Checked in my maths notes</td></tr></table></div><p class='muted'>Keep it in the same folder as the project.</p>")],
+     one("What goes in an AI log",leadPic("assets/images/ai-log.webp","A student in a headscarf keeps a log on her laptop, with her notes and sticky notes beside her.")+"<div class='mock-sheet'><table><caption class='sr'>Two entries from an AI log</caption><tr><th>Date</th><th>Tool</th><th>What I asked</th><th>What I used</th><th>How I checked</th></tr><tr><td>3 Feb</td><td>Gemini</td><td>Ideas for survey questions</td><td>2 of 8 ideas, reworded</td><td>Tutor approved the survey</td></tr><tr><td>10 Feb</td><td>Copilot</td><td>Explain what a median is</td><td>Nothing copied. Used it to understand</td><td>Checked in my maths notes</td></tr></table></div><p class='muted'>Keep it in the same folder as the project.</p>")],
     points("Evidence you can keep",[
      ["Screenshots","Of each chat, with the date showing."],
      ["Version history","Docs and Word save every version, so you can show how your work grew."],
@@ -193,7 +193,7 @@ R.m2=function(){
      ["References","Your reference list, including any AI chats you used."]]),
     [classifyScreen("Try it: good record or not enough?","m2log","Would this be a good record of your AI use?",log,"m2",LAB_LOG),
      scenarioScreen("Your call: 'Did you write this?'","m2asked","Your assessor says part of your project reads as if AI wrote it, and asks you to explain. You did write it yourself. What do you do?",asked,"m2"),
-     one("AI detectors get it wrong",para("Tools that claim to spot AI writing often make mistakes, both ways. They can flag work a person wrote, and miss work AI wrote.","That's why your own evidence matters more than any detector.")),
+     one("AI detectors get it wrong",leadPic("assets/images/detector.webp","A worried student looks at a red warning on her screen. A tall stack of her own drafts and notebooks sits beside the keyboard.")+para("Tools that claim to spot AI writing often make mistakes, both ways. They can flag work a person wrote, and miss work AI wrote.","That's why your own evidence matters more than any detector.")),
      one("At work too",para("Many employers ask staff to record when AI helped with a report or a client document, and who checked it.","It's the same habit, so it's worth building now.")),
      one("If you've broken the rules",para("If you realise you used AI in a way the brief didn't allow, tell your tutor straight away.","Owning up early is treated far better than being found out later."))])
   };
@@ -219,14 +219,14 @@ R.m3=function(){
    intro:"Weighing up sources that disagree is a good start. Here you'll go further: take a claim from your sector and trace it all the way back to where it started.",
    screens:[].concat(
     [catchUp("m3"),
-     one("Follow the trail",flowDiagram("Four steps","",[["Find the claim","Note exactly what it says, and where you saw it."],["Find who they cite","Look for a link, a name or a report."],["Keep going back","Each source should point to the one before."],["Read the original","See what it really says."]])),
+     one("Follow the trail",leadPic("assets/images/claim-trail.webp","A student with a magnifying glass follows a trail of screens, from a post on a phone back to a full report.")+flowDiagram("Four steps","",[["Find the claim","Note exactly what it says, and where you saw it."],["Find who they cite","Look for a link, a name or a report."],["Keep going back","Each source should point to the one before."],["Read the original","See what it really says."]])),
      one("What gets lost on the way",para("By the time a claim reaches social media, it has often changed. 'May reduce' becomes 'cures'. A small study becomes 'science proves'.","Reading the original shows you what was really found."))],
     points("Questions for the original",[
      ["Who did it?","And who paid for it? Do they gain if you believe it?"],
      ["How many?","A study of 20 people tells you much less than one of 20,000."],
      ["Compared with what?","Was there a group that didn't get the treatment, for comparison?"],
      ["Does it say that?","Does the original really say what people say it says?"]]),
-    [one("Together isn't the same as cause",para("Ice cream sales and sunburn both go up in summer. Ice cream doesn't cause sunburn. Sunny weather causes both.","When two things happen together, look for another reason before you say one causes the other.")),
+    [one("Together isn't the same as cause",leadPic("assets/images/ice-cream.webp","A sunny beach with a queue at an ice cream van on one side, and a man with sunburnt shoulders on the other.")+para("Ice cream sales and sunburn both go up in summer. Ice cream doesn't cause sunburn. Sunny weather causes both.","When two things happen together, look for another reason before you say one causes the other.")),
      scenarioScreen("Your call: a claim in your sector","m3claim","You see this: '"+esc(t.claim)+"' To check it, you'd need "+esc(t.origin)+". What do you do first?",claim,"m3"),
      classifyScreen("Try it: good evidence or weak?","m3prove","Does this give good evidence that something works, or causes something?",prove,"m3",LAB_PROVE),
      one("Use AI carefully here",para("AI can help you find where a claim came from, but it can also invent a source.","Open every link, and check the original says what the AI says it does."))])
@@ -255,7 +255,7 @@ R.m4=function(){
     [catchUp("m4"),
      one("One place for everything",para("Group projects go wrong when files are spread across emails, chats and different people's drives.","Set up one shared space at the start, and agree that everything goes there.")),
      one("Google or Microsoft?",para("In Google, use a shared drive or a shared folder in Drive. In Microsoft, use the Files tab in a Team, or a shared folder in OneDrive.","The habits are the same in both.")),
-     one("A folder structure that works",fileList("Project folder",["01 Plan","02 Research","03 Drafts","04 Final","05 Records"],"good")+"<p class='point-text'>Numbers keep the folders in order, so everyone knows where things go.</p>"),
+     one("A folder structure that works",leadPic("assets/images/project-folders.webp","Four students sit round a table looking at a laptop that shows a neat column of numbered folders.")+fileList("Project folder",["01 Plan","02 Research","03 Drafts","04 Final","05 Records"],"good")+"<p class='point-text'>Numbers keep the folders in order, so everyone knows where things go.</p>"),
      one("In "+s.label,sectorBox("<p>A project in your sector could be "+esc(t.project)+".</p>",true))],
     points("Set it up",[
      ["Who owns it","A shared drive, or a folder owned by your course, so it doesn't vanish if one person leaves."],
@@ -263,7 +263,7 @@ R.m4=function(){
      ["Naming","Agree one pattern, such as subject, task, date and initials."],
      ["At the end","Save the final versions as PDFs and keep a copy before the project closes."]]),
     [scenarioScreen("Your call: the missing file","m4missing","The day before the deadline, the final draft is missing. One of your group saved it in their own Drive, and they're off sick. What would have stopped this?",missing,"m4"),
-     one("Keep it running",para("Once a week, spend five minutes tidying. Move old drafts into the right folder, delete copies nobody needs and check who has access.")),
+     one("Keep it running",leadPic("assets/images/tidy-folders.webp","A student moves old files into an archive box on her screen. A calendar on the wall has the weeks ticked off.")+para("Once a week, spend five minutes tidying. Move old drafts into the right folder, delete copies nobody needs and check who has access.")),
      classifyScreen("Try it: good practice?","m4do","Should you do this? Tap your answer.",items,"m4")])
   };
 };
@@ -288,11 +288,11 @@ R.m5=function(){
    intro:"Making clear documents and honest charts is a good start. Here you'll go further: make a piece of work for a real audience in your sector, and check that everyone can use it.",
    screens:[].concat(
     [catchUp("m5"),
-     one("Start with the brief",flowDiagram("Four questions","",[["Who is it for?","Think about their age, needs and what they already know."],["What should they do?","What must they know or do after seeing it?"],["Where will they see it?","On a phone, a wall, a screen or paper?"],["What does it need?","Size, length, colours and any house style."]])),
+     one("Start with the brief",leadPic("assets/images/real-audience.webp","A student shows a leaflet to an older woman at a community centre. They smile as they look through it together.")+flowDiagram("Four questions","",[["Who is it for?","Think about their age, needs and what they already know."],["What should they do?","What must they know or do after seeing it?"],["Where will they see it?","On a phone, a wall, a screen or paper?"],["What does it need?","Size, length, colours and any house style."]])),
      one("In "+s.label,sectorBox("<p>In your sector, you might make "+esc(t.audience)+".</p>",true)),
      one("Say it plainly","<div class='mock-pair'><div class='mock-doc bad'><h4>Hard to follow</h4><p>Patrons are advised that the facility will be inaccessible for the duration of essential maintenance works.</p></div><div class='mock-doc good'><h4>Plain English</h4><p>The gym is closed on Monday 3 March for repairs.</p></div></div>"),
      one("Accessibility basics","<ul class='check-visual'><li>Headings made with heading styles</li><li>Text big enough to read easily</li><li>Strong colour contrast</li><li>Alt text on pictures</li><li>Links that say where they go</li><li>Colour never the only way of showing meaning</li></ul>"),
-     one("Check the contrast",para("Light grey on white is hard to read. Use dark text on a light background.","Free contrast checkers tell you whether your colours are easy enough to read. Search for 'WebAIM contrast checker'.")),
+     one("Check the contrast",leadPic("assets/images/contrast.webp","Two posters side by side. One is pale and hard to see, with a red cross. The other is bold and dark and stands out clearly, with a green tick.")+para("Light grey on white is hard to read. Use dark text on a light background.","Free contrast checkers tell you whether your colours are easy enough to read. Search for 'WebAIM contrast checker'.")),
      one("Test it with a real person",para("Before you finish, show it to someone like your audience. Watch them use it.","Where they hesitate is where it needs work.")),
      scenarioScreen("Your call: the feedback","m5feedback","You show your leaflet to someone from your audience. They say they didn't understand the main point. What do you do?",feedback,"m5"),
      classifyScreen("Try it: works for everyone?","m5works","Does this work for everyone, or does it need fixing?",works,"m5",LAB_WORKS)])
@@ -318,14 +318,14 @@ R.m6=function(){
    intro:"Working well on shared documents is a good start. Here you'll go further: keep up a professional conversation online with a client, an employer or your placement.",
    screens:[].concat(
     [catchUp("m6"),
-     one("Know who you're talking to",para("A message to a friend, a tutor and a client all sound different.","With clients and employers, be polite, clear and brief. Use their name, say why you're writing and say what happens next.")),
+     one("Know who you're talking to",leadPic("assets/images/pro-email.webp","A young man in a smart shirt writes an email at a tidy desk, with an open notebook beside him.")+para("A message to a friend, a tutor and a client all sound different.","With clients and employers, be polite, clear and brief. Use their name, say why you're writing and say what happens next.")),
      one("A good example","<div class='email-card'><b>Subject:</b> Work experience on 12 March<br><br>Dear Ms Ahmed,<br><br>Thank you for offering me a place on 12 March. I'll arrive at 9am as you asked, and I'll bring my ID.<br><br>Could you tell me who I should ask for at reception?<br><br>Kind regards,<br>Jordan Lee<br>Level 3 Business student, City of Wolverhampton College</div>")],
     points("A good professional email",[
      ["Clear subject","Say what it's about, such as 'Work experience on 12 March'."],
      ["The right greeting","'Dear' and their name. 'Hello' if you already know them."],
      ["One main point","Keep it short. Say what you need, and by when."],
      ["A signature","Your name, course or role, and how to contact you."]]),
-    [one("When they don't reply",para("Wait two or three working days. Then send a short, polite follow-up in the same email thread.","For example: 'I'm just following up on my email below. Is there any news?'")),
+    [one("When they don't reply",leadPic("assets/images/follow-up.webp","A student checks messages on her phone. A desk calendar beside her has three days crossed off.")+para("Wait two or three working days. Then send a short, polite follow-up in the same email thread.","For example: 'I'm just following up on my email below. Is there any news?'")),
      scenarioScreen("Your call: the unhappy client","m6unhappy","A client emails to say the work you sent is late and isn't what they asked for. What do you do first?",unhappy,"m6"),
      classifyScreen("Try it: professional or not yet?","m6pro","Is this professional?",pro,"m6",LAB_PRO),
      one("Messages last",para("Anything you write at work can be forwarded, kept and read later.","Write every message as if your manager might read it.")),
@@ -352,7 +352,7 @@ R.m7=function(){
    intro:"Spotting scams and planning your own money are a good start. Here you'll go further: buy or book something safely for a work task, and keep the right records.",
    screens:[].concat(
     [catchUp("m7"),
-     one("Buying for work is different",para("When you buy for work, you're spending someone else's money.","You need permission first, you must pay in an approved way and you need to keep records.")),
+     one("Buying for work is different",leadPic("assets/images/work-purchase.webp","A trainee and a manager look at an online order on a tablet, with a company card and a folder of receipts on the desk.")+para("When you buy for work, you're spending someone else's money.","You need permission first, you must pay in an approved way and you need to keep records.")),
      one("Before you buy",flowDiagram("Four steps","",[["Get permission","Ask the right person, and check the budget."],["Check the supplier","Make sure they're real and reliable."],["Pay the approved way","Use the company card or account, never a stranger's bank account."],["Keep the records","Save the order, invoice and receipt."]]))],
     points("Check the supplier",[
      ["A real business","Look for a full address and a company number."],
@@ -360,7 +360,7 @@ R.m7=function(){
      ["Safe payment","Card or the company's account. Never a bank transfer to someone you can't check."],
      ["The terms","Check delivery times, returns and cancellation."]]),
     [one("Keep the records",para("Save the order confirmation, the invoice and the receipt in the right folder, with clear names.","Businesses must keep financial records, usually for several years.")),
-     one("Bank details changed?",para("A common scam on businesses is an email saying a supplier's bank details have changed. It can come from a real-looking address, or from the supplier's own account after it's been hacked.")+"<div class='tip'><p style='margin:0'>Always phone the supplier on a number you already have before you change any payment details.</p></div>"),
+     one("Bank details changed?",leadPic("assets/images/bank-scam.webp","An office worker makes a phone call while looking at an email about a bank, with a red warning sign beside it.")+para("A common scam on businesses is an email saying a supplier's bank details have changed. It can come from a real-looking address, or from the supplier's own account after it's been hacked.")+"<div class='tip'><p style='margin:0'>Always phone the supplier on a number you already have before you change any payment details.</p></div>"),
      scenarioScreen("Your call: new bank details","m7bank","An email from a supplier you use says their bank details have changed. It asks you to pay this month's invoice to the new account. What do you do?",bank,"m7"),
      classifyScreen("Try it: safe or not?","m7do","Should you do this? Tap your answer.",items,"m7"),
      one("If something upsets you",para("If someone threatens you, bullies you or sends you something harmful, don't reply and don't pass it on. Block them, report it in the app and tell your tutor or the college safeguarding team.")+"<div class='tip'><p style='margin:0'>If it's a sexual picture of someone under 18, don't save it or send it to anyone, even to show what happened. Tell the safeguarding team and they'll know what to do. If anyone is in danger now, call 999.</p></div>")])
