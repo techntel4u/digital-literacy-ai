@@ -403,6 +403,13 @@ function prevStageDone(){ var p=prevStage(), d=p && fetchSaved(saveKey()+"|"+p.i
 function needsStartCheck(){ return !!prevStage() && !prevStageDone() && !(state.startCheck && state.startCheck.passed && state.startCheck.entered); }
 /* A module opens with its catch-up screen only if the learner got that module wrong in the starting check. */
 function needCatchUp(mid){ var s=state.startCheck; return !!(s && s.weak && s.weak.indexOf(mid)>=0); }
+/* The catch-up screen at the start of a module: the main points from the same module at the stage before,
+   in that stage's own words. Only shown if the learner got that module wrong in the starting check. */
+function catchUp(mid){
+  if(!needCatchUp(mid)) return null;
+  var p=prevStage(), P=p && STAGE_CONTENT[p.id], pts=(P && P.summary) ? P.summary(mid, sector()) : [];
+  return one("Catch up from "+p.label,"<p class='point-text'>You missed this one in the starting check, so here's a reminder of the main points from "+esc(p.label)+".</p><ul class='check-visual'>"+pts.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul>");
+}
 /* Everyone else can still open a reminder from the module's first screen. */
 function reminderLink(mid){
   var p=prevStage(); if(!p || !STAGE_CONTENT[p.id].summary || needCatchUp(mid)) return "";

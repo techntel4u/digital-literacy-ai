@@ -38,13 +38,6 @@ var SECTOR_CLIPS_L2 = {
 var LAB_PROMPT={yes:"Clear",no:"Needs more",yesNote:"Clear.",noNote:"Needs more.",item:"Prompt"};
 var LAB_BRIEF={yes:"Allowed",no:"Not allowed",yesNote:"Allowed.",noNote:"Not allowed.",item:"Situation"};
 var LAB_EV={yes:"Stronger",no:"Weaker",yesNote:"Stronger evidence.",noNote:"Weaker evidence.",item:"Evidence"};
-/* For learners who start at Level 2: the key points from the same Level 1 module, in Level 1's own words.
-   Returning learners get a quick reminder. */
-function catchUp(mid){
-  if(!needCatchUp(mid)) return null;
-  var pts = (STAGE_CONTENT.l1 && STAGE_CONTENT.l1.summary) ? STAGE_CONTENT.l1.summary(mid, sector()) : [];
-  return one("Catch up from Level 1","<p class='point-text'>You missed this one in the starting check, so here's a reminder of the main points from Level 1.</p><ul class='check-visual'>"+pts.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul>");
-}
 function aiHub(text){ return COURSE_CONFIG.aiPolicyUrl ? "<a href='"+esc(COURSE_CONFIG.aiPolicyUrl)+"' target='_blank' rel='noopener noreferrer'>"+text+"</a>" : text; }
 function equivTable(rows){ return "<div class='mock-sheet'><table><caption class='sr'>Google and Microsoft apps that do the same job</caption><tr><th>Job</th><th>Google</th><th>Microsoft</th></tr>"+rows.map(function(r){ return "<tr><td><b>"+r[0]+"</b></td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>"; }).join("")+"</table></div>"; }
 
