@@ -275,7 +275,32 @@ var NARRATION_FILES = [
   "sector-l3project-uniformed","sector-l3test-business","sector-l3test-childcare","sector-l3test-construction",
   "sector-l3test-creative","sector-l3test-digital","sector-l3test-education","sector-l3test-engineering",
   "sector-l3test-hairbeauty","sector-l3test-health","sector-l3test-hospitality","sector-l3test-science",
-  "sector-l3test-sport","sector-l3test-travel","sector-l3test-uniformed"
+  "sector-l3test-sport","sector-l3test-travel","sector-l3test-uniformed",
+  /* Re-recorded 22 December: new intros (Level 2 and 3), harder answer options and stretch tasks (Level 3, Year 1) */
+  "l2-m1-intro","l2-m2-intro","l2-m3-intro","l2-m5-intro",
+  "l2-m6-intro","l2-m7-intro","l3y1-final-a-01","l3y1-final-a-02",
+  "l3y1-final-a-03","l3y1-final-a-04","l3y1-final-a-05","l3y1-final-a-06",
+  "l3y1-final-a-07","l3y1-final-a-08","l3y1-final-a-09","l3y1-final-a-10",
+  "l3y1-final-a-11","l3y1-final-a-12","l3y1-final-a-13","l3y1-final-a-14",
+  "l3y1-final-b-01","l3y1-final-b-02","l3y1-final-b-03","l3y1-final-b-04",
+  "l3y1-final-b-05","l3y1-final-b-06","l3y1-final-b-07","l3y1-final-b-08",
+  "l3y1-final-b-09","l3y1-final-b-10","l3y1-final-b-11","l3y1-final-b-12",
+  "l3y1-final-b-13","l3y1-final-b-14","l3y1-m1-check-1","l3y1-m1-check-2",
+  "l3y1-m1-check-2-why","l3y1-m1-intro","l3y1-m1-task","l3y1-m2-at-work-too",
+  "l3y1-m2-check-1","l3y1-m2-check-1-why","l3y1-m2-check-2","l3y1-m2-intro",
+  "l3y1-m2-task","l3y1-m2-your-call-did-you-write-this","l3y1-m2-your-call-did-you-write-this-b-why","l3y1-m2-your-call-did-you-write-this-c-why",
+  "l3y1-m3-check-1","l3y1-m3-check-1-why","l3y1-m3-check-2","l3y1-m3-check-2-why",
+  "l3y1-m3-intro","l3y1-m3-task","l3y1-m3-your-call-a-claim-in-your-sector-a-why","l3y1-m3-your-call-a-claim-in-your-sector-b-why",
+  "l3y1-m4-check-1","l3y1-m4-check-1-why","l3y1-m4-check-2","l3y1-m4-check-2-why",
+  "l3y1-m4-intro","l3y1-m4-task","l3y1-m5-check-1","l3y1-m5-check-1-why",
+  "l3y1-m5-check-2","l3y1-m5-check-2-why","l3y1-m5-intro","l3y1-m5-task",
+  "l3y1-m5-your-call-the-feedback","l3y1-m5-your-call-the-feedback-b-why","l3y1-m6-check-1","l3y1-m6-check-2-why",
+  "l3y1-m6-intro","l3y1-m6-task","l3y1-m6-your-call-the-unhappy-client","l3y1-m6-your-call-the-unhappy-client-b-why",
+  "l3y1-m7-check-1","l3y1-m7-check-1-why","l3y1-m7-check-2","l3y1-m7-check-2-why",
+  "l3y1-m7-intro","l3y1-m7-task","sector-l3claim-business","sector-l3claim-childcare",
+  "sector-l3claim-construction","sector-l3claim-creative","sector-l3claim-digital","sector-l3claim-education",
+  "sector-l3claim-engineering","sector-l3claim-hairbeauty","sector-l3claim-health","sector-l3claim-hospitality",
+  "sector-l3claim-science","sector-l3claim-sport","sector-l3claim-travel","sector-l3claim-uniformed"
 ];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
