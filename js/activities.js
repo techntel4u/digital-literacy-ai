@@ -30,7 +30,7 @@ function fixedShuffle(n, seed){
 
 /* ---------- Put in order ---------- */
 function orderScreen(t, id, intro, steps, why){
-  return {t:t, act:id, key:t+": "+steps.join(", then ")+".", html:"<p class='point-text'>"+intro+"</p><ol class='order-list' id='ord_"+id+"'></ol>"
+  return {t:t, act:id, orderSteps:steps, key:t+": "+steps.join(", then ")+".", html:"<p class='point-text'>"+intro+"</p><ol class='order-list' id='ord_"+id+"'></ol>"
     +"<div class='act-row'><button type='button' class='btn' id='ordCheck_"+id+"'>Check my order</button></div>"
     +"<div class='feedback' role='status' id='ordFb_"+id+"'></div>",
     gate:function(){ return isDone(id); },
@@ -197,7 +197,7 @@ function revealScreen(t, before, question, answer){
 /* ---------- Do it now: a guided practical task ----------
    fields: [{k, label, ph, min, long}]. checklist: strings. What learners write goes on their certificate. */
 function doItScreen(t, id, intro, fields, checklist, tip){
-  return {t:t, act:"doit", doit:id, html:"<div class='doit-badge'>Do it now</div><p class='point-text'>"+intro+"</p>"
+  return {t:t, act:"doit", doit:id, html:"<div class='doit-badge'>Do it now</div><p class='point-text'>"+intro+"</p><p class='point-text'><b>Fill in:</b></p>"
     +fields.map(function(f){
       var inp=f.long?"<textarea id='di_"+id+"_"+f.k+"' rows='3' placeholder='"+esc(f.ph||"")+"'></textarea>":"<input type='text' id='di_"+id+"_"+f.k+"' placeholder='"+esc(f.ph||"")+"'>";
       return "<label class='f' for='di_"+id+"_"+f.k+"'>"+esc(f.label)+"</label>"+inp; }).join("")
