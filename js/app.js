@@ -3,7 +3,7 @@
 function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     tasks:{}, taskTick:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
-    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}, startCheck:null, nextSteps:{}, focusArea:null, topThree:[], selfVer:0, flow:"", seen:{},
+    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}, startCheck:null, nextSteps:{}, focusArea:null, topThree:[], work:{}, selfVer:0, flow:"", seen:{},
     readAloud:false, autoPlay:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false, recorded:false};
 }
 var state = freshState();
@@ -431,9 +431,16 @@ function buildScreens(i){
   if(needsStartCheck()) return startCheckScreens();
   if(m.id==="final") return finalScreens();
   var r=C().render[m.id]();
-  r.screens=r.screens.filter(Boolean);
   RENDER_INTRO[i]=r.intro;
-  return [].concat(introScreens(i), r.screens, [summaryScreen(i)], quickCheckScreens(i), taskScreens(i), [completeScreen(i)]);
+  /* A stage can place its quick checks inside a module with {qcAt:0} or {qcAt:1}, so they don't always
+     come at the end; any it doesn't place go after the summary. It can also open modules 2 to 7 with a
+     question from the module before (C().recall). */
+  var qcs=quickCheckScreens(i), used={};
+  var body=r.screens.filter(Boolean).map(function(s){ if(s.qcAt!==undefined){ used[s.qcAt]=1; return qcs[s.qcAt]; } return s; });
+  var rest=qcs.filter(function(_,n){ return !used[n]; });
+  var recall=(C().recall && typeof recallScreen==="function") ? recallScreen(i) : null;
+  var intro=introScreens(i); if(recall) intro=intro.concat([recall]);
+  return [].concat(intro, body, [summaryScreen(i)], rest, taskScreens(i), [completeScreen(i)]);
 }
 
 /* ================= COURSE PLAYER ================= */
@@ -825,6 +832,16 @@ function entryStepsSummary(){
       return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(t?esc(t):'<span class="muted">Not chosen</span>')+'</p></div>';
     }).join("");
 }
+/* What the learner did in the "Do it now" tasks, as evidence on the certificate (stages with C().doIt). */
+function doItSummary(){
+  if(!C().doIt || typeof DOIT_FIELDS==="undefined") return "";
+  var pre=state.level+"-", rows=MODULES.slice(0,7).map(function(m,i){
+    var d=DOIT_FIELDS[pre+m.id], w=(state.work||{})[pre+m.id]; if(!d || !w || !w.f) return "";
+    return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(d.title)+'</b>'+d.fields.map(function(f){
+      var v=(w.f[f.k]||"").trim(); return v?'<p><span class="muted">'+esc(f.label)+':</span> '+esc(v).replace(/\n/g,"<br>")+'</p>':""; }).join("")+'</div>';
+  }).join("");
+  return rows?'<h3>What I did: practical tasks</h3>'+rows:"";
+}
 function renderCertificate(){
   var area=$("certArea"), checks=certChecks(), all=checks.every(function(c){return c.ok;});
   if(!all){
@@ -870,7 +887,7 @@ function renderCertificate(){
     +MODULES.slice(0,7).map(function(m,i){
       var r=(state.tasks[m.id]||"").trim();
       return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(r?esc(r).replace(/\n/g,"<br>"):'<span class="muted">Nothing written</span>')+'</p></div>';
-    }).join(""))+'</div></div>'
+    }).join(""))+doItSummary()+'</div></div>'
     +passportHtml()
     +'<div id="sharePanel"></div>'
     +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')

@@ -626,3 +626,43 @@ body{font-size:18px}
   .mock-sheet.stack td{border:0;padding:4px 14px;display:grid;grid-template-columns:7.5rem 1fr;gap:8px}
   .mock-sheet.stack td::before{content:attr(data-label);font-weight:700;color:var(--muted)}
 }
+/* ===== More ways to take part (activities.js) ===== */
+.act-row{margin:14px 0 4px}
+button.mini{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1rem}
+button.mini:disabled{opacity:.35}
+button.mini:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.order-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.order-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 10px 8px 14px;background:var(--card)}
+.order-item.right{border-color:var(--good);background:var(--good-bg)}
+.order-item.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.order-n{font-weight:800;color:var(--teal-d);min-width:1.4rem}
+.order-btns{display:flex;gap:6px}
+.spot-doc{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);line-height:1.9}
+.spot-doc.email{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.spot-doc.post{background:var(--soft,#f4f7fa)}
+.spot-part{display:inline;border:0;background:transparent;color:var(--ink);font:inherit;line-height:inherit;padding:2px 3px;border-radius:6px;text-align:left;cursor:pointer;
+  text-decoration:underline dotted var(--muted);text-underline-offset:4px}
+.spot-part:hover{background:var(--good-bg)}
+.spot-part:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.spot-part.on{background:#ffe9b3;text-decoration:none;box-shadow:0 0 0 2px #e0a22a inset}
+.spot-part.hit{background:var(--good-bg);box-shadow:0 0 0 2px var(--good) inset}
+.spot-part.miss{background:var(--bad-bg);box-shadow:0 0 0 2px var(--bad) inset}
+.spot-part.false{background:transparent;box-shadow:0 0 0 2px var(--line) inset;text-decoration:line-through}
+.spot-why{margin:8px 0 0 18px;padding:0}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+@media (max-width:640px){.compare{grid-template-columns:1fr}}
+.compare-card{text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:14px 16px;font:inherit;line-height:1.5;position:relative}
+.compare-card:hover{border-color:var(--teal)}
+.compare-card.picked-right{border-color:var(--good);background:var(--good-bg)}
+.compare-card.picked-wrong{border-color:var(--bad);background:var(--bad-bg)}
+.compare-tag{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy2);color:#fff;font-weight:800;margin-bottom:8px}
+.model-answer{border-left:5px solid var(--teal);background:var(--good-bg);border-radius:0 12px 12px 0;padding:12px 16px;margin:12px 0}
+.model-answer b{display:block;margin-bottom:6px}
+.checklist{display:grid;gap:8px;margin:8px 0}
+.check-item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.check-item input{width:22px;height:22px;margin-top:2px;flex:none}
+.think{border:2px dashed var(--teal);border-radius:14px;padding:14px 16px;margin-top:14px}
+.think-q{margin:0 0 10px}
+.think-a{margin-top:10px}
+.doit-badge{display:inline-block;background:var(--amber);color:#3a2403;font-weight:800;border-radius:999px;padding:4px 12px;font-size:.85rem;margin-bottom:6px}
+textarea,input[type=text]{width:100%}

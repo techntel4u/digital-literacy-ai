@@ -628,3 +628,159 @@ STAGE_CONTENT.l3y1.activityNames={m1warm:"the warm-up",m1rely:"the 'use and chec
   n=1; STAGE_CONTENT.l3y1.quiz[0].forEach(place);
   n=2; STAGE_CONTENT.l3y1.quiz[1].forEach(place);
 })();
+
+/* ================= LEVEL 3, YEAR 1: MORE TO DO, LESS TO PREDICT =================
+   Added December 2026 after a learner walkthrough found two screens in three were reading only, every module
+   followed the same pattern, and learners never actually did what the modules teach.
+   Each module now mixes different activities (activities.js) in a different order, places its quick checks in
+   different spots, opens with a question from the module before, and has a "Do it now" practical task whose
+   answers go on the certificate. The original screens are kept; this adds to them and moves some. */
+STAGE_CONTENT.l3y1.recall=true;
+STAGE_CONTENT.l3y1.doIt=true;
+(function(){
+  var R0=STAGE_CONTENT.l3y1.render;
+  function at(list, title){ for(var i=0;i<list.length;i++){ var s=list[i]; if(s && s.t && (s.t===title || (title.slice(-1)===" " && s.t.indexOf(title)===0))) return i; } return -1; }
+  function before(list,title,add){ var i=at(list,title); if(i<0) i=list.length; list.splice.apply(list,[i,0].concat(add)); }
+  function after(list,title,add){ var i=at(list,title); i=(i<0)?list.length:i+1; list.splice.apply(list,[i,0].concat(add)); }
+  function wrap(m, fn){ var orig=R0[m]; R0[m]=function(){ var r=orig(); r.screens=r.screens.filter(Boolean); fn(r.screens); return r; }; }
+
+  /* ---- Do it now tasks ---- */
+  var D={
+    m1:["Test an AI tool",[{k:"task",label:"The task you gave it",ph:"For example, the task suggested for your sector",min:10,long:true},
+        {k:"tool",label:"Which tool, and the date",ph:"For example, Gemini, 3 February",min:5},
+        {k:"right",label:"What it got right",ph:"",min:10,long:true},{k:"wrong",label:"What it got wrong",ph:"Write 'Nothing I could find' if so, and how you checked",min:10,long:true},
+        {k:"missing",label:"What it missed",ph:"",min:5,long:true},{k:"verdict",label:"Your verdict: what is it fit for?",ph:"For example, fine for a first draft, but someone must check the rules",min:15,long:true}],
+      ["I checked it against an official or expert source for my sector","I didn't put any real person's details into the tool","My verdict says what the tool is and isn't fit for"],
+      "Use the task for your sector from earlier in this module, or one your tutor gives you."],
+    m2:["Start your AI log",[{k:"date",label:"Date",ph:"For example, 3 February",min:3},{k:"tool",label:"Tool",ph:"For example, Copilot",min:3},
+        {k:"asked",label:"What I asked",ph:"",min:10,long:true},{k:"used",label:"What I used, and what I changed",ph:"Or 'nothing copied, I used it to understand'",min:10,long:true},
+        {k:"checked",label:"How I checked it",ph:"",min:10,long:true}],
+      ["I've saved my log in my project folder","I'll add an entry every time I use AI for this project","I know what my brief says about AI"],
+      "Use a real time you've used AI for college work. If you haven't yet, use AI now to explain a word from your course, and log that."],
+    m3:["Trace a claim",[{k:"claim",label:"The claim, word for word",ph:"",min:10,long:true},{k:"where",label:"Where you saw it, and when",ph:"",min:5},
+        {k:"cites",label:"Who or what it quotes",ph:"",min:5,long:true},{k:"original",label:"The original source you reached",ph:"Or what stopped you reaching it",min:5,long:true},
+        {k:"changed",label:"What changed on the way",ph:"For example, 'some people' became 'everyone'",min:5,long:true},{k:"verdict",label:"Your verdict",ph:"True, misleading, false, or can't tell yet",min:5}],
+      ["I went back to the original, or said why I couldn't","I didn't rely on an AI tool to tell me if it was true","I noted the date of the original"],
+      "Pick a claim about your sector you've seen online this month, or the one from earlier in this module."],
+    m4:["Set up your project space",[{k:"where",label:"Where it lives",ph:"For example, a shared drive called 'Care project 2027'",min:5},
+        {k:"folders",label:"Your folders, in order",ph:"01 Plan, 02 Research…",min:10,long:true},{k:"access",label:"Who has access, and at what level",ph:"For example, group can edit, tutor can comment",min:10,long:true},
+        {k:"names",label:"How you'll name files",ph:"For example, Project_Topic_Date",min:5}],
+      ["It's in one shared place, not someone's own drive","Each person has only the access they need","Everyone in the group knows the naming rule"],
+      "Set it up for real for a project you're doing now, or a practice one. Then fill this in."],
+    m5:["Make it for a real audience",[{k:"what",label:"What you made",ph:"For example, a leaflet, a poster, a slide",min:5},
+        {k:"who",label:"Who it's for, and what they need",ph:"",min:10,long:true},{k:"tested",label:"Who tested it, and what they said",ph:"",min:10,long:true},
+        {k:"changed",label:"What you changed because of it",ph:"",min:10,long:true}],
+      ["I used plain English","I checked the headings, colour contrast and alt text","A real person from the audience, or someone like them, tried it"],
+      "Use something you're making for your course, or make a one-page notice for your sector."],
+    m6:["Write a professional email",[{k:"to",label:"Who it's to, and why",ph:"For example, my placement supervisor, to confirm my start date",min:10},
+        {k:"subject",label:"Subject line",ph:"",min:5},{k:"email",label:"Your email",ph:"Dear…",min:80,long:true}],
+      ["The subject says exactly what it's about","It has a greeting with their name, one main point and a polite close","It has my name and course in the signature","I read it again before I'd send it"],
+      "Write a real email you need to send, such as to a placement, an employer or a tutor. You don't have to send it from here."],
+    m7:["Plan a safe work purchase",[{k:"what",label:"What you'll buy, and why",ph:"",min:10,long:true},{k:"permission",label:"Who gives permission, and the budget",ph:"",min:5},
+        {k:"checks",label:"How you checked the supplier",ph:"Address, company number, reviews…",min:10,long:true},{k:"pay",label:"How you'll pay",ph:"For example, the company card",min:5},
+        {k:"records",label:"Where the records will go",ph:"",min:5}],
+      ["I'd get permission before I buy","I've checked the supplier is real","I'd pay the approved way, never to a stranger's bank account","I know where the receipt and invoice go"],
+      "Plan something your course, placement or a business might really need."]
+  };
+  Object.keys(D).forEach(function(m){ registerDoIt("l3y1-"+m, D[m][0], D[m][1]); });
+  function doIt(m){ var d=D[m]; return doItScreen("Do it now: "+d[0].charAt(0).toLowerCase()+d[0].slice(1), "l3y1-"+m, d[3], d[1], d[2]); }
+
+  wrap("m1",function(L){
+    before(L,"Test it like a professional",[revealScreen("Would you trust it?",para("An AI tool gives you a confident, well-written answer about the rules for a task in your sector."),
+      "How would you know whether it's right?","<p class='point-text'>You can't tell from how confident it sounds. Check it against the official source for your sector, such as the law, your workplace's policy or a professional body. That's what testing a tool means.</p>")]);
+    after(L,"In ",[spotScreen("Spot the mistakes","m1spot","An AI tool wrote this about lifting at work. Find what's wrong.","post",[
+      "To lift safely at work:",
+      "plan the lift and check your route first.",
+      {text:"Never lift more than 10 kg, because that's the legal limit.",bad:true,why:"There's no single legal weight limit. The rules say to assess each lift. The tool made up a rule that sounds official."},
+      {text:"Bend your back and keep your legs straight.",bad:true,why:"It's the other way round: bend your knees and keep your back straight. A confident, dangerous mistake."},
+      "Ask for help, or use equipment, for heavy or awkward loads.",
+      {text:"Source: HSE, 'Lifting Safely 2009', hse.gov.uk/lift2009",bad:true,why:"That page and guide don't exist. Tools can invent sources that look real, so always open the link."}])]);
+    after(L,"Try it: use and check, or keep it human?",[{qcAt:0}]);
+    after(L,"Write up what you found",[doIt("m1")]);
+  });
+  wrap("m2",function(L){
+    after(L,"Why keep a record?",[compareScreen("Which log entry is better?","m2cmp","Two learners logged the same use of AI.",
+      "<p>Used AI for my project.</p>","<p>3 Feb, Gemini. Asked for ideas for survey questions. Used 2 of the 8, reworded. My tutor approved the survey.</p>","B",
+      [{text:"It says what was asked, what was used and how it was checked",right:true,why:"That's what lets you prove your work is yours, and shows your tutor exactly what AI did."},
+       {text:"It's longer",right:false,why:"Length isn't the point. A long entry that doesn't say what you used or how you checked wouldn't help."},
+       {text:"It names a better AI tool",right:false,why:"Any tool is fine if your brief allows it. What matters is the record."}])]);
+    after(L,"Try it: good record or not enough?",[writeScreen("Write your AI statement","m2write",
+      "You used AI to suggest survey questions, and Word's spell checker to check spelling. Write two or three sentences for the start of your project saying how you used AI.",
+      "I used…",60,"<p>I used Gemini on 3 February to suggest ideas for survey questions. I chose two of the eight ideas and reworded them, and my tutor approved the final survey. I used Word's spell checker to check my spelling. Everything else is my own work.</p>",
+      ["I named the tool","I said what I used it for","I said what I kept or changed","I said how it was checked","I said the rest is my own work"])]);
+    before(L,"At work too",[{qcAt:0}]);
+    before(L,"If you've broken the rules",[orderScreen("If it goes wrong","m2order","You realise part of your project broke the brief's AI rules. Put these in the best order.",
+      ["Stop using the AI part","Tell your tutor straight away","Show your drafts and AI log","Redo that part in your own work"],
+      "Stopping first means it doesn't get worse. Telling your tutor early, with your evidence, is treated far better than being found out.")]);
+    after(L,"If you've broken the rules",[doIt("m2")]);
+  });
+  wrap("m3",function(L){
+    before(L,"Follow the trail",[orderScreen("Before you start: put it in order","m3order","Before you see the steps, put these in the order you'd trace a claim.",
+      ["Note exactly what it says, and where you saw it","Find who or what it quotes","Keep going back, source by source","Read the original"],
+      "You start with the exact words, because claims change as they're passed on. Then you follow each source back until you reach the original.")]);
+    after(L,"What gets lost on the way",[spotScreen("Spot the problems","m3spot","A post you've been sent. What should make you check before you share it?","post",[
+      {text:"Scientists say",bad:true,why:"Which scientists? A claim with no names or link can't be checked."},
+      "teens who use their phones after 10pm get lower grades,",
+      {text:"so phones cause bad grades.",bad:true,why:"Two things happening together doesn't prove one causes the other. Tired students might use phones more, for example."},
+      {text:"A study of 12 students proved it.",bad:true,why:"Twelve people is far too few to prove anything, and one study rarely 'proves' something."},
+      {text:"Share before it gets deleted!",bad:true,why:"Pressure to share fast is a warning sign. Real research doesn't disappear."}])]);
+    after(L,"Together isn't the same as cause",[{qcAt:0}]);
+    after(L,"Try it: good evidence or weak?",[doIt("m3")]);
+  });
+  wrap("m4",function(L){
+    after(L,"One place for everything",[revealScreen("What could go wrong?",para("Your group keeps its project files in four people's own drives and emails them round."),
+      "One of you is off sick for two weeks. What goes wrong?","<p class='point-text'>Nobody can open their files, others work on old copies, and you lose track of which version is the latest. One shared space with clear folders fixes all three.</p>")]);
+    before(L,"A folder structure that works",[orderScreen("Put the folders in order","m4order","Put these project folders in the order you'd use them.",
+      ["Plan","Research","Drafts","Final","Records"],"Number them in this order, such as '01 Plan', so everyone sees them the same way and knows where things go.")]);
+    after(L,"Set it up",[compareScreen("Which sharing is safer?","m4cmp","Two groups set up sharing for the same project.",
+      "<p><b>Group:</b> can edit<br><b>Tutor:</b> can edit<br><b>Anyone with the link:</b> can view</p>","<p><b>Group:</b> can edit<br><b>Tutor:</b> can comment<br><b>Link sharing:</b> off</p>","B",
+      [{text:"Each person has only the access they need, and strangers can't open it",right:true,why:"Your tutor can comment without changing your work, and the link can't be passed on to anyone."},
+       {text:"Fewer people can see it",right:false,why:"Both include the same people. The difference is what they can do, and the open link in A."},
+       {text:"It looks tidier",right:false,why:"It's about who can see and change the work, not how it looks."}])]);
+    after(L,"Your call: the missing file",[{qcAt:0}]);
+    after(L,"Try it: good practice?",[doIt("m4")]);
+  });
+  wrap("m5",function(L){
+    after(L,"Say it plainly",[writeScreen("Your turn: say it plainly","m5write",
+      "Rewrite this notice so anyone can understand it: 'Attendees are requested to ensure that all personal belongings are removed from the premises prior to departure.'",
+      "Please…",20,"<p>Please take all your things with you when you leave.</p>",
+      ["I used short, everyday words","It says the same thing as the original","I didn't add anything the original didn't say"])]);
+    after(L,"Accessibility basics",[spotScreen("Spot the problems","m5spot","This is a description of a poster for a college open day. Find what makes it hard for some people to use.","post",[
+      "Title: College Open Day, Saturday 14 March.",
+      {text:"Pale yellow text on a white background.",bad:true,why:"Low contrast is hard to read, especially for people with low vision. Use dark text on a light background."},
+      {text:"A photo of the building with no description.",bad:true,why:"Screen reader users miss it. Add alt text, such as 'The college's main entrance on Paget Road'."},
+      "10am to 2pm. Free parking.",
+      {text:"TO BOOK YOUR PLACE PLEASE CLICK HERE.",bad:true,why:"Capitals are harder to read, and 'click here' doesn't say where the link goes. Try 'Book your place'."}])]);
+    after(L,"Test it with a real person",[{qcAt:0}]);
+    after(L,"Try it: works for everyone?",[doIt("m5")]);
+  });
+  wrap("m6",function(L){
+    after(L,"Know who you're talking to",[spotScreen("Spot the problems","m6spot","A learner sent this to their placement supervisor. Find what's not professional.","email",[
+      {text:"hey",bad:true,why:"Too casual for someone you work for. Use 'Dear' or 'Hello' and their name."},
+      {text:"i cant come tmrw coz my bus is late lol",bad:true,why:"Text speak and no capitals look careless. Say clearly what's happening."},
+      "I'm sorry for the short notice.",
+      {text:"can u tell whoever",bad:true,why:"Vague. Say who needs to know, or ask who you should tell."},
+      {text:"(no subject, no name at the end)",bad:true,why:"They need to know who it's from and what it's about before they open it."}])]);
+    before(L,"A good example",[orderScreen("Build the email","m6order","Put the parts of a professional email in order.",
+      ["Subject line","Greeting with their name","Why you're writing","What you need from them","Thank you and sign-off","Your name and course"],
+      "That order lets the reader see what it's about, why it matters and what to do, in the first few lines.")]);
+    after(L,"When they don't reply",[{qcAt:0}]);
+    after(L,"Try it: professional or not yet?",[doIt("m6")]);
+  });
+  wrap("m7",function(L){
+    before(L,"Before you buy",[orderScreen("Before you see it: put it in order","m7order","Put these steps for buying something for work in the right order.",
+      ["Get permission and check the budget","Check the supplier is real","Pay the approved way","Keep the order, invoice and receipt"],
+      "Permission comes first, so you don't spend money you don't have. Then check who you're paying before any money moves.")]);
+    after(L,"Bank details changed?",[spotScreen("Spot the scam signs","m7spot","This email arrives at the business where you're on placement. Find the warning signs.","email",[
+      {text:"Subject: URGENT – invoice overdue",bad:true,why:"Pressure to act fast is a classic scam sign."},
+      {text:"Dear Customer,",bad:true,why:"A real supplier who knows you usually uses your name."},
+      {text:"Our bank details have changed.",bad:true,why:"The most common scam on businesses. Phone the supplier on a number you already have."},
+      "Please pay invoice INV-2231 for £2,450",
+      {text:"today, or your service will stop.",bad:true,why:"Threats and deadlines are there to stop you checking."},
+      "Kind regards, Accounts Team"])]);
+    after(L,"Try it: safe or not?",[{qcAt:0}]);
+    after(L,"Your work accounts",[revealScreen("Would you lend it?",para("A colleague's login isn't working. They ask to use yours for ten minutes to finish a job."),
+      "What's the risk?","<p class='point-text'>Everything they do is recorded as you. If they make a mistake, or look at records they shouldn't, it's on your name. Help them get their own login fixed instead.</p>")]);
+    after(L,"If something upsets you",[doIt("m7")]);
+  });
+})();
