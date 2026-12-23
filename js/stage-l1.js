@@ -90,7 +90,7 @@ function points(kicker, list){
         +"<p class='point-text'>"+p[1]+"</p></div></div>"; }).join("")+"</div>",
     clips:function(){
       var m=MODULES[state.current].id, pre=STAGE_CLIP_PREFIX(), out=[];
-      list.forEach(function(p){ var c=pre+m+"-"+slug(p[0]); out.push(c); if(NARRATION_FILES.indexOf(c+"-picture")>=0) out.push(c+"-picture"); });
+      list.forEach(function(p){ var c=pre+m+"-"+slug(p[0]); out.push(c); if(pictureClip(c)) out.push(c+"-picture"); });
       return out;
     }}];
 }

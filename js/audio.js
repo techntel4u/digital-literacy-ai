@@ -63,7 +63,7 @@ var Narr = (function(){
     d.appendChild(s);
     if(o.toggle){
       var t = document.createElement("label"); t.className = "read-aloud";
-      t.innerHTML = '<input type="checkbox"'+(autoOn()?" checked":"")+'> Play automatically';
+      t.innerHTML = '<input type="checkbox" aria-describedby="autoNote'+(++noteN)+'"'+(autoOn()?" checked":"")+'> Play automatically<span id="autoNote'+noteN+'" class="sr-only"> If you use a screen reader, leave this off so the recording does not talk over it.</span>';
       t.querySelector("input").addEventListener("change", function(e){ state.autoPlay = e.target.checked; saveProgress(); if(e.target.checked) start(src, b); else stop(); });
       d.appendChild(t);
     }
@@ -71,7 +71,8 @@ var Narr = (function(){
     return b;
   }
   /* Feedback gets its own small button, and plays by itself when Read aloud is on. */
-  /* Recordings play by themselves unless the learner has turned "Play automatically" off. The device's voice never starts by itself. */
+  /* Nothing plays by itself unless the learner turns "Play automatically" on (it starts off). The device's voice never starts by itself. */
+  var noteN=0;
   function autoOn(){ return state.autoPlay === true; }
   function auto(src){ return autoOn() && recorded(src.clips && src.clips()); }
   function feedback(el, clips){

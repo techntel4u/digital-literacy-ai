@@ -683,10 +683,18 @@ function screenClips(mod, sc){
   if(t==="My next step") return [pre+mod+"-next-step"];
   if(t.indexOf("Want a bit more")===0) return [pre+mod+"-extra"];
   if(sc.done) return missingFor(mod).length ? [] : [pre+mod+"-complete"];
-  /* A screen with a picture can have a description in the second voice. It plays after the screen once it's recorded. */
   var c = pre+mod+"-"+slug(t);
-  return NARRATION_FILES.indexOf(c+"-picture")>=0 ? [c, c+"-picture"] : [c];
+  return pictureClip(c) ? [c, c+"-picture"] : [c];
 }
+/* Picture descriptions play after the screen only where the picture itself teaches something (a chart, a marked-up
+   example, a before and after). Pictures of people are not described aloud: screen readers already read their
+   descriptions, so playing them too would repeat it (December 2026). */
+var PICTURE_AUDIO=["entry-m3-does-this-look-right","entry-m3-photos-can-be-fake","entry-m4-save-your-work",
+  "m2-what-it-looks-like","m3-pictures-and-video","m4-keep-it-in-the-cloud","m5-start-with-your-reader","m5-when-to-use-a-chart",
+  "m7-whats-wrong-with-this-message","l2-m3-charts-can-mislead","l2-m4-two-big-families","l2-m6-suggest-dont-overwrite",
+  "l3y1-m3-together-isnt-the-same-as-cause","l3y1-m5-check-the-contrast","l3y2-m1-bias-in-bias-out",
+  "l3y2-m3-averages-can-hide-things","l3y2-m3-charts-can-choose-what-you-see","l3y2-m5-show-how-you-got-there"];
+function pictureClip(c){ return PICTURE_AUDIO.indexOf(c)>=0 && NARRATION_FILES.indexOf(c+"-picture")>=0; }
 /* Each stage has its own sector clips. Level 1 uses SECTOR_CLIPS; later stages define SECTOR_CLIPS_<STAGE> in their own file. */
 function stageSectorClips(){ if(!state.level || state.level==="l1") return SECTOR_CLIPS; var v = window["SECTOR_CLIPS_"+state.level.toUpperCase()]; return v || {}; }
 /* Level 1 clips have no prefix. Later stages get their own, for example l2-m1-intro. */
