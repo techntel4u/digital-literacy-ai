@@ -236,15 +236,16 @@ function revealScreen(t, before, question, answer){
    check for what the task asks for, such as a date in a file name or a greeting in an email. A box that isn't right yet
    says what's missing, and 'Check my answers' gives spoken feedback. */
 var DOIT_KINDS={
-  filename:{test:function(v){ return /\d{4}-\d{2}-\d{2}/.test(v) && /[A-Za-z]{3,}/.test(v); }, hint:"Put what it is and the date, like Work_Notes_2027-01-14."},
-  statement:{test:function(v){ return /\b(gemini|copilot|chatgpt|chatbot|claude|grammarly|translator|ai|tool)\b/i.test(v) && /\bcheck/i.test(v); }, hint:"Say which tool you used, and how you checked what it gave you."},
-  email:{test:function(v){ return /^\s*(hello|hi|dear|good (morning|afternoon))\b/i.test(v) && /(thank|regards|best wishes|many thanks)/i.test(v); }, hint:"Start with a greeting, like Hello and their name, and end with Thank you or Kind regards and your name."},
+  filename:{test:function(v){ return /\d{4}-\d{2}-\d{2}/.test(v) && /[A-Za-z]{3,}/.test(v); }, hint:"Put what it is and the date, like Work_Notes_2027-01-14.",
+    why:function(v){ return /\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}/.test(v) ? "Write the date year first, like 2027-01-14, so your files stay in date order." : ""; }},
+  statement:{test:function(v){ return /\b(gemini|copilot|chatgpt|chatbot|claude|grammarly|translator|ai|tool|app)\b/i.test(v) && /\b(check|compar|verif|confirm|made sure|make sure|tested|matched|looked (it )?up|against)/i.test(v); }, hint:"Say which tool you used, and how you checked what it gave you."},
+  email:{test:function(v){ return /^\s*(hello|hi|hiya|dear|(good )?(morning|afternoon|evening))\b/i.test(v) && /(thank|regards|best wishes|many thanks)/i.test(v); }, hint:"Start with a greeting, like Hello and their name, and end with Thank you or Kind regards and your name."},
   harvard:{test:function(v){ return /\(\s*\d{4}\s*\)/.test(v) && /(available at|https?:\/\/|www\.)/i.test(v) && /accessed/i.test(v); }, hint:"A Harvard reference needs the author, the year in brackets, the title, 'Available at:' and the link, and the date you accessed it."},
   cite:{test:function(v){ return /\([^()]*\d{4}[^()]*\)/.test(v); }, hint:"Add a citation in brackets with the author and year, like (NHS, 2026)."},
   prompt:{test:function(v){ return (v.match(/[A-Za-z']+/g)||[]).length>=12; }, hint:"Say who you are, what you need and how you want it. That takes at least a full sentence."},
   formula:{test:function(v){ return /=\s*(sum|average|max|min|count|median)\s*\(/i.test(v); }, hint:"A formula starts with an equals sign, like =SUM(B2:B6)."},
   aiNamed:{test:function(v){ return /\b(chatbot|ai|gemini|copilot|chatgpt|tool|app)\b/i.test(v); }, hint:"Say that you used a chatbot, and what it did."},
-  autoreply:{test:function(v){ return /\b(back|return|until|till)\b/i.test(v) && /\b(contact|email|call|speak|ask|phone|message)/i.test(v); }, hint:"Say when you're back, and who to contact in the meantime."},
+  autoreply:{test:function(v){ return /\b(back|return|returning|until|till|reply|respond|monday|tuesday|wednesday|thursday|friday|saturday|sunday|\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/i.test(v) && /\b(contact|email|call|speak|ask|phone|message)/i.test(v); }, hint:"Say when you're back, and who to contact in the meantime."},
   subject:{test:function(v){ return (v.match(/[A-Za-z0-9']+/g)||[]).length>=2; }, hint:"A subject needs a few words that say what it's about."}
 };
 function fieldProblem(f, v){
@@ -256,7 +257,7 @@ function fieldProblem(f, v){
   var uniq={}; real.forEach(function(w){ uniq[w.toLowerCase()]=1; });
   var need=Math.max(1, Math.round(min/10));
   if(f.kind!=="filename" && f.kind!=="formula" && (real.length<need || Object.keys(uniq).length<Math.min(need,3))) return "Use real words, so it makes sense to someone reading it.";
-  if(f.kind && DOIT_KINDS[f.kind] && !DOIT_KINDS[f.kind].test(v)) return DOIT_KINDS[f.kind].hint;
+  if(f.kind && DOIT_KINDS[f.kind] && !DOIT_KINDS[f.kind].test(v)) return (DOIT_KINDS[f.kind].why && DOIT_KINDS[f.kind].why(v)) || DOIT_KINDS[f.kind].hint;
   return "";
 }
 function doItScreen(t, id, intro, fields, checklist, tip, opts){
@@ -276,7 +277,8 @@ function doItScreen(t, id, intro, fields, checklist, tip, opts){
     wire:function(){
       var w=work(id); if(!w.f) w.f={}; if(!w.ticks) w.ticks={};
       fields.forEach(function(f){ var el=$("di_"+id+"_"+f.k); el.value=w.f[f.k]||"";
-        el.addEventListener("input",function(){ w.f[f.k]=el.value; hint(f); note(); saveProgress(); refreshGate(); }); });
+        el.addEventListener("input",function(){ w.f[f.k]=el.value; if(!fieldProblem(f,w.f[f.k])) hint(f); note(); saveProgress(); refreshGate(); });
+        el.addEventListener("blur",function(){ hint(f); }); });
       var list=$("diList_"+id);
       Array.prototype.forEach.call(list.querySelectorAll("input"),function(b){ b.checked=!!w.ticks[b.getAttribute("data-c")]; });
       list.addEventListener("change",function(e){ w.ticks[e.target.getAttribute("data-c")]=e.target.checked; note(); saveProgress(); refreshGate(); });
