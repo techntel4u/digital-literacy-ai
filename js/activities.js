@@ -255,3 +255,25 @@ function recallScreen(i){
       });
     }};
 }
+
+/* Adds activities to a stage without touching its original screens.
+   doIts: {m1:[title, fields, checklist, intro], ...}. mods: {m1:function(L,h){...}} where L is the module's screen list and
+   h has before(title, [screens]), after(title, [screens]) and doIt(). A title ending in a space matches any screen starting with it. */
+function addActivities(lv, doIts, mods){
+  var S=STAGE_CONTENT[lv], R0=S.render; S.recall=true; S.doIt=true;
+  function at(L,t){ for(var i=0;i<L.length;i++){ var s=L[i]; if(s && s.t && (s.t===t || (t.slice(-1)===" " && s.t.indexOf(t)===0))) return i; } return -1; }
+  Object.keys(doIts).forEach(function(m){ registerDoIt(lv+"-"+m, doIts[m][0], doIts[m][1]); });
+  Object.keys(mods).forEach(function(m){
+    var orig=R0[m];
+    R0[m]=function(){
+      var r=orig(); r.screens=r.screens.filter(Boolean); var L=r.screens;
+      var h={
+        before:function(t,add){ var i=at(L,t); if(i<0) i=L.length; L.splice.apply(L,[i,0].concat(add)); },
+        after:function(t,add){ var i=at(L,t); i=i<0?L.length:i+1; L.splice.apply(L,[i,0].concat(add)); },
+        doIt:function(){ var d=doIts[m]; return doItScreen("Do it now: "+d[0].charAt(0).toLowerCase()+d[0].slice(1), lv+"-"+m, d[3], d[1], d[2]); }
+      };
+      mods[m](L,h); return r;
+    };
+  });
+}
+function F(k,label,min,long,ph){ return {k:k,label:label,min:min||3,long:!!long,ph:ph||""}; }
