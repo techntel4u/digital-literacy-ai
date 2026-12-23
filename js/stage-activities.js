@@ -123,7 +123,7 @@ addActivities("l1",{
     h.after("Search better",[{qcAt:0}]);
     h.after("Pictures and video",[spotScreen("Spot the warning signs","l1m3spot","A post with a photo appears in your feed.","post",[
       {text:"Shark spotted on the M6 after flooding!",bad:true,why:"A shocking claim is your cue to stop. Real photos get reused, and AI can make fake ones."},
-      "📸 Photo attached.",
+      "Photo attached.",
       {text:"Share this before it's taken down!",bad:true,why:"Pressure to share fast is a warning sign."},
       {text:"Posted by @newsflash_uk_247, account made last week.",bad:true,why:"A new account with a news-sounding name. Investigate the source."}])]);
     h.after("Your call: a claim in your sector",[h.doIt()]);
