@@ -11,16 +11,16 @@ function swapQ(lv, f, i, mod, q, opts, why){
 }
 
 /* Entry */
-swapQ("entry",1,0,0,"A chatbot says your class is in Room 9. What do you do?",
-  ["Check your timetable.","Go to Room 9.","Ask the chatbot again."],"A chatbot can be wrong. Check your timetable (Module 1).");
+swapQ("entry",1,0,0,"You use a wrong answer from a chatbot. Who is responsible?",
+  ["You are.","The chatbot.","Nobody."],"AI can help, but you make the choice. 'The computer said so' is not a good reason (Module 1).");
 swapQ("entry",0,6,3,"You saved your work on a college computer, not in Google Drive. What can go wrong?",
   ["You cannot open it at home or on another computer.","Nothing. It is safe there.","Your tutor will mark it twice."],"Save it in Google Drive, so you can open it anywhere (Module 4).");
 swapQ("entry",1,8,4,"You want to hear your letter, so you can find mistakes. What tool do you use?",
   ["Read aloud.","Speak to type.","Insert, then Image."],"Read aloud reads your words to you (Module 5).");
 swapQ("entry",1,9,4,"Typing is hard for you. How can you write your email?",
   ["Use speak to type.","Ask a friend to write it for you.","Do not send it."],"Speak to type writes the words you say (Module 5).");
-swapQ("entry",0,10,5,"You are ill and cannot come to college. What is a good subject for your email?",
-  ["Absent today","Hello","Email"],"The subject says what the email is about (Module 6).");
+swapQ("entry",0,10,5,"You write a message in your class group chat. Who can see it?",
+  ["Everyone in the group.","Only your best friend.","Nobody. It is private."],"Everyone in a group chat can see your message (Module 6).");
 
 /* Level 1 */
 swapQ("l1",1,0,0,"An AI tool gives you a neat answer with a statistic in it. Why can't you trust it just because it reads well?",
@@ -53,8 +53,8 @@ swapQ("l3y1",0,10,5,"Your email to an employer says 'hope ur ok, any jobs going?
   ["It's too casual and doesn't say what you want","It's too short for them to read","It should be in capital letters"],"Use their name, full words and say exactly what you're asking for (Module 6).");
 swapQ("l3y1",0,12,6,"A new supplier offers cheap gloves for your placement. Before you order, what's the best check?",
   ["Look them up on Companies House, and check their address and reviews","Check that their website looks professional","Ask them if they're a real company"],"A smart website is easy to fake. Check them somewhere else (Module 7).");
-swapQ("l3y1",1,2,1,"Your tutor asks you to show that an essay is your own. What's the strongest evidence?",
-  ["Your version history, drafts and AI log","Saying how hard you worked on it","An AI detector saying it was written by a person"],"They show how your work grew over time (Module 2).");
+swapQ("l3y1",1,2,1,"Your brief allows AI for research. Which uses go in your AI log?",
+  ["Every time you use it, including asking it to explain a topic","Only the times you copy its words","Only if your tutor asks to see it"],"A full log shows exactly what AI did, and protects you if anyone asks (Module 2).");
 swapQ("l3y1",1,11,5,"A client emails a question you can't answer yet. What's best?",
   ["Reply to say you've got it and when they'll hear back, then ask your supervisor","Wait until you know the answer before you reply","Guess the answer so they're not kept waiting"],"A quick holding reply is professional. Then get the right answer (Module 6).");
 
