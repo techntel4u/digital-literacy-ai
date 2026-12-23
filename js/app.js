@@ -1076,6 +1076,7 @@ function showSignedIn(){
 }
 function signOut(){
   if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
+  if(window.Cloud) Cloud.flush();
   state=freshState();
   showWelcome();
 }

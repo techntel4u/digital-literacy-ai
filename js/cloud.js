@@ -51,6 +51,9 @@ var Cloud=(function(){
   /* Get this learner's saved place from the college. If it's newer than what's in this browser, use it.
      The college keeps only the latest save for each learner and course: their profile and the stage they're on. */
   function load(email, done){
+    /* A new sign-in (perhaps a different learner on a shared computer): nothing is saved until their own
+       saved place has been checked, and any save still waiting from the last learner is dropped. */
+    ready=false; clearTimeout(saveTimer); saveTimer=null;
     if(!EP || !email){ done(false); return; }
     var r=ref(), keyBase=saveKey(email);
     var attach=wait(r, 9000, function(d){
@@ -90,6 +93,13 @@ var Cloud=(function(){
       attach(post({action:"progress", course:COURSE, ref:r, data:snapshot()}, r));
     }, wait_);
   }
+  /* Signing out: send this learner's latest place now, before the next learner signs in. */
+  function flush(){
+    if(!on() || !ready || !saveTimer) return;
+    clearTimeout(saveTimer); saveTimer=null; lastSave=Date.now();
+    var r=ref(), f=post({action:"progress", course:COURSE, ref:r, data:snapshot()}, r);
+    setTimeout(function(){ if(f && f.parentNode) f.parentNode.removeChild(f); }, 15000);
+  }
   /* Leaving or hiding the page: send the latest place without waiting for an answer. */
   function leaving(){
     if(!on() || !ready || !saveTimer || !navigator.sendBeacon) return;
@@ -105,5 +115,5 @@ var Cloud=(function(){
     var attach=wait(r, 15000, function(m){ done(!!(m && m.cwc==="recorded" && !m.error)); });
     attach(post(d, r));
   }
-  return {load:load, save:save, record:record, show:show, status:function(){ return status; }, on:on};
+  return {load:load, save:save, flush:flush, record:record, show:show, status:function(){ return status; }, on:on};
 })();
