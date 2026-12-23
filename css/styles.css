@@ -681,8 +681,8 @@ textarea,input[type=text]{width:100%}
 .words-box .glossary{margin:0}
 #wordsDlg{max-width:640px;width:calc(100% - 32px);max-height:85vh;overflow:auto;border-radius:16px;border:1px solid var(--line)}
 .words-mod{font-size:1rem;margin:16px 0 6px}
-.field-hint{margin:4px 0 10px;font-size:.92rem;color:#8a4b00;display:none}
-.field-hint.show{display:block}
+/* The hint always has its own line, so the page doesn't jump when one appears (a click on a tick box below would miss). */
+.field-hint{margin:4px 0 8px;font-size:.92rem;color:#8a4b00;display:block;min-height:1.45em;line-height:1.45}
 .needs-work{border-color:var(--warn)!important;box-shadow:0 0 0 2px var(--warn-bg)}
 @media (prefers-color-scheme: dark){.field-hint{color:#f2b46b}}
 
