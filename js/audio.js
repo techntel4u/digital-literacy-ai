@@ -128,19 +128,25 @@ var Narr = (function(){
       var wsrc = {els:function(){ return n===0 ? [panel.querySelector("h1"), at] : [panel]; },
         clips:function(){ return [["home"],[GOOGLE_MODE?"setup-about-google":"setup-about"],["setup-sector"].concat(have["setup-sector-everyday"]?["setup-sector-everyday"]:[]),["setup-stage"]][n]; }};
       screenBtn = bar(at, wsrc, {toggle:true});
-      /* The home page plays as soon as it loads. Most browsers block sound until the learner has tapped
-         something, so if it's blocked it starts on the first tap or key press anywhere on the page. */
-      if(n===0) wsrc.onBlocked = function(){
-        var b = screenBtn;
-        function go(e){
-          if(panel.hidden){ off(); return; }
-          if(e.target && e.target.closest && e.target.closest("button,a,input,label,select,textarea")) return;
-          off(); if(!btn && autoOn()) start(wsrc, b);
-        }
-        function off(){ document.removeEventListener("pointerdown", go, true); document.removeEventListener("keydown", go, true); }
-        document.addEventListener("pointerdown", go, true); document.addEventListener("keydown", go, true);
-      };
-      if(screenBtn && auto(wsrc)) start(wsrc, screenBtn);
+      /* The welcome on screen 1 plays by itself for every learner, once per visit (December 2026).
+         Browsers block sound until the learner has tapped the page, so if it's blocked it starts on the
+         first mouse click or tap there. Key presses don't start it, so keyboard and screen reader users
+         aren't talked over. Every other screen plays only when the learner presses Listen. */
+      if(n===0){
+        var played = false; try{ played = sessionStorage.getItem("dlWelcomePlayed")==="1"; }catch(e){}
+        wsrc.onBlocked = function(){
+          var b = screenBtn;
+          function go(e){
+            if(panel.hidden){ off(); return; }
+            if(e.target && e.target.closest && e.target.closest("button,a,input,label,select,textarea,summary")) return;
+            off(); if(!btn) start(wsrc, b);
+          }
+          function off(){ document.removeEventListener("pointerdown", go, true); }
+          document.addEventListener("pointerdown", go, true);
+        };
+        if(screenBtn && !played && recorded(wsrc.clips())){ try{ sessionStorage.setItem("dlWelcomePlayed","1"); }catch(e){} start(wsrc, screenBtn); }
+      }
+      else if(screenBtn && auto(wsrc)) start(wsrc, screenBtn);
     }
   };
 })();
