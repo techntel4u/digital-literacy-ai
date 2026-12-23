@@ -28,129 +28,160 @@ function fixedShuffle(n, seed){
   return idx;
 }
 
+/* ---------- Feedback, audio and screen readers ----------
+   Every feedback message is shown in a box, read out by screen readers through a hidden live region
+   that's always on the page, and gets its own Listen button with recorded clips (js/narration.js).
+   fbBase() names an activity's own clips, for example l2-fb-l2m3spot-2. Shared phrases are common-… clips. */
+function fbBase(id){ return (typeof STAGE_CLIP_PREFIX==="function"?STAGE_CLIP_PREFIX():"")+"fb-"+actSlug(id); }
+function liveHtml(id){ return "<p class='sr' role='status' aria-live='polite' id='live_"+id+"'></p>"; }
+function fbHtml(id){ return "<div class='feedback' id='"+id+"'><div class='fb-text'></div><div class='fb-audio'></div></div>"; }
+function say(liveId, text){
+  var l=$("live_"+liveId); if(!l) return; l.textContent="";
+  setTimeout(function(){ l.textContent=text; }, 60);
+}
+/* quiet: true when the page is just being drawn again, so nothing is announced or played. */
+function setFb(boxId, liveId, good, html, clips, quiet){
+  var f=$(boxId); if(!f) return;
+  f.className="feedback show "+(good?"good":"warn");
+  f.querySelector(".fb-text").innerHTML=html;
+  var a=f.querySelector(".fb-audio"); a.innerHTML="";
+  if(window.Narr && Narr.feedbackBar && clips && clips.length) Narr.feedbackBar(a, clips, !quiet);
+  if(!quiet) say(liveId, f.querySelector(".fb-text").textContent.replace(/\s+/g," ").trim());
+}
+function clearFb(boxId){ var f=$(boxId); if(f){ f.className="feedback"; f.querySelector(".fb-text").innerHTML=""; f.querySelector(".fb-audio").innerHTML=""; } }
+
 /* ---------- Put in order ---------- */
 function orderScreen(t, id, intro, steps, why){
-  return {t:t, act:id, orderSteps:steps, key:t+": "+steps.join(", then ")+".", html:"<p class='point-text'>"+intro+"</p><ol class='order-list' id='ord_"+id+"'></ol>"
+  return {t:t, act:id, orderSteps:steps, why:why, key:t+": "+steps.join(", then ")+".", html:"<p class='point-text'>"+intro+"</p>"
+    +"<p class='muted small-print'>Use the arrow buttons next to each step to move it up or down.</p>"
+    +"<ol class='order-list' id='ord_"+id+"' aria-label='Steps to put in order'></ol>"
     +"<div class='act-row'><button type='button' class='btn' id='ordCheck_"+id+"'>Check my order</button></div>"
-    +"<div class='feedback' role='status' id='ordFb_"+id+"'></div>",
+    +fbHtml("ordFb_"+id)+liveHtml(id),
     gate:function(){ return isDone(id); },
     wire:function(){
-      var w=work(id), list=$("ord_"+id), tries=w.tries||0;
+      var w=work(id), list=$("ord_"+id), B=fbBase(id);
       if(!w.order) w.order=fixedShuffle(steps.length,id);
       function draw(marks){
         list.innerHTML=w.order.map(function(si,pos){
-          var m=marks?(marks[pos]?" right":" wrong"):"";
-          return "<li class='order-item"+m+"'><span class='order-n'>"+(pos+1)+"</span><span class='order-text'>"+esc(steps[si])+"</span>"
+          var m=marks?(marks[pos]?" right":" wrong"):"", sr=marks?(marks[pos]?" (in the right place)":" (not in the right place)"):"";
+          return "<li class='order-item"+m+"'><span class='order-n' aria-hidden='true'>"+(marks?(marks[pos]?"✓":"✕"):(pos+1))+"</span><span class='order-text'>"+esc(steps[si])+"<span class='sr'>"+sr+"</span></span>"
             +"<span class='order-btns'><button type='button' class='mini' data-up='"+pos+"' aria-label='Move up: "+esc(steps[si])+"'"+(pos===0?" disabled":"")+">▲</button>"
             +"<button type='button' class='mini' data-down='"+pos+"' aria-label='Move down: "+esc(steps[si])+"'"+(pos===steps.length-1?" disabled":"")+">▼</button></span></li>";
         }).join("");
       }
       function solved(){ return w.order.every(function(si,pos){ return si===pos; }); }
-      function fb(good,html){ var f=$("ordFb_"+id); f.className="feedback show "+(good?"good":"warn"); f.innerHTML=html; }
       draw(isDone(id)?w.order.map(function(){return true;}):null);
-      if(isDone(id)) fb(true,"<b>That's the right order.</b> "+why);
+      if(isDone(id)) setFb("ordFb_"+id,id,true,"<b>"+(w.shown?"Here's the right order.":"That's the right order.")+"</b> "+why,[w.shown?"common-order-shown":"common-order-right",B+"-why"],true);
       list.addEventListener("click",function(e){
         var b=e.target.closest("button"); if(!b || isDone(id)) return;
         var up=b.getAttribute("data-up"), dn=b.getAttribute("data-down"), p=parseInt(up!==null?up:dn,10), q=up!==null?p-1:p+1;
-        var tmp=w.order[p]; w.order[p]=w.order[q]; w.order[q]=tmp; draw(null);
-        var again=list.querySelector(up!==null?"[data-up='"+q+"']":"[data-down='"+q+"']"); if(again && !again.disabled) again.focus();
+        var tmp=w.order[p]; w.order[p]=w.order[q]; w.order[q]=tmp; draw(null); clearFb("ordFb_"+id);
+        var again=list.querySelector(up!==null?"[data-up='"+q+"']":"[data-down='"+q+"']");
+        if(!again || again.disabled) again=list.querySelector(up!==null?"[data-down='"+q+"']":"[data-up='"+q+"']");
+        if(again) again.focus();
+        say(id, "Moved "+(up!==null?"up":"down")+". "+steps[w.order[q]]+" is now number "+(q+1)+" of "+steps.length+".");
         saveProgress();
       });
       $("ordCheck_"+id).addEventListener("click",function(){
         if(isDone(id)) return;
         var marks=w.order.map(function(si,pos){ return si===pos; }); draw(marks);
-        if(solved()){ fb(true,"<b>That's the right order.</b> "+why); actDone(id); return; }
-        tries=w.tries=(w.tries||0)+1;
-        var right=marks.filter(Boolean).length;
-        if(tries>=3){
-          w.order=steps.map(function(_,i){ return i; }); draw(w.order.map(function(){return true;}));
-          fb(false,"<b>Here's the right order.</b> "+why); actDone(id); return;
+        if(solved()){ setFb("ordFb_"+id,id,true,"<b>That's the right order.</b> "+why,["common-order-right",B+"-why"]); actDone(id); return; }
+        w.tries=(w.tries||0)+1;
+        if(w.tries>=3){
+          w.order=steps.map(function(_,i){ return i; }); w.shown=true; draw(w.order.map(function(){return true;}));
+          setFb("ordFb_"+id,id,false,"<b>Here's the right order.</b> "+why,["common-order-shown",B+"-why"]); actDone(id); return;
         }
-        fb(false,"<b>"+right+" of "+steps.length+" are in the right place</b> (ticked). Move the others and check again.");
+        if(marks.some(Boolean)) setFb("ordFb_"+id,id,false,"<b>Not yet.</b> The steps with a tick are in the right place. Move the others and check again.",["common-order-notyet"]);
+        else setFb("ordFb_"+id,id,false,"<b>Not yet.</b> None of the steps are in the right place. Move them and check again.",["common-order-none"]);
         saveProgress();
       });
     }};
 }
 
 /* ---------- Spot the problems ----------
-   parts: [{text, bad:true, why}] or plain strings. need: how many problems there are. */
+   parts: [{text, bad:true, why}] or plain strings. */
 function spotScreen(t, id, intro, frameClass, parts){
   var bad=parts.filter(function(p){ return p && p.bad; }).length;
-  return {t:t, act:id, key:t+": "+parts.filter(function(p){ return p&&p.bad; }).map(function(p){ return plain(p.text)+" ("+plain(p.why)+")"; }).join("; "), html:"<p class='point-text'>"+intro+" <b>There are "+bad+" to find.</b> Tap each one, then press Check.</p>"
-    +"<div class='spot-doc "+(frameClass||"")+"' id='spot_"+id+"'>"+parts.map(function(p,i){
+  return {t:t, act:id, spotParts:parts, key:t+": "+parts.filter(function(p){ return p&&p.bad; }).map(function(p){ return plain(p.text)+" ("+plain(p.why)+")"; }).join("; "), html:"<p class='point-text'>"+intro+" <b>There are "+bad+" to find.</b> Tap each one, then press Check.</p>"
+    +"<div class='spot-doc "+(frameClass||"")+"' id='spot_"+id+"' role='group' aria-label='Tap the parts that are a problem'>"+parts.map(function(p,i){
       var txt=typeof p==="string"?p:p.text;
-      return "<button type='button' class='spot-part' data-i='"+i+"' aria-pressed='false'>"+txt+"</button>"; }).join(" ")+"</div>"
+      return "<button type='button' class='spot-part' data-i='"+i+"' aria-pressed='false'>"+txt+"<span class='sr spot-state'></span></button>"; }).join(" ")+"</div>"
     +"<div class='act-row'><button type='button' class='btn' id='spotCheck_"+id+"'>Check</button></div>"
-    +"<div class='feedback' role='status' id='spotFb_"+id+"'></div>",
+    +fbHtml("spotFb_"+id)+liveHtml(id),
     gate:function(){ return isDone(id); },
     wire:function(){
-      var w=work(id), box=$("spot_"+id); if(!w.sel) w.sel={};
+      var w=work(id), box=$("spot_"+id), B=fbBase(id); if(!w.sel) w.sel={};
       function paint(checked){
         Array.prototype.forEach.call(box.querySelectorAll(".spot-part"),function(b){
-          var i=b.getAttribute("data-i"), p=parts[i], on=!!w.sel[i];
+          var i=b.getAttribute("data-i"), p=parts[i], on=!!w.sel[i], st="";
           b.setAttribute("aria-pressed",on?"true":"false");
           b.classList.toggle("on",on);
           b.classList.remove("hit","miss","false");
-          if(checked){ var isBad=p && p.bad; if(on&&isBad) b.classList.add("hit"); else if(!on&&isBad) b.classList.add("miss"); else if(on&&!isBad) b.classList.add("false"); }
+          if(checked){ var isBad=p && p.bad;
+            if(on&&isBad){ b.classList.add("hit"); st=" (a problem, and you found it)"; }
+            else if(!on&&isBad){ b.classList.add("miss"); st=" (a problem you missed)"; }
+            else if(on&&!isBad){ b.classList.add("false"); st=" (this part was fine)"; } }
+          b.querySelector(".spot-state").textContent=st;
+          if(checked) b.setAttribute("aria-disabled","true");
         });
       }
-      function report(){
-        var hits=0, list=[];
-        parts.forEach(function(p,i){ if(p&&p.bad){ if(w.sel[i]) hits++; list.push("<li><b>"+(w.sel[i]?"✓ Found":"✕ Missed")+":</b> "+p.why+"</li>"); } });
+      function report(quiet){
+        var hits=0, list=[], clips=[], n=0;
+        parts.forEach(function(p,i){ if(p&&p.bad){ n++; var f=!!w.sel[i]; if(f) hits++;
+          list.push("<li><b>"+(f?"✓ Found":"✕ Missed")+":</b> "+p.why+"</li>"); clips.push(f?"common-found":"common-missed", B+"-"+n); } });
         var falses=Object.keys(w.sel).filter(function(i){ return w.sel[i] && !(parts[i]&&parts[i].bad); }).length;
-        var f=$("spotFb_"+id); f.className="feedback show "+(hits===bad?"good":"warn");
-        f.innerHTML="<b>You found "+hits+" of "+bad+".</b>"+(falses?" "+(falses===1?"One part you picked was":falses+" parts you picked were")+" fine.":"")+"<ul class='spot-why'>"+list.join("")+"</ul>";
+        var head=["common-spot-"+hits+"-of-"+bad].concat(falses?["common-spot-fine-"+Math.min(falses,5)]:[]);
+        setFb("spotFb_"+id,id,hits===bad,"<b>You found "+hits+" of "+bad+".</b>"+(falses?" "+(falses===1?"One part you picked was":falses+" parts you picked were")+" fine.":"")+"<ul class='spot-why'>"+list.join("")+"</ul>",head.concat(clips),quiet);
       }
-      paint(isDone(id)); if(isDone(id)) report();
+      paint(isDone(id)); if(isDone(id)) report(true);
       box.addEventListener("click",function(e){
         var b=e.target.closest(".spot-part"); if(!b || isDone(id)) return;
         var i=b.getAttribute("data-i"); w.sel[i]=!w.sel[i]; paint(false); saveProgress();
       });
       $("spotCheck_"+id).addEventListener("click",function(){
         if(isDone(id)) return;
-        paint(true); report(); actDone(id);
+        paint(true); report(false); actDone(id);
       });
     }};
 }
 
 /* ---------- Which is better, and why ---------- */
 function compareScreen(t, id, intro, a, b, better, reasons){
-  return {t:t, act:id, key:t+": "+better+" is better, because "+reasons.filter(function(r){return r.right;})[0].text.toLowerCase()+".", html:"<p class='point-text'>"+intro+"</p><div class='compare' id='cmp_"+id+"'>"
-    +"<button type='button' class='compare-card' data-v='A'><span class='compare-tag'>A</span>"+a+"</button>"
-    +"<button type='button' class='compare-card' data-v='B'><span class='compare-tag'>B</span>"+b+"</button></div>"
-    +"<div class='feedback' role='status' id='cmpFb_"+id+"'></div>"
-    +"<div id='cmpWhy_"+id+"' hidden><p class='point-text'><b>Why is "+better+" better?</b></p><div class='options' id='cmpR_"+id+"'>"
-    +reasons.map(function(r,i){ return "<button type='button' class='option' data-r='"+i+"'>"+esc(r.text)+"</button>"; }).join("")+"</div>"
-    +"<div class='feedback' role='status' id='cmpRFb_"+id+"'></div></div>",
+  return {t:t, act:id, cmpReasons:reasons, better:better, key:t+": "+better+" is better, because "+reasons.filter(function(r){return r.right;})[0].text.toLowerCase()+".", html:"<p class='point-text'>"+intro+"</p><div class='compare' id='cmp_"+id+"' role='group' aria-label='Choose A or B'>"
+    +"<button type='button' class='compare-card' data-v='A' aria-pressed='false'><span class='compare-tag'>A</span>"+a+"</button>"
+    +"<button type='button' class='compare-card' data-v='B' aria-pressed='false'><span class='compare-tag'>B</span>"+b+"</button></div>"
+    +fbHtml("cmpFb_"+id)
+    +"<div id='cmpWhy_"+id+"' hidden><p class='point-text' id='cmpQ_"+id+"'><b>Why is "+better+" better?</b></p><div class='options' id='cmpR_"+id+"' role='group' aria-labelledby='cmpQ_"+id+"'>"
+    +reasons.map(function(r,i){ return "<button type='button' class='option' data-r='"+i+"' aria-pressed='false'>"+esc(r.text)+"</button>"; }).join("")+"</div>"
+    +fbHtml("cmpRFb_"+id)+"</div>"+liveHtml(id),
     gate:function(){ return isDone(id); },
     wire:function(){
-      var w=work(id);
-      function showPick(){
+      var w=work(id), B=fbBase(id);
+      function showPick(quiet){
         Array.prototype.forEach.call($("cmp_"+id).querySelectorAll(".compare-card"),function(c){
-          var v=c.getAttribute("data-v"); c.classList.remove("picked-right","picked-wrong");
+          var v=c.getAttribute("data-v"); c.classList.remove("picked-right","picked-wrong"); c.setAttribute("aria-pressed",w.v===v?"true":"false");
           if(w.v===v) c.classList.add(v===better?"picked-right":"picked-wrong"); });
         if(!w.v) return;
-        var f=$("cmpFb_"+id); f.className="feedback show "+(w.v===better?"good":"warn");
-        f.innerHTML=w.v===better?"<b>Yes, "+better+" is better.</b>":"<b>Look again.</b> Compare them line by line.";
-        $("cmpWhy_"+id).hidden=w.v!==better;
+        var ok=w.v===better;
+        setFb("cmpFb_"+id,id,ok,ok?"<b>Yes, "+better+" is better.</b> Now say why.":"<b>Look again.</b> Compare them line by line.",ok?["common-compare-yes-"+better.toLowerCase()]:["common-compare-look-again"],quiet);
+        $("cmpWhy_"+id).hidden=!ok;
       }
-      function showReason(){
+      function showReason(quiet){
         if(w.r===undefined) return;
         var r=reasons[w.r];
         Array.prototype.forEach.call($("cmpR_"+id).querySelectorAll(".option"),function(c){
-          c.classList.remove("picked-right","picked-wrong");
-          if(parseInt(c.getAttribute("data-r"),10)===w.r) c.classList.add(r.right?"picked-right":"picked-wrong"); });
-        var f=$("cmpRFb_"+id); f.className="feedback show "+(r.right?"good":"warn");
-        f.innerHTML=(r.right?"<b>That's the main reason.</b> ":"<b>Not the main reason.</b> ")+r.why;
+          var on=parseInt(c.getAttribute("data-r"),10)===w.r; c.classList.remove("picked-right","picked-wrong"); c.setAttribute("aria-pressed",on?"true":"false");
+          if(on) c.classList.add(r.right?"picked-right":"picked-wrong"); });
+        setFb("cmpRFb_"+id,id,r.right,(r.right?"<b>That's the main reason.</b> ":"<b>Not the main reason.</b> ")+r.why+(r.right?"":" Try another."),[r.right?"common-main-reason":"common-not-main-reason",B+"-r"+(w.r+1)].concat(r.right?[]:["common-try-another"]),quiet);
       }
-      showPick(); showReason();
+      showPick(true); showReason(true);
       $("cmp_"+id).addEventListener("click",function(e){
         var c=e.target.closest(".compare-card"); if(!c || isDone(id)) return;
-        w.v=c.getAttribute("data-v"); showPick(); saveProgress();
+        w.v=c.getAttribute("data-v"); showPick(false); saveProgress();
       });
       $("cmpR_"+id).addEventListener("click",function(e){
         var c=e.target.closest(".option"); if(!c || isDone(id)) return;
-        w.r=parseInt(c.getAttribute("data-r"),10); showReason();
+        w.r=parseInt(c.getAttribute("data-r"),10); showReason(false);
         if(reasons[w.r].right) actDone(id); else saveProgress();
       });
     }};
@@ -158,12 +189,12 @@ function compareScreen(t, id, intro, a, b, better, reasons){
 
 /* ---------- Write, then compare with a model answer ---------- */
 function writeScreen(t, id, prompt, placeholder, minChars, model, checklist){
-  return {t:t, act:id, key:t+". Model answer: "+plain(model)+" Learners check: "+checklist.join("; ")+".", html:"<p class='point-text'>"+prompt+"</p>"
-    +"<label class='f' for='wr_"+id+"'>Your answer</label><textarea id='wr_"+id+"' rows='5' placeholder='"+esc(placeholder)+"'></textarea>"
+  return {t:t, act:id, model:model, checks:checklist, key:t+". Model answer: "+plain(model)+" Learners check: "+checklist.join("; ")+".", html:"<p class='point-text' id='wrP_"+id+"'>"+prompt+"</p>"
+    +"<label class='f' for='wr_"+id+"'>Your answer</label><textarea id='wr_"+id+"' rows='5' placeholder='"+esc(placeholder)+"' aria-describedby='wrP_"+id+" wrCount_"+id+"'></textarea>"
     +"<p class='muted small-print' id='wrCount_"+id+"'></p>"
     +"<div class='act-row'><button type='button' class='btn secondary' id='wrShow_"+id+"' disabled>Compare with a model answer</button></div>"
-    +"<div id='wrModel_"+id+"' hidden><div class='model-answer'><b>A model answer</b>"+model+"</div>"
-    +"<p class='point-text'><b>Check your answer. Tick what you did:</b></p><div class='checklist' id='wrList_"+id+"'>"
+    +"<div id='wrModel_"+id+"' hidden><div class='model-answer' id='wrBox_"+id+"' tabindex='-1'><b>A model answer</b>"+model+"<div class='fb-audio'></div></div>"
+    +"<p class='point-text' id='wrQ_"+id+"'><b>Check your answer. Tick what you did:</b></p><div class='checklist' id='wrList_"+id+"' role='group' aria-labelledby='wrQ_"+id+"'>"
     +checklist.map(function(c,i){ return "<label class='check-item'><input type='checkbox' data-c='"+i+"'> "+esc(c)+"</label>"; }).join("")
     +"</div><p class='muted'>Missed one? Change your answer above. It's saved as you type.</p></div>",
     gate:function(){ return isDone(id); },
@@ -172,32 +203,38 @@ function writeScreen(t, id, prompt, placeholder, minChars, model, checklist){
       ta.value=w.text||"";
       function count(){ var n=ta.value.trim().length; show.disabled=n<minChars && !w.shown;
         $("wrCount_"+id).textContent=n<minChars?"Write a little more first ("+(minChars-n)+" more characters).":""; }
-      function open(){ $("wrModel_"+id).hidden=false; show.hidden=true;
-        Array.prototype.forEach.call($("wrList_"+id).querySelectorAll("input"),function(b){ b.checked=!!(w.ticks&&w.ticks[b.getAttribute("data-c")]); }); }
+      function open(quiet){ $("wrModel_"+id).hidden=false; show.hidden=true;
+        Array.prototype.forEach.call($("wrList_"+id).querySelectorAll("input"),function(b){ b.checked=!!(w.ticks&&w.ticks[b.getAttribute("data-c")]); });
+        var a=$("wrBox_"+id).querySelector(".fb-audio"); a.innerHTML="";
+        if(window.Narr && Narr.feedbackBar) Narr.feedbackBar(a,[fbBase(id)+"-model"],!quiet);
+        if(!quiet) $("wrBox_"+id).focus(); }
       ta.addEventListener("input",function(){ w.text=ta.value; count(); saveProgress(); });
-      show.addEventListener("click",function(){ w.shown=true; open(); actDone(id); });
+      show.addEventListener("click",function(){ w.shown=true; open(false); actDone(id); });
       $("wrList_"+id).addEventListener("change",function(e){ if(!w.ticks) w.ticks={}; w.ticks[e.target.getAttribute("data-c")]=e.target.checked; saveProgress(); });
-      count(); if(w.shown) open();
+      count(); if(w.shown) open(true);
     }};
 }
 
 /* ---------- Think first, then reveal ---------- */
 function revealScreen(t, before, question, answer){
   var id="rv_"+actSlug(t)+"_"+actSlug(question).slice(0,20);
-  return {t:t, act:"reveal", key:t+": "+plain(answer), html:(before||"")+"<div class='think'><p class='think-q'><b>Think first:</b> "+question+"</p>"
-    +"<button type='button' class='btn secondary' id='rvBtn'>Show me</button><div class='think-a' id='rvA' hidden>"+answer+"</div></div>",
+  return {t:t, act:"reveal", answer:answer, key:t+": "+plain(answer), html:(before||"")+"<div class='think'><p class='think-q'><b>Think first:</b> "+question+"</p>"
+    +"<button type='button' class='btn secondary' id='rvBtn' aria-expanded='false' aria-controls='rvA'>Show me</button><div class='think-a' id='rvA' tabindex='-1' hidden>"+answer+"<div class='fb-audio'></div></div></div>",
     gate:function(){ return state.picks[id]===1; },
     wire:function(){
-      function open(){ $("rvA").hidden=false; $("rvBtn").hidden=true; }
-      if(state.picks[id]===1) open();
-      $("rvBtn").addEventListener("click",function(){ open(); state.picks[id]=1; saveProgress(); refreshGate(); $("rvA").focus&&$("rvA").setAttribute("tabindex","-1"); $("rvA").focus(); });
+      function open(quiet){ $("rvA").hidden=false; $("rvBtn").hidden=true; $("rvBtn").setAttribute("aria-expanded","true");
+        var a=$("rvA").querySelector(".fb-audio"); a.innerHTML="";
+        if(window.Narr && Narr.feedbackBar) Narr.feedbackBar(a,[fbBase("rv-"+t)],!quiet); }
+      if(state.picks[id]===1) open(true);
+      $("rvBtn").addEventListener("click",function(){ open(false); state.picks[id]=1; saveProgress(); refreshGate(); $("rvA").focus(); });
     }};
 }
 
 /* ---------- Do it now: a guided practical task ----------
    fields: [{k, label, ph, min, long}]. checklist: strings. What learners write goes on their certificate. */
-function doItScreen(t, id, intro, fields, checklist, tip){
-  return {t:t, act:"doit", doit:id, html:"<div class='doit-badge'>Do it now</div><p class='point-text'>"+intro+"</p><p class='point-text'><b>Fill in:</b></p>"
+function doItScreen(t, id, intro, fields, checklist, tip, opts){
+  opts=opts||{};
+  return {t:t, act:"doit", doit:id, html:"<div class='doit-badge'>Do it now</div><p class='point-text'>"+intro+"</p>"+(opts.scen?"<div class='doit-scen'><b>Your sector</b>"+esc(opts.scen)+"</div>":"")+"<p class='point-text'><b>Fill in:</b></p>"
     +fields.map(function(f){
       var inp=f.long?"<textarea id='di_"+id+"_"+f.k+"' rows='3' placeholder='"+esc(f.ph||"")+"'></textarea>":"<input type='text' id='di_"+id+"_"+f.k+"' placeholder='"+esc(f.ph||"")+"'>";
       return "<label class='f' for='di_"+id+"_"+f.k+"'>"+esc(f.label)+"</label>"+inp; }).join("")
@@ -236,19 +273,20 @@ function recallScreen(i){
   var prev=C().quickChecks[i-1]; if(!prev) return null;
   var item=prev[1], id="recall-"+MODULES[i].id;
   return {t:"Remember Module "+i+"?", act:"recall", html:"<p class='muted'>One question from last time, to help it stick.</p><p class='q-text'>"+esc(item.q)+"</p>"
-    +"<div class='options' id='rcBox'>"+item.options.map(function(o,oi){
-      return "<button type='button' class='option' data-opt='"+oi+"'><span class='letter'>"+"ABC"[oi]+"</span>"+esc(o)+"</button>"; }).join("")
-    +"</div><div class='feedback' role='status' id='rcFb'></div>",
+    +"<div class='options' id='rcBox' role='group' aria-label='Answers'>"+item.options.map(function(o,oi){
+      return "<button type='button' class='option' data-opt='"+oi+"'><span class='letter' aria-hidden='true'>"+"ABC"[oi]+"</span>"+esc(o)+"</button>"; }).join("")
+    +"</div>"+fbHtml("rcFb")+liveHtml("recall"),
     gate:function(){ return state.picks[id]===item.answer; },
     wire:function(){
       function show(oi){
         Array.prototype.forEach.call($("rcBox").querySelectorAll(".option"),function(c){
           c.classList.remove("picked-right","picked-wrong");
           if(parseInt(c.getAttribute("data-opt"),10)===oi) c.classList.add(oi===item.answer?"picked-right":"picked-wrong"); });
-        var f=$("rcFb"); f.className="feedback show "+(oi===item.answer?"good":"warn");
-        f.innerHTML=oi===item.answer?"<b>You remembered.</b> "+esc(item.why):"<b>Not quite.</b> Have another go.";
+        var ok=oi===item.answer, pre=(typeof STAGE_CLIP_PREFIX==="function"?STAGE_CLIP_PREFIX():"");
+        setFb("rcFb","recall",ok,ok?"<b>You remembered.</b> "+esc(item.why):"<b>Not quite.</b> Have another go.",
+          ok?["common-remembered",pre+MODULES[i-1].id+"-check-2-why"]:["common-try-again"],quiet);
       }
-      if(state.picks[id]!==undefined) show(state.picks[id]);
+      var quiet=true; if(state.picks[id]!==undefined) show(state.picks[id]); quiet=false;
       $("rcBox").addEventListener("click",function(e){
         var b=e.target.closest(".option"); if(!b) return;
         state.picks[id]=parseInt(b.getAttribute("data-opt"),10); show(state.picks[id]); saveProgress(); refreshGate();
@@ -257,20 +295,20 @@ function recallScreen(i){
 }
 
 /* Adds activities to a stage without touching its original screens.
-   doIts: {m1:[title, fields, checklist, intro], ...}. mods: {m1:function(L,h){...}} where L is the module's screen list and
+   The Do it now tasks are in doit-2026.js. mods: {m1:function(L,h){...}} where L is the module's screen list and
    h has before(title, [screens]), after(title, [screens]) and doIt(). A title ending in a space matches any screen starting with it. */
-function addActivities(lv, doIts, mods){
+function addActivities(lv, mods){
   var S=STAGE_CONTENT[lv], R0=S.render; S.recall=true; S.doIt=true;
   function at(L,t){ for(var i=0;i<L.length;i++){ var s=L[i]; if(s && s.t && (s.t===t || (t.slice(-1)===" " && s.t.indexOf(t)===0))) return i; } return -1; }
-  Object.keys(doIts).forEach(function(m){ registerDoIt(lv+"-"+m, doIts[m][0], doIts[m][1]); });
+  function miss(t,m){ (window.ACT_MISSING=window.ACT_MISSING||[]).push(lv+" "+m+": "+t); }
   Object.keys(mods).forEach(function(m){
     var orig=R0[m];
     R0[m]=function(){
       var r=orig(); r.screens=r.screens.filter(Boolean); var L=r.screens;
       var h={
-        before:function(t,add){ var i=at(L,t); if(i<0) i=L.length; L.splice.apply(L,[i,0].concat(add)); },
-        after:function(t,add){ var i=at(L,t); i=i<0?L.length:i+1; L.splice.apply(L,[i,0].concat(add)); },
-        doIt:function(){ var d=doIts[m]; return doItScreen("Do it now: "+d[0].charAt(0).toLowerCase()+d[0].slice(1), lv+"-"+m, d[3], d[1], d[2]); }
+        before:function(t,add){ var i=at(L,t); if(i<0){ miss(t,m); i=L.length; } L.splice.apply(L,[i,0].concat(add)); },
+        after:function(t,add){ var i=at(L,t); if(i<0) miss(t,m); i=i<0?L.length:i+1; L.splice.apply(L,[i,0].concat(add)); },
+        doIt:function(){ return doItFor(lv,m); }
       };
       mods[m](L,h); return r;
     };

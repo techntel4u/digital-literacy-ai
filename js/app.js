@@ -180,7 +180,7 @@ function wireClassify(id, items, moduleId, labels){
       var fb=body.querySelector(".feedback");
       fb.className="feedback show "+(correct?"good":"warn");
       fb.innerHTML="<b>"+(labels?(correct?"Right. ":"Not quite. ")+(it.pro?L.yesNote:L.noNote):(correct?(it.pro?"Right, do it.":"Right, don't do it."):(it.pro?"Not quite. You should do this.":"Not quite. You shouldn't do this.")))+"</b> "+esc(it.why);
-      if(window.Narr) Narr.tryitFeedback(id,kk(i),correct,it.pro,fb,labels);
+      announce(fb); if(window.Narr) Narr.tryitFeedback(id,kk(i),correct,it.pro,fb,labels);
       var last=i===items.length-1;
       body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next one")+' →</button>';
       body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });
@@ -216,7 +216,7 @@ function wireScenario(id, options, moduleId){
     var btn=e.target.closest(".option"); if(!btn) return;
     state.picks[id]=parseInt(btn.getAttribute("data-opt"),10);
     showScenarioPick(root,options,state.picks[id]); saveProgress();
-    if(window.Narr){ var o=options[state.picks[id]]; Narr.scenarioFeedback(id,o.k!==undefined?o.k:state.picks[id],o.best,root.querySelector(".feedback")); }
+    announce(root.querySelector(".feedback")); if(window.Narr){ var o=options[state.picks[id]]; Narr.scenarioFeedback(id,o.k!==undefined?o.k:state.picks[id],o.best,root.querySelector(".feedback")); }
     checkModuleComplete(moduleId); refreshGate();
   });
 }
@@ -307,7 +307,7 @@ function introScreens(i){
   out.push({t:m.title, html:'<p class="point-text">'+RENDER_INTRO[i]+'</p>'
     +(o?'<div class="outcome"><b>In this module you will learn to</b> '+esc(o)+'</div>':'')
     +reminderLink(m.id)
-    +'<p class="muted">About '+Math.round(m.mins*(C().pace||1))+' minutes.</p>'});
+    +'<p class="muted">About '+moduleMins(m)+' minutes.</p>'});
   if(i<7 && kw){
     out.push({t:"Key words", html:'<div class="glossary">'+kw.map(function(g){
       return '<div><b>'+esc(g[0])+'</b>'+esc(g[1])+'</div>';
@@ -336,7 +336,7 @@ function quickCheckScreens(i){
         $("qcBox").addEventListener("click",function(e){
           var b=e.target.closest(".option"); if(!b) return;
           var oi=parseInt(b.getAttribute("data-opt"),10); picks(key)[qi]=oi; show(oi);
-          if(window.Narr) Narr.checkFeedback(id,qi,oi===item.answer,$("qcFb"));
+          announce($("qcFb")); if(window.Narr) Narr.checkFeedback(id,qi,oi===item.answer,$("qcFb"));
           var all=C().quickChecks[i].every(function(it,n){ return picks(key)[n]===it.answer; });
           if(all){ state.qcDone[id]=true; checkModuleComplete(id); }
           saveProgress(); refreshGate();
@@ -426,6 +426,8 @@ function completeScreen(i){
 
 /* ================= BUILDING A MODULE'S SCREENS ================= */
 var RENDER_INTRO=[];
+/* Feedback is also read out by screen readers through one live region that's always on the page. */
+function announce(el){ var l=$("srLive"); if(!l || !el) return; var t=(el.textContent||"").replace(/\s+/g," ").trim(); l.textContent=""; setTimeout(function(){ l.textContent=t; },60); }
 function buildScreens(i){
   var m=MODULES[i];
   if(needsStartCheck()) return startCheckScreens();
@@ -440,7 +442,33 @@ function buildScreens(i){
   var rest=qcs.filter(function(_,n){ return !used[n]; });
   var recall=(C().recall && typeof recallScreen==="function") ? recallScreen(i) : null;
   var intro=introScreens(i); if(recall) intro=intro.concat([recall]);
-  return [].concat(intro, body, [summaryScreen(i)], rest, taskScreens(i), [completeScreen(i)]);
+  return [].concat(intro, mergeReading(body, m.id), [summaryScreen(i)], rest, taskScreens(i), [completeScreen(i)]);
+}
+/* Two short reading screens in a row become one, so learners spend their clicks on doing, not paging.
+   Both keep their own heading and their recorded audio plays one after the other. Screens with anything
+   to do, a recording player, or two pictures between them stay as they are. (December 2026) */
+/* Longer screens suit the higher levels; Entry stays short. */
+var MERGE_MAX_WORDS={entry:90, l1:110, l2:130, l3y1:150, l3y2:150};
+function isReading(s){
+  return s && s.t && !s.act && !s.gate && !s.wire && s.qcAt===undefined && !s.merged
+    && !/<(audio|video|button|input|textarea|details|select)\b/i.test(s.html||"");
+}
+function wordsIn(html){ var d=document.createElement("div"); d.innerHTML=html||""; return (d.textContent||"").trim().split(/\s+/).filter(Boolean).length; }
+function mergeReading(list, mod){
+  var out=[];
+  for(var k=0;k<list.length;k++){
+    var a=list[k], b=list[k+1];
+    if(isReading(a) && isReading(b) && wordsIn(a.html)+wordsIn(b.html)<=(MERGE_MAX_WORDS[state.level]||110)
+       && !(/<img/i.test(a.html) && /<img/i.test(b.html))){
+      out.push(mergedScreen(a,b,mod)); k++; continue;
+    }
+    out.push(a);
+  }
+  return out;
+}
+function mergedScreen(a,b,mod){
+  return {t:a.t, merged:[a.t,b.t], html:a.html+'<h3 class="merge-head">'+esc(b.t)+'</h3>'+b.html,
+    clips:function(){ return screenClips(mod,a).concat(screenClips(mod,b)); }};
 }
 
 /* ================= COURSE PLAYER ================= */
@@ -465,6 +493,7 @@ function refreshGate(){
   var hint=$("gateHint"); if(hint) hint.hidden=open;
 }
 function renderScreen(){
+  var live=$("srLive"); if(live) live.textContent="";
   var i=state.current, m=MODULES[i], k=state.pos[m.id], n=currentScreens.length, sc=currentScreens[k];
   var isLast=k===n-1;
   var nextLabel = sc.nextLabel || (!isLast ? "Next" : (i<6 ? "Start Module "+(i+2) : (i===6 ? "Go to the final check" : "")));
@@ -606,7 +635,7 @@ function startCheckScreens(){
           $("qcBox").addEventListener("click",function(e){
             var b=e.target.closest(".option"); if(!b) return;
             var oi=parseInt(b.getAttribute("data-opt"),10); picks(key)[0]=oi; show(oi);
-            if(window.Narr) Narr.clipFeedback($("qcFb"), oi===q.answer?["common-correct", prevPre()+m.id+"-check-1-why"]:["common-try-again"]);
+            announce($("qcFb")); if(window.Narr) Narr.clipFeedback($("qcFb"), oi===q.answer?["common-correct", prevPre()+m.id+"-check-1-why"]:["common-try-again"]);
             saveProgress(); refreshGate();
           });
         }});
@@ -696,8 +725,13 @@ function renderQuiz(){
       +'<details class="review"><summary>See all the answers</summary>'
       +Q.map(function(item,qi){
         var c=state.quizAnswers[qi]===item.answer;
-        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+(qi+1)+'. '+esc(item.q)+'</b></p><p>'+(c?"✓ ":"✕ ")+'Answer: '+esc(item.options[item.answer])+'</p><p class="muted">'+esc(item.why)+'</p></div>';
+        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+(qi+1)+'. '+esc(item.q)+'</b></p><p>'+(c?"✓ ":"✕ ")+'<span class="sr">'+(c?"You got this right. ":"You got this wrong. ")+'</span>Answer: '+esc(item.options[item.answer])+'</p><p class="muted">'+esc(item.why)+'</p><div class="fb-audio" data-review="'+qi+'"></div></div>';
       }).join("")+'</details>';
+    /* Each answer has its own recording, so learners can listen to why. */
+    if(window.Narr && Narr.feedbackBar) Array.prototype.forEach.call(area.querySelectorAll("[data-review]"),function(el){
+      var n=parseInt(el.getAttribute("data-review"),10)+1;
+      Narr.feedbackBar(el,[STAGE_CLIP_PREFIX()+"final-"+"ab"[(state.quizForm||0)%2]+"-"+("0"+n).slice(-2)+"-review"],false);
+    });
     if(window.Narr) Narr.quizResult(true, area.querySelector(".result"));
   } else {
     var missed={};
@@ -837,7 +871,8 @@ function doItSummary(){
   if(!C().doIt || typeof DOIT_FIELDS==="undefined") return "";
   var pre=state.level+"-", rows=MODULES.slice(0,7).map(function(m,i){
     var d=DOIT_FIELDS[pre+m.id], w=(state.work||{})[pre+m.id]; if(!d || !w || !w.f) return "";
-    return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(d.title)+'</b>'+d.fields.map(function(f){
+    var ex=(typeof DOITS!=="undefined" && DOITS[state.level] && DOITS[state.level][m.id]) ? DOITS[state.level][m.id].scen() : "";
+    return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(d.title)+'</b>'+(ex?'<p class="muted">'+esc(ex)+'</p>':'')+d.fields.map(function(f){
       var v=(w.f[f.k]||"").trim(); return v?'<p><span class="muted">'+esc(f.label)+':</span> '+esc(v).replace(/\n/g,"<br>")+'</p>':""; }).join("")+'</div>';
   }).join("");
   return rows?'<h3>What I did: practical tasks</h3>'+rows:"";

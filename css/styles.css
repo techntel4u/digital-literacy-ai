@@ -666,3 +666,9 @@ button.mini:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .think-a{margin-top:10px}
 .doit-badge{display:inline-block;background:var(--amber);color:#3a2403;font-weight:800;border-radius:999px;padding:4px 12px;font-size:.85rem;margin-bottom:6px}
 textarea,input[type=text]{width:100%}
+.doit-scen{border-left:5px solid var(--amber);background:var(--card);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0}
+.doit-scen b{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}
+.merge-head{margin:22px 0 8px;padding-top:16px;border-top:1px solid var(--line);font-size:1.15rem}
+.mock-doc h3.mock-h,.compare h3.mock-h{margin:0 0 8px;font-size:1.05rem}
+.order-item.right .order-n{color:var(--good)}
+.order-item.wrong .order-n{color:var(--bad)}

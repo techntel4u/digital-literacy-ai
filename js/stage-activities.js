@@ -11,31 +11,6 @@
 
 /* ---------------- ENTRY ---------------- */
 addActivities("entry",{
-  m1:["Ask and check",[F("q","The question you asked",5,true,"For example, What time does the library open?"),F("said","What the chatbot said",3,true),
-      F("where","Where you checked",3,false,"For example, the college website, or my tutor"),F("right","Was it right?",2,false,"Yes, no, or part right")],
-    ["I checked in another place, or asked a person","I did not type my name, address or phone number"],
-    "Do this with your tutor. Ask a chatbot a question about college or your town. Then check the answer."],
-  m2:["Find the rule",[F("task","Which task or subject",3),F("rule","What your tutor said about AI",5,true),F("can","One thing you can use AI for",3,true,"Or write 'nothing' if AI is not allowed")],
-    ["I asked my tutor","I wrote down what they said"],
-    "Choose one task you are doing now. Ask your tutor: 'Can I use AI for this?'"],
-  m3:["Check one message",[F("msg","The message or post you saw",5,true,"Do not write anyone's name or number"),F("who","Who sent it?",2),
-      F("where","Where you checked",3),F("true","Is it true?",2,false,"Yes, no, or I can't tell")],
-    ["I did not share it before I checked","I looked on a website I trust, or asked someone"],
-    "Find a message or post you are not sure about. Check it before you share it."],
-  m4:["Save it and find it",[F("name","The name of your file",5,false,"For example, English_Letter_2027-01-14"),F("where","Where you saved it",3,false,"For example, my English folder in Google Drive"),
-      F("found","How you found it again",3,true)],
-    ["My file name says what it is, and the date","I found it in my folder or with the search box","I signed out at the end"],
-    "Make a new document in Google Drive. Give it a good name. Close it, then find it again."],
-  m5:["Write about you",[F("title","Your title",3),F("text","Three short sentences about you",30,true,"For example, My name is… I study… I like…")],
-    ["I used a title","I used short lines","I checked the red lines under words","I read it again"],
-    "Write this in a Google Doc first if you can. Then copy it here."],
-  m6:["Send a clear email",[F("to","Who it is to",3,false,"For example, my tutor"),F("subject","Subject",3,false,"For example, Absent today"),F("email","Your email",40,true,"Hello…")],
-    ["It has a subject","It starts with Hello and their name","It is short and clear","It ends with Thank you and my name","It goes to the right person"],
-    "Write an email you need to send, from your college email. You can write it here first."],
-  m7:["Check one account",[F("acc","Which account?",3,false,"For example, my college email. Do not write your password."),F("did","What you checked or changed",5,true,"For example, I changed my password. I know how to sign out.")],
-    ["I did not write my password here","My password is not my name or my birthday","I know who to tell if something goes wrong"],
-    "Do this with your tutor. Choose one account and make it safer."]
-},{
   m1:function(L,h){
     h.before("AI can be wrong",[revealScreen("Is it right?",para("You ask a chatbot: 'When does the college library open?' It says: '7am.'"),
       "Is the chatbot right?","<p class='point-text'>You do not know yet. It sounds sure, but it can be wrong. Check the college website, or ask a person.</p>")]);
@@ -116,34 +91,6 @@ addActivities("entry",{
 
 /* ---------------- LEVEL 1 ---------------- */
 addActivities("l1",{
-  m1:["Check an AI answer",[F("q","What you asked",10,true),F("tool","Which tool, and the date",5),F("said","What it said, in short",10,true),
-      F("where","Where you checked it",5,false,"For example, the college website, GOV.UK, your handbook"),F("verdict","Right, wrong or out of date? What was different?",10,true)],
-    ["I checked it in a source I trust","I didn't type anyone's personal details","I wrote down anything it got wrong"],
-    "Ask an AI tool a question about your course or your sector. Then check it."],
-  m2:["Find your rules and write a statement",[F("brief","What your brief says about AI",10,true,"Or 'My brief doesn't say', then ask your tutor"),F("tutor","What your tutor said",5,true),
-      F("stmt","An AI statement for this task",30,true,"I used… on… to… I checked… / or: I did not use AI for this work.")],
-    ["I read the brief","I asked my tutor if I wasn't sure","My statement names the tool, the date and what I used it for, or says I didn't use AI"],
-    "Choose a piece of work you're doing now."],
-  m3:["SIFT something real",[F("claim","The claim",10,true),F("who","Who posted it, and what you found out about them",10,true),
-      F("cover","What trusted sources say",10,true),F("orig","Where it started",5,true),F("verdict","Your verdict",5,false,"True, false, misleading, or can't tell yet")],
-    ["I stopped before sharing it","I checked who posted it in a new tab","I looked for better coverage"],
-    "Find a claim online this week that surprised you. Use SIFT on it."],
-  m4:["Tidy one folder",[F("folder","Which folder or subject",3),F("made","The folders you made",5,true),
-      F("names","Three files you renamed: old name, then new name",20,true,"doc1 → English_BookReview_2027-01-20"),F("copy","Where your second copy is",3)],
-    ["Each new name has the subject, task and date","Each file is in the right folder","Anything I can't lose has a second copy"],
-    "Tidy one subject's work in Google Drive."],
-  m5:["Make one document easier to read",[F("doc","Which document",3),F("changed","What you changed",15,true,"For example, headings, a numbered list, alt text, darker text"),
-      F("who","Who checked it, and what they said",5,true)],
-    ["I used the heading style","I used a list for steps","I checked the contrast and added alt text to pictures"],
-    "Choose a document you've made for your course."],
-  m6:["Check who can see your work",[F("what","Which document or account",3),F("before","Who could see it before",5,true),F("after","What you changed",5,true)],
-    ["Most people can view, not edit","Nothing is shared with 'Anyone with the link' unless it should be","I checked the privacy settings on one social media app"],
-    "Open your shared documents in Google Drive, and the privacy settings on one app you use."],
-  m7:["Make one account safer",[F("acc","Which account",3,false,"Don't write your password"),F("on","What you turned on",5,true,"For example, 2-step verification or a passkey"),
-      F("priv","One privacy or location setting you changed",5,true)],
-    ["I didn't write my password here","The account has a different password from my others","I know how to report a scam text and email"],
-    "Choose an account that matters, such as your email."]
-},{
   m1:function(L,h){
     h.before("How a chatbot answers you",[orderScreen("How does it work?","l1m1order","Before you see the next screen, put these in the order a chatbot works.",
       ["It's trained on a huge amount of writing","You ask it a question","It predicts which words are likely to come next","It gives an answer that sounds sure"],
@@ -244,34 +191,6 @@ addActivities("l1",{
 
 /* ---------------- LEVEL 2 ---------------- */
 addActivities("l2",{
-  m1:["Compare two AI answers",[F("q","Your question, word for word",15,true),F("a1","Tool 1: what it said",10,true),F("a2","Tool 2: what it said",10,true),
-      F("diff","Where they disagree",10,true),F("src","What a trusted source says",10,true),F("dec","What you'll use, and why",10,true)],
-    ["I asked both tools the same question in the same words","I checked the difference in a source I trust","I didn't put anyone's personal details in"],
-    "Use the question for your sector from earlier in this module, or one from your course."],
-  m2:["Reference three sources",[F("r1","Reference 1",25,true),F("r2","Reference 2",25,true),F("r3","Reference 3",25,true),
-      F("cite","One sentence from your work with a citation in it",20,true,"…(NHS, 2026).")],
-    ["Each has the author, year, title, link and date I accessed it","They're in A to Z order by author","My citation matches a reference in the list"],
-    "Use three sources you've really used for coursework."],
-  m3:["Settle a disagreement",[F("topic","The question",10,true),F("s1","Source 1: who, when, what it says",15,true),F("s2","Source 2: who, when, what it says",15,true),
-      F("orig","What the original evidence shows",10,true),F("verdict","Which is stronger, or can't you tell yet?",10,true)],
-    ["I checked who wrote each and when","I looked for the original evidence","I checked the numbers behind any percentage"],
-    "Find two sources that disagree about something in your sector."],
-  m4:["Work across Google and Microsoft",[F("file","Which file",5),F("conv","What you converted it to, and how",10,true),
-      F("diff","What changed in the layout",5,true,"Or 'Nothing changed'"),F("send","What you'd send an employer, and why",10,true)],
-    ["I downloaded it in a Microsoft format or as a PDF","I opened the copy and checked it","I know which format to send for a final version"],
-    "Take a Google Doc or Sheet you've made and make a Microsoft or PDF copy."],
-  m5:["Make a small data sheet",[F("what","What it tracks",5,false,"For example, a week of spending"),F("formulas","The formulas you used",8,true,"=SUM(B2:B8)…"),
-      F("chart","Your chart and its title",10,true),F("found","What the numbers show",10,true)],
-    ["Each row is one thing and each column one kind of information","I used at least two functions","My chart has a title that says what it shows and labelled axes"],
-    "Use real numbers from your life or your sector."],
-  m6:["Give and take feedback",[F("gave","Feedback you gave someone, word for word",30,true),F("got","Feedback you got",10,true),F("changed","What you changed because of it",10,true)],
-    ["My feedback said what worked and what to change, and how","I used Suggesting or comments, not overwriting","I said thank you for the feedback I got"],
-    "Swap a piece of work with someone in your group."],
-  m7:["Check your accounts",[F("breach","Was your email in a breach?",2,false,"Yes, no. Don't write the email address"),F("pw","Password manager or passkey: what you set up",5,true),
-      F("perm","Two app permissions you turned off",10,true),F("budget","One thing you'll change in your monthly budget",5,true)],
-    ["I checked haveibeenpwned.com","My important accounts have different passwords","I turned off at least one permission an app didn't need"],
-    "Do this on your own phone or laptop."]
-},{
   m1:function(L,h){
     h.after("Why answers differ",[{qcAt:0}]);
     h.after("Ask a better question",[writeScreen("Your turn: a better question","l2m1write","Improve this prompt: 'Tell me about health and safety.'","I'm a…",50,
@@ -372,34 +291,6 @@ addActivities("l2",{
 
 /* ---------------- LEVEL 3, YEAR 2 ---------------- */
 addActivities("l3y2",{
-  m1:["Judge an AI tool",[F("tool","The tool, and what it's for",10,true),F("job","Does it do the job? How you tested it",15,true),F("fair","Is it fair? Who could it treat worse?",10,true),
-      F("data","What data it uses, and where it goes",10,true),F("rec","Your recommendation, and who should check it",20,true)],
-    ["I tested it on real tasks, including unusual ones","I checked its privacy policy or terms","My recommendation names who is responsible for checking it"],
-    "Choose an AI tool your course, placement or a business might use."],
-  m2:["Write a full AI statement",[F("policy","Which policy applies, and what it says",15,true),F("stmt","Your full AI statement",80,true,"I used… to… I asked… I kept… I rejected… I checked…")],
-    ["It says which tool, what I asked and why","It says what I kept and what I rejected","It says how I checked it","I could explain it in a viva"],
-    "Use a real piece of work, or one you're planning."],
-  m3:["Judge a study or a chart",[F("what","The study or chart, and where you found it",10,true),F("method","Who, how many, compared with what, for how long",20,true),
-      F("missing","What's missing or misleading",10,true),F("verdict","How far you'd trust it, and why",15,true)],
-    ["I found the original, not just a report of it","I checked the sample and the comparison","I checked averages and risks: from what, to what?"],
-    "Find a study or chart about your sector in the news."],
-  m4:["Choose tools for a project",[F("needs","What the project needs",15,true),F("opts","The two options you compared",10,true),
-      F("choice","Your choice, and why it's better",20,true),F("risk","Any risk, and what you'll do about it",10,true)],
-    ["I started from the needs, not the tool","I checked cost after any free trial","I checked everyone can use it, and where the data goes"],
-    "Plan the tools for a real project you're starting."],
-  m5:["Make a portfolio piece",[F("brief","The brief, and who it was for",10,true),F("process","How you got there: drafts and feedback",15,true),
-      F("link","Where it lives",5,false,"For example, a Google Site or a PDF in Drive"),F("refl","What worked, and what you'd change",15,true)],
-    ["I have permission for any photos of people","Names and details of clients are removed","I checked the link in a private window"],
-    "Choose your best piece of work this year."],
-  m6:["Check your online presence",[F("found","What you found when you searched your name",10,true),F("changed","What you changed, hid or removed",5,true),
-      F("profile","Your profile headline",10,false,"For example, Level 3 Business learner seeking a marketing apprenticeship")],
-    ["I searched in a private window, including images","I checked old accounts","My profile is honest and up to date"],
-    "Search your full name, then tidy what you find."],
-  m7:["Protect your identity",[F("twofa","Where you've turned on 2-step verification",5,true),F("docs","Documents you'll never post, and where you keep them",10,true),
-      F("pay","One thing you checked on a payslip or your student finance account",10,true,"Or what you'll check when you get one")],
-    ["My email and banking have 2-step verification","I go to websites myself, not through links in messages","I know what a money mule is, and who I'd tell"],
-    "Do this for your own accounts."]
-},{
   m1:function(L,h){
     h.after("Bias in, bias out",[spotScreen("Spot the red flags","l3y2m1spot","From a sales page for an AI tool that sorts job applications.","post",[
       {text:"100% unbiased.",bad:true,why:"No tool can promise this. Ask how they've tested it for fairness."},

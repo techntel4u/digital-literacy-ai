@@ -111,6 +111,12 @@ var Narr = (function(){
       feedback(el, [best?"common-good-choice":"common-not-best", pre()+base+"-"+"abc"[i]+"-why"].concat(best?[]:["common-try-another"]));
     },
     clipFeedback: feedback,
+    /* For activities: a Listen button for feedback, which plays by itself only when asked to (not when a page is redrawn). */
+    feedbackBar: function(at, clips, play){
+      var src = {els:function(){ return [at.parentNode]; }, clips:function(){ return clips; }};
+      var b = bar(at, src, {small:true, inside:true, aria:"Listen to the feedback"});
+      if(b && play && auto(src)) start(src, b);
+    },
     checkFeedback: function(m, q, correct, el){ feedback(el, correct ? ["common-correct", pre()+m+"-check-"+(q+1)+"-why"] : ["common-try-again"]); },
     quizQuestion: function(){ if(screenBtn && current && auto(current) && current && Object.keys(state.quizAnswers).length) start(current, screenBtn); },
     quizResult: function(){ if(screenBtn && current && auto(current)) start(current, screenBtn); },

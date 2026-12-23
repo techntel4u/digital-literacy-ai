@@ -11,7 +11,7 @@ function answersFor(id){
   sc.forEach(function(x){ if(x.key) out.push(x.key); });
   return {screens:sc, answers:out};
 }
-function totalMins(){ return MODULES.reduce(function(a,m){return a+m.mins;},0); }
+function totalMins(){ return MODULES.reduce(function(a,m){return a+(m.id==="final"?m.mins:moduleMins(m));},0); }
 function tutorPack(){
   var s=sector(), c=C(), L=[], p=function(x){ L.push(x); };
   p("# "+COURSE_NAME+": tutor guide");
@@ -27,7 +27,7 @@ function tutorPack(){
   p("The course tells learners to follow the stricter rule if two rules don't match. That's our advice, and JCQ doesn't say it, so check it fits college policy.");
   p("## How it works");
   p("Learners choose their sector and stage, then work through seven modules and a final check. Plan for about "+Math.round(totalMins()/5)*5+" minutes at this stage, "+(c.nextSteps?"plus time for the half-term activities":"including the practical tasks")+", spread over several sessions.");
-  if(c.doIt) p("At this stage the modules don't follow one pattern. Each mixes different activities: putting steps in order, spotting the problems in an email or post, choosing the better of two versions and saying why, writing an answer then comparing it with a model, and 'think first' questions. Quick-check questions can come in the middle of a module. Modules 2 to 7 open with a question from the module before. Every module has a 'Do it now' practical task, and what learners write goes on their certificate.");
+  if(c.doIt) p("At this stage the modules don't follow one pattern. Each mixes different activities: putting steps in order, spotting the problems in an email or post, choosing the better of two versions and saying why, writing an answer then comparing it with a model, and 'think first' questions. Quick-check questions can come in the middle of a module. Modules 2 to 7 open with a question from the module before. Every module has a 'Do it now' practical task based on the learner's sector, which they can do on their own, and what they write goes on their certificate.");
   if(c.nextSteps) p("Each module has short screens with one idea each, activities with feedback, a review, two quick-check questions and a 'My next step' screen. On that screen learners choose one thing they will do from now on, or write their own. A module is complete when the activities, the quick check and the next step are done. At the end, learners see their start ratings beside their ratings now, choose the skill to work on first, and pick their top three steps.");
   else p("Each module has short screens with one idea each, activities with feedback, a review, two quick-check questions and a practical task called 'Do it for real'. A module is complete when the activities, the quick check and the task are done. Learners have to tick the task and write a short record of what they did.");
   p("The final check has 14 questions and the pass mark is "+PASS_MARK+". Anyone who doesn't pass is told which modules to go back to, then gets a different set of questions.");
@@ -39,7 +39,7 @@ function tutorPack(){
   MODULES.slice(0,7).forEach(function(m){ p("### "+m.title); STAGES.forEach(function(st,i){ p("- "+st.label+": "+PROGRESSION[m.id][i]); }); });
   MODULES.slice(0,7).forEach(function(m,i){
     var a=answersFor(m.id), t=c.tasks[m.id];
-    p("## Module "+(i+1)+": "+m.title+" (about "+m.mins+" minutes)");
+    p("## Module "+(i+1)+": "+m.title+" (about "+moduleMins(m)+" minutes)");
     p("Learners are told: 'In this module you will learn to "+c.outcomes[i].replace(/\.$/,"")+".'");
     p("DfE "+levelLabel()+" statements it draws on: "+c.dfe[m.id].join("; ")+".");
     p("Teaching tip: "+c.tutorNotes[i]);
@@ -49,7 +49,7 @@ function tutorPack(){
     p("### Quick check answers"); c.quickChecks[i].forEach(function(q){ p("- "+q.q+" Answer: "+q.options[q.answer]+"."); });
     if(c.nextSteps){ p("### My next step (learners choose one or write their own)"); c.nextSteps[m.id].forEach(function(x){ p("- "+x); });
       p("### Activity for the first half-term: "+t.title); t.steps().forEach(function(x){ p("- "+x); }); p("Ask them: "+t.record); }
-    if(c.doIt && DOIT_FIELDS[state.level+"-"+m.id]){ var d=DOIT_FIELDS[state.level+"-"+m.id]; p("### Do it now: "+d.title); p("Learners fill in: "+d.fields.map(function(f){return f.label.toLowerCase();}).join("; ")+". It goes on their certificate as evidence, so you can ask to see the real thing."); }
+    if(c.doIt && DOIT_FIELDS[state.level+"-"+m.id]){ var d=DOIT_FIELDS[state.level+"-"+m.id]; p("### Do it now: "+d.title); p("Learners fill in: "+d.fields.map(function(f){return f.label.toLowerCase();}).join("; ")+". It starts from an example for the learner's sector, and they can do it on their own with what the module has taught. What they write goes on their certificate as evidence, so you can ask them about it."); }
     if(!c.nextSteps){ p("### Practical task: "+t.title); t.steps().forEach(function(x){ p("- "+x); }); p("Learners record: "+t.record); }
     p("Optional extra: "+c.extras[m.id]);
   });

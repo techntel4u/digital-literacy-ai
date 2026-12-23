@@ -384,7 +384,7 @@ R.m5=function(){
     [catchUp("m5"),
      one("Start with the brief",leadPic("assets/images/real-audience.webp","A student shows a leaflet to an older woman at a community centre. They smile as they look through it together.")+flowDiagram("Four questions","",[["Who is it for?","Think about their age, needs and what they already know."],["What should they do?","What must they know or do after seeing it?"],["Where will they see it?","On a phone, a wall, a screen or paper?"],["What does it need?","Size, length, colours and any house style."]])),
      one(secT("In "),sectorBox("<p>"+(state.sector==="general"?"You":"In your sector, you")+" might make "+esc(t.audience)+".</p>",true)),
-     one("Say it plainly","<div class='mock-pair'><div class='mock-doc bad'><h4>Hard to follow</h4><p>Patrons are advised that the facility will be inaccessible for the duration of essential maintenance works.</p></div><div class='mock-doc good'><h4>Plain English</h4><p>The gym is closed while we carry out repairs.</p></div></div>"),
+     one("Say it plainly","<div class='mock-pair'><div class='mock-doc bad'><h3 class='mock-h'>Hard to follow</h3><p>Patrons are advised that the facility will be inaccessible for the duration of essential maintenance works.</p></div><div class='mock-doc good'><h3 class='mock-h'>Plain English</h3><p>The gym is closed while we carry out repairs.</p></div></div>"),
      one("Accessibility basics","<ul class='check-visual'><li>Headings made with heading styles</li><li>Text big enough to read easily</li><li>Strong colour contrast</li><li>Alt text on pictures</li><li>Links that say where they go</li><li>Colour never the only way of showing meaning</li></ul>"),
      one("Check the contrast",leadPic("assets/images/contrast.webp","Two posters side by side. One is pale and hard to see, with a red cross. The other is bold and dark and stands out clearly, with a green tick.")+para("Light grey on white is hard to read. Use dark text on a light background.","Free contrast checkers tell you whether your colours are easy enough to read. Search for 'WebAIM contrast checker'.")),
      one("Test it with a real person",para("Before you finish, show it to someone like your audience. Watch them use it.","Where they hesitate is where it needs work.")),
@@ -640,50 +640,12 @@ STAGE_CONTENT.l3y1.doIt=true;
 (function(){
   var R0=STAGE_CONTENT.l3y1.render;
   function at(list, title){ for(var i=0;i<list.length;i++){ var s=list[i]; if(s && s.t && (s.t===title || (title.slice(-1)===" " && s.t.indexOf(title)===0))) return i; } return -1; }
-  function before(list,title,add){ var i=at(list,title); if(i<0) i=list.length; list.splice.apply(list,[i,0].concat(add)); }
-  function after(list,title,add){ var i=at(list,title); i=(i<0)?list.length:i+1; list.splice.apply(list,[i,0].concat(add)); }
+  function miss(t){ (window.ACT_MISSING=window.ACT_MISSING||[]).push("l3y1: "+t); }
+  function before(list,title,add){ var i=at(list,title); if(i<0){ miss(title); i=list.length; } list.splice.apply(list,[i,0].concat(add)); }
+  function after(list,title,add){ var i=at(list,title); if(i<0) miss(title); i=(i<0)?list.length:i+1; list.splice.apply(list,[i,0].concat(add)); }
   function wrap(m, fn){ var orig=R0[m]; R0[m]=function(){ var r=orig(); r.screens=r.screens.filter(Boolean); fn(r.screens); return r; }; }
 
-  /* ---- Do it now tasks ---- */
-  var D={
-    m1:["Test an AI tool",[{k:"task",label:"The task you gave it",ph:"For example, the task suggested for your sector",min:10,long:true},
-        {k:"tool",label:"Which tool, and the date",ph:"For example, Gemini, 3 February",min:5},
-        {k:"right",label:"What it got right",ph:"",min:10,long:true},{k:"wrong",label:"What it got wrong",ph:"Write 'Nothing I could find' if so, and how you checked",min:10,long:true},
-        {k:"missing",label:"What it missed",ph:"",min:5,long:true},{k:"verdict",label:"Your verdict: what is it fit for?",ph:"For example, fine for a first draft, but someone must check the rules",min:15,long:true}],
-      ["I checked it against an official or expert source for my sector","I didn't put any real person's details into the tool","My verdict says what the tool is and isn't fit for"],
-      "Use the task for your sector from earlier in this module, or one your tutor gives you."],
-    m2:["Start your AI log",[{k:"date",label:"Date",ph:"For example, 3 February",min:3},{k:"tool",label:"Tool",ph:"For example, Copilot",min:3},
-        {k:"asked",label:"What I asked",ph:"",min:10,long:true},{k:"used",label:"What I used, and what I changed",ph:"Or 'nothing copied, I used it to understand'",min:10,long:true},
-        {k:"checked",label:"How I checked it",ph:"",min:10,long:true}],
-      ["I've saved my log in my project folder","I'll add an entry every time I use AI for this project","I know what my brief says about AI"],
-      "Use a real time you've used AI for college work. If you haven't yet, use AI now to explain a word from your course, and log that."],
-    m3:["Trace a claim",[{k:"claim",label:"The claim, word for word",ph:"",min:10,long:true},{k:"where",label:"Where you saw it, and when",ph:"",min:5},
-        {k:"cites",label:"Who or what it quotes",ph:"",min:5,long:true},{k:"original",label:"The original source you reached",ph:"Or what stopped you reaching it",min:5,long:true},
-        {k:"changed",label:"What changed on the way",ph:"For example, 'some people' became 'everyone'",min:5,long:true},{k:"verdict",label:"Your verdict",ph:"True, misleading, false, or can't tell yet",min:5}],
-      ["I went back to the original, or said why I couldn't","I didn't rely on an AI tool to tell me if it was true","I noted the date of the original"],
-      "Pick a claim about your sector you've seen online this month, or the one from earlier in this module."],
-    m4:["Set up your project space",[{k:"where",label:"Where it lives",ph:"For example, a shared drive called 'Care project 2027'",min:5},
-        {k:"folders",label:"Your folders, in order",ph:"01 Plan, 02 Research…",min:10,long:true},{k:"access",label:"Who has access, and at what level",ph:"For example, group can edit, tutor can comment",min:10,long:true},
-        {k:"names",label:"How you'll name files",ph:"For example, Project_Topic_Date",min:5}],
-      ["It's in one shared place, not someone's own drive","Each person has only the access they need","Everyone in the group knows the naming rule"],
-      "Set it up for real for a project you're doing now, or a practice one. Then fill this in."],
-    m5:["Make it for a real audience",[{k:"what",label:"What you made",ph:"For example, a leaflet, a poster, a slide",min:5},
-        {k:"who",label:"Who it's for, and what they need",ph:"",min:10,long:true},{k:"tested",label:"Who tested it, and what they said",ph:"",min:10,long:true},
-        {k:"changed",label:"What you changed because of it",ph:"",min:10,long:true}],
-      ["I used plain English","I checked the headings, colour contrast and alt text","A real person from the audience, or someone like them, tried it"],
-      "Use something you're making for your course, or make a one-page notice for your sector."],
-    m6:["Write a professional email",[{k:"to",label:"Who it's to, and why",ph:"For example, my placement supervisor, to confirm my start date",min:10},
-        {k:"subject",label:"Subject line",ph:"",min:5},{k:"email",label:"Your email",ph:"Dear…",min:80,long:true}],
-      ["The subject says exactly what it's about","It has a greeting with their name, one main point and a polite close","It has my name and course in the signature","I read it again before I'd send it"],
-      "Write a real email you need to send, such as to a placement, an employer or a tutor. You don't have to send it from here."],
-    m7:["Plan a safe work purchase",[{k:"what",label:"What you'll buy, and why",ph:"",min:10,long:true},{k:"permission",label:"Who gives permission, and the budget",ph:"",min:5},
-        {k:"checks",label:"How you checked the supplier",ph:"Address, company number, reviews…",min:10,long:true},{k:"pay",label:"How you'll pay",ph:"For example, the company card",min:5},
-        {k:"records",label:"Where the records will go",ph:"",min:5}],
-      ["I'd get permission before I buy","I've checked the supplier is real","I'd pay the approved way, never to a stranger's bank account","I know where the receipt and invoice go"],
-      "Plan something your course, placement or a business might really need."]
-  };
-  Object.keys(D).forEach(function(m){ registerDoIt("l3y1-"+m, D[m][0], D[m][1]); });
-  function doIt(m){ var d=D[m]; return doItScreen("Do it now: "+d[0].charAt(0).toLowerCase()+d[0].slice(1), "l3y1-"+m, d[3], d[1], d[2]); }
+  function doIt(m){ return doItFor("l3y1",m); }
 
   wrap("m1",function(L){
     before(L,"Test it like a professional",[revealScreen("Would you trust it?",para("An AI tool gives you a confident, well-written answer about the rules for a task in your sector."),
