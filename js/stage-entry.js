@@ -53,7 +53,7 @@ STAGE_CONTENT.entry = {
   m4:[["Log in","Type your email and password to open your account."],["Save","Keep your work, so you can open it again."],["File","One piece of work on a computer, like a letter or a photo."],["Folder","A place to keep files together."],["Cloud","Space on the internet for your files. You can open them on any computer or phone."]],
   m5:[["Type","Use the keyboard to write."],["Edit","Change your writing to make it better."],["Document","A page of writing on a computer, like a letter."],["Title","The name at the top of a page."]],
   m6:[["Message","Words you send to someone on a phone or computer."],["Email","A message you send to an email address."],["Subject","The short title of an email. It says what the email is about."],["Group chat","A chat with many people at the same time."]],
-  m7:[["Private","Only for you, or for people you choose."],["Password","A secret word that opens your account."],["Scam","A trick to take your money or your details."],["Report","Tell someone who can help."]]
+  m7:[["Private","Only for you, or for people you choose."],["Password","A secret word that opens your account."],["Scam","A trick to take your money or your details."],["Report","Tell someone who can help."],["Safeguarding team","People at college who keep you safe. Tell them if someone hurts or scares you."]]
  },
  tasks:{
   m1:{title:"Ask and check",time:"about 5 minutes",
@@ -234,7 +234,7 @@ R.m4=function(){
    screens:[
     one("Log in",leadPic("assets/images/entry-log-in.webp","A young man in a wheelchair logs in on a college computer. A friendly helper points to the screen.")+"<ol class='big-list'><li>Type your college email address.</li><li>Type your password. Nobody else can see it.</li><li>Choose Next or Sign in.</li></ol><p class='muted'>If you forget your password, ask your tutor or IT.</p>"),
     one("Save your work",leadPic("assets/images/cloud-sync.webp","Files go up from a laptop into the cloud, and down to a phone.")+para("At college, keep your work in "+esc(P().drive)+". It is in the cloud.","You can open it at college, at home or on your phone. If your phone breaks, your work is safe.")),
-    one("Give it a good name","<div class='mock-pair'>"+fileList("Hard to find",["Document1","aaa","new"],"bad")+fileList("Easy to find",["English_Letter_2027-01-14","Maths_Money_2027-01-20"],"good")+"</div><p class='point-text'>A good name says what it is, and the date.</p>"),
+    one("Give it a good name","<div class='mock-pair'>"+fileList("Hard to find",["Document1","aaa","new"],"bad")+fileList("Easy to find",["English_Letter_2027-01-14","Maths_Money_2027-01-20"],"good")+"</div><p class='point-text'>A good name says what it is, and the date.</p><p class='point-text'>Write the date as year, month, day: 2027-01-14. Then your files stay in date order.</p>"),
     one("Find it again",para("Open "+esc(P().drive)+".","Look in your folder, or type the name in the search box at the top.")),
     one("Sign out",para("On a college computer, always sign out when you finish.","Then nobody else can open your work or your email.")),
     one("When it stops working",leadPic("assets/images/frozen-laptop.webp","A young man calmly turns his laptop off and on again. A cup of tea is next to him.")+flowDiagram("Try these in order","",[["Check","Is it on? Is the Wi-Fi on?"],["Restart","Close the app and open it again."],["Ask","Ask your tutor or IT."]])),

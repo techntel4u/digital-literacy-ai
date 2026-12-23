@@ -311,7 +311,7 @@ function introScreens(i){
   if(i<7 && kw){
     out.push({t:"Key words", html:'<div class="glossary">'+kw.map(function(g){
       return '<div><b>'+esc(g[0])+'</b>'+esc(g[1])+'</div>';
-    }).join("")+'</div><p class="muted">If you come across any other new words, ask your tutor.</p>'});
+    }).join("")+'</div><p class="muted">Forgotten a word later? Choose Words at the top of the page to see them all.</p>'});
   }
   return out;
 }
@@ -441,8 +441,57 @@ function buildScreens(i){
   var body=r.screens.filter(Boolean).map(function(s){ if(s.qcAt!==undefined){ used[s.qcAt]=1; return qcs[s.qcAt]; } return s; });
   var rest=qcs.filter(function(_,n){ return !used[n]; });
   var recall=(C().recall && typeof recallScreen==="function") ? recallScreen(i) : null;
-  var intro=introScreens(i); if(recall) intro=intro.concat([recall]);
-  return [].concat(intro, mergeReading(body, m.id), [summaryScreen(i)], rest, taskScreens(i), [completeScreen(i)]);
+  var intro=introScreens(i);
+  return arrangeModule(i, intro[0], intro[1]||null, recall, mergeReading(body, m.id), summaryScreen(i), rest, taskScreens(i), completeScreen(i));
+}
+/* ---------- No two modules run in the same order (December 2026) ----------
+   Every module used to run: intro, key words, recall, teaching, Do it now, summary, last check, next step.
+   Now each module gets one of six running orders, and each level puts them in a different sequence, so learners
+   can't tell what's coming next. What changes:
+   hook      opens with a 'Think first' question (or the recall question) before anything is taught
+   words     key words on their own screen, or shown in a box on the first teaching screen
+   recall    the question from an earlier module comes at the start, in the middle or later on
+   checkFirst  the last quick check comes before 'What you've learned', not after it
+   doitLate  'Do it now' comes after 'What you've learned', as the last thing to do
+   extraFirst  'Want a bit more?' comes before 'My next step'
+   Teaching screens and the activities tied to them never change order, so nothing is asked before it's taught. */
+var LAYOUTS=[
+  {words:"screen", recall:"start", hook:false, checkFirst:false, doitLate:false, extraFirst:false},
+  {words:"screen", recall:"mid",   hook:true,  checkFirst:true,  doitLate:false, extraFirst:true},
+  {words:"fold",   recall:"start", hook:false, checkFirst:true,  doitLate:true,  extraFirst:false},
+  {words:"fold",   recall:"mid",   hook:true,  checkFirst:false, doitLate:false, extraFirst:false},
+  {words:"screen", recall:"open",  hook:false, checkFirst:false, doitLate:true,  extraFirst:true},
+  {words:"fold",   recall:"late",  hook:true,  checkFirst:true,  doitLate:false, extraFirst:true}
+];
+var LAYOUT_ORDER={entry:[0,3,1,4,2,5,3], l1:[2,5,0,3,1,4,0], l2:[4,1,5,2,0,3,5], l3y1:[1,4,2,5,3,0,2], l3y2:[3,0,4,1,5,2,4]};
+function layoutFor(i){ var o=LAYOUT_ORDER[state.level]||LAYOUT_ORDER.l1; return LAYOUTS[o[i]]; }
+function arrangeModule(i, title, kw, recall, body, summary, rest, tasks, complete){
+  var L=layoutFor(i), mod=MODULES[i].id, head=[title], B=body.slice();
+  /* Hook: the first 'Think first' screen moves to just after the module's opening screen. */
+  if(L.hook){
+    var h=B.findIndex(function(s){ return s.act==="reveal"; });
+    if(h>1){ head.push(B.splice(h,1)[0]); }
+  }
+  if(recall && L.recall==="open"){ head.push(recall); recall=null; }
+  /* Key words: their own screen, or a box at the top of the first teaching screen. */
+  if(kw){
+    var f=L.words==="fold" ? B.findIndex(function(s){ return !s.act && !s.gate && s.qcAt===undefined && s.t; }) : -1;
+    if(f>=0){
+      var s=B[f], kwHtml=kw.html.replace(/<p class="muted">[\s\S]*<\/p>$/,"");
+      B[f]=Object.assign({}, s, {wordsBox:true, html:'<div class="words-box"><h3 class="words-h">Key words</h3>'+kwHtml+'</div>'+s.html,
+        clips:function(){ return [STAGE_CLIP_PREFIX()+mod+"-key-words"].concat(screenClips(mod, s)); }});
+    } else head.push(kw);
+  }
+  if(recall){
+    if(L.recall==="start") head.push(recall);
+    else { var at=Math.max(1, Math.round(B.length*(L.recall==="late"?0.66:0.4))); B.splice(at,0,recall); }
+  }
+  var end=[], doit=null;
+  if(L.doitLate){ var d=B.findIndex(function(s){ return s.act==="doit"; }); if(d>=0) doit=B.splice(d,1)[0]; }
+  if(L.checkFirst){ end=end.concat(rest,[summary]); } else { end=end.concat([summary],rest); }
+  if(doit){ var si=end.indexOf(summary); end.splice(si+1,0,doit); }
+  var t=tasks.slice(); if(L.extraFirst && t.length>1) t.reverse();
+  return [].concat(head, B, end, t, [complete]);
 }
 /* Two short reading screens in a row become one, so learners spend their clicks on doing, not paging.
    Both keep their own heading and their recorded audio plays one after the other. Screens with anything
@@ -458,7 +507,8 @@ function mergeReading(list, mod){
   var out=[];
   for(var k=0;k<list.length;k++){
     var a=list[k], b=list[k+1];
-    if(isReading(a) && isReading(b) && wordsIn(a.html)+wordsIn(b.html)<=(MERGE_MAX_WORDS[state.level]||110)
+    /* A sector example can be the second half of a screen, never the first, so its heading never sits over other content. */
+    if(isReading(a) && isReading(b) && !/sector-box/.test(a.html) && wordsIn(a.html)+wordsIn(b.html)<=(MERGE_MAX_WORDS[state.level]||110)
        && !(/<img/i.test(a.html) && /<img/i.test(b.html))){
       out.push(mergedScreen(a,b,mod)); k++; continue;
     }
@@ -764,14 +814,15 @@ function progressScreen(){
       var box=$("progressBox");
       box.innerHTML=selfAreas().map(function(h,i){
         var was=state.selfStart[i];
-        return '<div class="rate-row"><div><b>'+esc(h)+'</b><div class="was">At the start: <b>'+(was===undefined?"not rated":esc(RATE_LABELS[was]))+'</b></div></div>'
+        return '<div class="rate-row"><div><b>'+esc(h)+'</b><div class="was">At the start: <b>'+(was===undefined?"not rated":esc(RATE_LABELS[was]))+'</b>'+(areaCheck(i)?' &nbsp;·&nbsp; '+esc(areaCheckLine(i)):'')+'</div></div>'
           +'<div class="rate-btns" role="group" aria-label="'+esc(h)+', now">'+RATE_LABELS.map(function(l,v){
             return '<button type="button" class="rate-btn" data-rate="'+i+'" data-val="'+v+'" aria-pressed="'+(state.selfEnd[i]===v)+'">'+esc(l)+'</button>'; }).join("")
           +'</div><div class="moved" id="moved'+i+'" role="status"></div></div>';
       }).join("");
       function moved(i){
         var a=state.selfStart[i], b=state.selfEnd[i], el=$("moved"+i); if(b===undefined||a===undefined){ el.textContent=""; return; }
-        el.innerHTML=progressBar(i)+'<b>'+(b>a ? "▲ Up "+(b-a)+(b-a===1?" step":" steps")+". Well done." : (b===a ? "The same as the start." : "Lower than the start. That is OK. Ask for help with this."))+'</b>';
+        el.innerHTML=progressBar(i)+'<b>'+(b>a ? "▲ Up "+(b-a)+(b-a===1?" step":" steps")+"." : (b===a ? "The same as the start." : "Lower than the start. That is OK. Ask for help with this."))+'</b>'
+          +(ratingTooHigh(i)?'<p class="rate-warn">Your final check had mistakes here. Have another look at '+areaCheck(i).mods.map(function(m){ return "Module "+(m+1); }).join(" and ")+' before you rate it this high.</p>':'');
         el.classList.toggle("up",b>a);
       }
       selfAreas().forEach(function(_,i){ moved(i); });
@@ -780,6 +831,7 @@ function progressScreen(){
         var i=parseInt(b.getAttribute("data-rate"),10); state.selfEnd[i]=parseInt(b.getAttribute("data-val"),10);
         Array.prototype.forEach.call(box.querySelectorAll('[data-rate="'+i+'"]'),function(c){ c.setAttribute("aria-pressed",c===b?"true":"false"); });
         moved(i); saveProgress(); refreshGate();
+        var rw=$("moved"+i).querySelector(".rate-warn"); if(rw && window.Narr && Narr.feedbackBar){ var d=document.createElement("div"); d.className="fb-audio"; rw.appendChild(d); Narr.feedbackBar(d,["common-rating-check"],true); }
       });
       function showFocus(){ Array.prototype.forEach.call($("focusBox").querySelectorAll("[data-focus]"),function(c){
         var on=state.focusArea===parseInt(c.getAttribute("data-focus"),10); c.setAttribute("aria-pressed",on?"true":"false"); c.classList.toggle("picked-right",on); }); }
@@ -877,6 +929,56 @@ function doItSummary(){
   }).join("");
   return rows?'<h3>What I did: practical tasks</h3>'+rows:"";
 }
+/* Which modules each self-rating area covers, so a learner's rating can be set against their final check. */
+var AREA_MODS={entry:[[0,1],[3],[4],[5],[2,6]], l1:[[0,1],[2],[3],[4,5],[6]], l2:[[0,1],[2],[3],[4,5],[6]],
+  l3y1:[[0,1],[2],[3],[4,5],[6]], l3y2:[[0,1],[2],[3],[4,5],[6]]};
+function areaCheck(i){
+  /* Only for this stage's own five areas; older records used different areas. */
+  if(!C().selfAreas || selfAreas()!==C().selfAreas) return null;
+  var mods=(AREA_MODS[state.level]||[])[i]; if(!mods || state.quizScore===null || state.quizScore===undefined) return null;
+  var Q=currentQuiz(), right=0, total=0;
+  Q.forEach(function(item,qi){ if(mods.indexOf(item.mod)>=0){ total++; if(state.quizAnswers[qi]===item.answer) right++; } });
+  return total?{right:right,total:total,mods:mods}:null;
+}
+function areaCheckLine(i){ var c=areaCheck(i); return c?'Final check: '+c.right+' of '+c.total+' right':''; }
+/* Rated 'On my own' or higher, but got some of the final check wrong in that area. */
+function ratingTooHigh(i){ var c=areaCheck(i), b=state.selfEnd[i]; return !!c && b!==undefined && b>=2 && c.right<c.total; }
+function certPills(){ return selfAreas().map(function(h){ return '<span>'+esc(h.split(":")[0])+'</span>'; }).join(""); }
+function certHtml(name, s, today){
+  return '<div class="certificate" role="img" aria-label="Certificate of Completion for '+esc(name||"you")+', '+esc(COURSE_NAME)+', '+esc(s.label)+', '+esc(levelLabel())+', '+today+'">'
+    +'<div class="cf-inner">'
+    +'<img class="cf-logo" src="assets/images/cowc-logo.png" alt="City of Wolverhampton College">'
+    +'<div class="cf-title">Certificate of Completion</div>'
+    +'<div class="cf-small">This is to certify that</div>'
+    +'<div class="cf-name">'+(name?esc(name):'Your name')+'</div>'
+    +'<div class="cf-small">has completed the '+esc(levelLabel())+' stage of</div>'
+    +'<div class="cf-course">'+esc(COURSE_NAME)+'</div>'
+    +'<div class="cf-meta">'+esc(s.label)+' &middot; '+esc(levelLabel())+'</div>'
+    +'<div class="cf-habits">'+certPills()+'</div>'
+    +'<div class="cf-foot">'
+    +'<div class="cf-sign"><div class="cf-val">'+today+'</div><div class="cf-line"></div><div class="cf-lab">Date</div></div>'
+    +'<div class="cf-seal"><div><b>Passed</b><span>Final check</span><span>'+state.quizScore+' / '+currentQuiz().length+'</span></div></div>'
+    +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
+    +'</div>'+'<div class="cf-id">'+(state.credentialId?'Credential ID '+esc(state.credentialId)+' &middot; ':'')+'A college programme. Not an Essential Digital Skills qualification.</div>'+'</div></div>';
+}
+/* The learning record: everything the learner did, kept apart from the certificate so the certificate stays one page. */
+function recordHtml(name, s, today){
+  return '<div class="record-print"><div class="rec-head"><h2>My learning record</h2><p>'+esc(name||"")+' &middot; '+esc(COURSE_NAME)+' &middot; '+esc(levelLabel())+' &middot; '+esc(s.label)+' &middot; '+today+'</p></div>'
+    +'<h3>How I rated myself</h3><table class="rec-table"><thead><tr><th scope="col">Area</th><th scope="col">At the start</th><th scope="col">At the end</th><th scope="col">Final check</th></tr></thead><tbody>'
+    +selfAreas().map(function(h,i){ var a=state.selfStart[i], b=state.selfEnd[i], c=areaCheck(i);
+      return '<tr><th scope="row">'+esc(h)+'</th><td>'+(a===undefined?'Not rated':esc(RATE_LABELS[a]))+'</td><td>'+(b===undefined?'Not rated':esc(RATE_LABELS[b]))+'</td><td>'+(c?c.right+' of '+c.total:'')+'</td></tr>'; }).join("")
+    +'</tbody></table>'
+    +(useSteps() ? entryStepsSummary() : '')
+    +simSummary()+doItSummary()+'</div>';
+}
+function printOnly(which){
+  if(which==="record" && $("recordBox")) $("recordBox").open=true;
+  document.body.classList.add(which==="record"?"printing-record":"printing-cert");
+  var done=function(){ document.body.classList.remove("printing-record","printing-cert"); window.removeEventListener("afterprint",done); };
+  window.addEventListener("afterprint",done);
+  window.print();
+  setTimeout(done, 1500);
+}
 function renderCertificate(){
   var area=$("certArea"), checks=certChecks(), all=checks.every(function(c){return c.ok;});
   if(!all){
@@ -896,40 +998,20 @@ function renderCertificate(){
   if(!state.completedOn){ var now=new Date(); state.completedOn=now.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); state.completedISO=now.toISOString().slice(0,10); }
   if(window.Badge) Badge.ensureCredential();
   saveProgress();
-  var today=state.completedOn;
-  var name=state.name||"";
+  var today=state.completedOn, name=state.name||"";
   area.innerHTML='<p class="lead">Congratulations. You have finished the '+esc(levelLabel())+' stage.</p>'
-    +'<div class="print-area"><div class="certificate" role="img" aria-label="Certificate of Completion for '+esc(name||"you")+', '+esc(COURSE_NAME)+', '+esc(s.label)+', '+esc(levelLabel())+', '+today+'">'
-    +'<div class="cf-inner">'
-    +'<img class="cf-logo" src="assets/images/cowc-logo.png" alt="City of Wolverhampton College">'
-    +'<div class="cf-title">Certificate of Completion</div>'
-    +'<div class="cf-small">This is to certify that</div>'
-    +'<div class="cf-name">'+(name?esc(name):'Your name')+'</div>'
-    +'<div class="cf-small">has completed the '+esc(levelLabel())+' stage of</div>'
-    +'<div class="cf-course">'+esc(COURSE_NAME)+'</div>'
-    +'<div class="cf-meta">'+esc(s.label)+' &middot; '+esc(levelLabel())+'</div>'
-    +'<div class="cf-habits"><span>Devices</span><span>Creating</span><span>Communicating</span><span>Transacting</span><span>Safety</span></div>'
-    +'<div class="cf-foot">'
-    +'<div class="cf-sign"><div class="cf-val">'+today+'</div><div class="cf-line"></div><div class="cf-lab">Date</div></div>'
-    +'<div class="cf-seal"><div><b>Passed</b><span>Final check</span><span>'+state.quizScore+' / 14</span></div></div>'
-    +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
-    +'</div>'+'<div class="cf-id">'+(state.credentialId?'Credential ID '+esc(state.credentialId)+' &middot; ':'')+'A college programme. Not an Essential Digital Skills qualification.</div>'+'</div></div>'
-    +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
-    +selfAreas().map(function(h,i){ var a=state.selfStart[i], b=state.selfEnd[i], n='<b>'+esc(h.split(":")[0])+'</b>';
-      if(a===undefined || b===undefined) return '<li>'+n+': not rated</li>';
-      return '<li class="plan-row">'+n+'<div>'+progressBar(i)+(b>a?'<b class="up">▲ Up '+(b-a)+(b-a===1?' step':' steps')+'</b>':'')+'</div></li>'; }).join("")
-    +'</ul>'+(useSteps() ? entryStepsSummary() : '<h3>What I did</h3>'
-    +MODULES.slice(0,7).map(function(m,i){
-      var r=(state.tasks[m.id]||"").trim();
-      return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(r?esc(r).replace(/\n/g,"<br>"):'<span class="muted">Nothing written</span>')+'</p></div>';
-    }).join(""))+doItSummary()+'</div></div>'
+    +'<div class="print-area cert-print">'+certHtml(name,s,today)+'</div>'
+    +(name?'':'<label class="f no-print">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
+    +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save my certificate</button></div>'
+    +'<details class="record" id="recordBox"><summary>My learning record <span class="muted">(what you did, your ratings and your answers)</span></summary>'
+    +recordHtml(name,s,today)
+    +'<div class="final-actions"><button type="button" class="btn secondary" id="printRecordBtn">Print or save my learning record</button></div></details>'
     +passportHtml()
     +'<div id="sharePanel"></div>'
-    +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
-    +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save as PDF</button></div>'
-    +'<p class="muted">Show your certificate to your tutor. Keep your '+(useSteps()?'top three steps':'three commitments')+' somewhere you will see them, and look back at them at half-term.</p>';
+    +'<p class="muted">Show your certificate and learning record to your tutor. Keep your '+(useSteps()?'top three steps':'three commitments')+' somewhere you will see them, and look back at them at half-term.</p>';
   if($("certName")) $("certName").addEventListener("change",function(){ state.name=this.value.trim(); saveProgress(); renderCertificate(); updateProgress(); });
-  $("printBtn").addEventListener("click",function(){ window.print(); });
+  $("printBtn").addEventListener("click",function(){ printOnly("cert"); });
+  $("printRecordBtn").addEventListener("click",function(){ printOnly("record"); });
   if(window.Badge) Badge.renderShare($("sharePanel"));
 }
 
@@ -1128,3 +1210,16 @@ function openLangHelp(){
   if(d.showModal) d.showModal(); else d.setAttribute("open","");
 }
 document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-lang-help]"); if(b) openLangHelp(); });
+/* Every key word in this stage, so learners can look one up without a tutor (December 2026). */
+function openWords(){
+  var d=$("wordsDlg"); if(!d) return;
+  var kw=C().keywords||{};
+  $("wordsTitle").textContent="Key words: "+levelLabel();
+  $("wordsList").innerHTML=MODULES.slice(0,7).map(function(m,i){
+    var list=kw[m.id]; if(!list) return "";
+    return '<h3 class="words-mod">Module '+(i+1)+': '+esc(m.title)+'</h3><div class="glossary">'+list.map(function(g){
+      return '<div><b>'+esc(g[0])+'</b>'+esc(g[1])+'</div>'; }).join("")+'</div>';
+  }).join("");
+  if(d.showModal) d.showModal(); else d.setAttribute("open","");
+}
+document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("#wordsBtn"); if(b) openWords(); });

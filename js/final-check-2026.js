@@ -106,5 +106,5 @@ swapQC("l3y1",6,1,"You bought supplies with the company card. What do you do wit
 
 /* Minutes for each module, worked out in December 2026 from what's on each screen: reading speed for the level,
    plus time for each activity and Do it now task. Recalculate with the learner tests if modules change. */
-var MODULE_MINS={"entry": {"m1": 25, "m2": 22, "m3": 19, "m4": 22, "m5": 22, "m6": 21, "m7": 24}, "l1": {"m1": 27, "m2": 29, "m3": 24, "m4": 27, "m5": 27, "m6": 28, "m7": 30}, "l2": {"m1": 32, "m2": 34, "m3": 28, "m4": 29, "m5": 30, "m6": 29, "m7": 32}, "l3y1": {"m1": 30, "m2": 29, "m3": 25, "m4": 26, "m5": 27, "m6": 25, "m7": 29}, "l3y2": {"m1": 32, "m2": 28, "m3": 27, "m4": 26, "m5": 25, "m6": 26, "m7": 26}};
+var MODULE_MINS={"entry": {"m1": 25, "m2": 22, "m3": 19, "m4": 25, "m5": 22, "m6": 24, "m7": 24}, "l1": {"m1": 30, "m2": 29, "m3": 24, "m4": 30, "m5": 30, "m6": 31, "m7": 30}, "l2": {"m1": 35, "m2": 34, "m3": 28, "m4": 29, "m5": 33, "m6": 32, "m7": 35}, "l3y1": {"m1": 30, "m2": 29, "m3": 25, "m4": 29, "m5": 27, "m6": 28, "m7": 29}, "l3y2": {"m1": 32, "m2": 28, "m3": 30, "m4": 26, "m5": 25, "m6": 29, "m7": 26}};
 function moduleMins(m){ var t=MODULE_MINS[state.level]; return (t && t[m.id]) || Math.round(m.mins*(C().pace||1)); }

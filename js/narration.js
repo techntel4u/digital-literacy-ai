@@ -652,8 +652,8 @@ var SECTOR_CLIPS = {
   m1:{"In ":["sector-aislip-@"]},
   m2:{"Keep people out of it":["m2-keep-people-out-of-it-a","sector-data-@","m2-keep-people-out-of-it-b"]},
   m3:{"Your call: a claim in your sector":["sector-claim-@"]},
-  m4:{"In ":["m4-in-your-sector","sector-job-@"]},
-  m5:{"In ":["m5-in-your-sector","sector-job-@"]},
+  m4:{"In ":["sector-l1files-@"]},
+  m5:{"In ":["sector-l1docs-@"]},
   m6:{"Keep people's details out":["m6-keep-peoples-details-out-a","sector-data-@","m6-keep-peoples-details-out-b"]},
   m7:{"At work in ":["m7-at-work-a","sector-data-@","m7-at-work-b"]}
 };

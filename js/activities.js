@@ -231,36 +231,82 @@ function revealScreen(t, before, question, answer){
 }
 
 /* ---------- Do it now: a guided practical task ----------
-   fields: [{k, label, ph, min, long}]. checklist: strings. What learners write goes on their certificate. */
+   fields: [{k, label, ph, min, long, kind}]. checklist: strings. What learners write goes in their learning record.
+   December 2026: answers are checked properly. Every box needs real words (not 'abc' or 'asdf asdf'), and some boxes
+   check for what the task asks for, such as a date in a file name or a greeting in an email. A box that isn't right yet
+   says what's missing, and 'Check my answers' gives spoken feedback. */
+var DOIT_KINDS={
+  filename:{test:function(v){ return /\d{4}-\d{2}-\d{2}/.test(v) && /[A-Za-z]{3,}/.test(v); }, hint:"Put what it is and the date, like Work_Notes_2027-01-14."},
+  statement:{test:function(v){ return /\b(gemini|copilot|chatgpt|chatbot|claude|grammarly|translator|ai|tool)\b/i.test(v) && /\bcheck/i.test(v); }, hint:"Say which tool you used, and how you checked what it gave you."},
+  email:{test:function(v){ return /^\s*(hello|hi|dear|good (morning|afternoon))\b/i.test(v) && /(thank|regards|best wishes|many thanks)/i.test(v); }, hint:"Start with a greeting, like Hello and their name, and end with Thank you or Kind regards and your name."},
+  harvard:{test:function(v){ return /\(\s*\d{4}\s*\)/.test(v) && /(available at|https?:\/\/|www\.)/i.test(v) && /accessed/i.test(v); }, hint:"A Harvard reference needs the author, the year in brackets, the title, 'Available at:' and the link, and the date you accessed it."},
+  cite:{test:function(v){ return /\([^()]*\d{4}[^()]*\)/.test(v); }, hint:"Add a citation in brackets with the author and year, like (NHS, 2026)."},
+  prompt:{test:function(v){ return (v.match(/[A-Za-z']+/g)||[]).length>=12; }, hint:"Say who you are, what you need and how you want it. That takes at least a full sentence."},
+  formula:{test:function(v){ return /=\s*(sum|average|max|min|count|median)\s*\(/i.test(v); }, hint:"A formula starts with an equals sign, like =SUM(B2:B6)."},
+  aiNamed:{test:function(v){ return /\b(chatbot|ai|gemini|copilot|chatgpt|tool|app)\b/i.test(v); }, hint:"Say that you used a chatbot, and what it did."},
+  autoreply:{test:function(v){ return /\b(back|return|until|till)\b/i.test(v) && /\b(contact|email|call|speak|ask|phone|message)/i.test(v); }, hint:"Say when you're back, and who to contact in the meantime."},
+  subject:{test:function(v){ return (v.match(/[A-Za-z0-9']+/g)||[]).length>=2; }, hint:"A subject needs a few words that say what it's about."}
+};
+function fieldProblem(f, v){
+  v=String(v||"").trim(); var min=f.min||3;
+  if(!v) return "Fill this in.";
+  if(v.length<min) return "Write a bit more.";
+  var words=v.match(/[A-Za-z\u00C0-\u024F']+/g)||[];
+  var real=words.filter(function(w){ return w.length>=2 && /[aeiouy]/i.test(w) && !/(.)\1\1/i.test(w) && !/^(asdf|qwer|zxcv|sdf|jkl)/i.test(w); });
+  var uniq={}; real.forEach(function(w){ uniq[w.toLowerCase()]=1; });
+  var need=Math.max(1, Math.round(min/10));
+  if(f.kind!=="filename" && f.kind!=="formula" && (real.length<need || Object.keys(uniq).length<Math.min(need,3))) return "Use real words, so it makes sense to someone reading it.";
+  if(f.kind && DOIT_KINDS[f.kind] && !DOIT_KINDS[f.kind].test(v)) return DOIT_KINDS[f.kind].hint;
+  return "";
+}
 function doItScreen(t, id, intro, fields, checklist, tip, opts){
   opts=opts||{};
   return {t:t, act:"doit", doit:id, html:"<div class='doit-badge'>Do it now</div><p class='point-text'>"+intro+"</p>"+(opts.scen?"<div class='doit-scen'><b>Your sector</b>"+esc(opts.scen)+"</div>":"")+"<p class='point-text'><b>Fill in:</b></p>"
     +fields.map(function(f){
-      var inp=f.long?"<textarea id='di_"+id+"_"+f.k+"' rows='3' placeholder='"+esc(f.ph||"")+"'></textarea>":"<input type='text' id='di_"+id+"_"+f.k+"' placeholder='"+esc(f.ph||"")+"'>";
-      return "<label class='f' for='di_"+id+"_"+f.k+"'>"+esc(f.label)+"</label>"+inp; }).join("")
+      var fid="di_"+id+"_"+f.k, hid=fid+"_h";
+      var inp=f.long?"<textarea id='"+fid+"' rows='3' aria-describedby='"+hid+"' placeholder='"+esc(f.ph||"")+"'></textarea>":"<input type='text' id='"+fid+"' aria-describedby='"+hid+"' placeholder='"+esc(f.ph||"")+"'>";
+      return "<label class='f' for='"+fid+"'>"+esc(f.label)+"</label>"+inp+"<p class='field-hint' id='"+hid+"'></p>"; }).join("")
     +"<p class='point-text'><b>Before you move on, check:</b></p><div class='checklist' id='diList_"+id+"'>"
     +checklist.map(function(c,i){ return "<label class='check-item'><input type='checkbox' data-c='"+i+"'> "+esc(c)+"</label>"; }).join("")+"</div>"
-    +(tip?"<p class='muted'>"+tip+"</p>":"")+"<p class='muted small-print' id='diNote_"+id+"' role='status'></p>",
+    +(tip?"<p class='muted'>"+tip+"</p>":"")
+    +"<div class='act-row'><button type='button' class='btn' id='diCheck_"+id+"'>Check my answers</button></div>"
+    +fbHtml("diFb_"+id)+liveHtml("di_"+id)
+    +"<p class='muted small-print' id='diNote_"+id+"'></p>",
     gate:function(){ return doItComplete(id,fields,checklist); },
     wire:function(){
       var w=work(id); if(!w.f) w.f={}; if(!w.ticks) w.ticks={};
       fields.forEach(function(f){ var el=$("di_"+id+"_"+f.k); el.value=w.f[f.k]||"";
-        el.addEventListener("input",function(){ w.f[f.k]=el.value; note(); saveProgress(); refreshGate(); }); });
+        el.addEventListener("input",function(){ w.f[f.k]=el.value; hint(f); note(); saveProgress(); refreshGate(); }); });
       var list=$("diList_"+id);
       Array.prototype.forEach.call(list.querySelectorAll("input"),function(b){ b.checked=!!w.ticks[b.getAttribute("data-c")]; });
       list.addEventListener("change",function(e){ w.ticks[e.target.getAttribute("data-c")]=e.target.checked; note(); saveProgress(); refreshGate(); });
-      function note(){
-        var short=fields.filter(function(f){ return (w.f[f.k]||"").trim().length<(f.min||3); }).length;
-        var unticked=checklist.length-Object.keys(w.ticks).filter(function(k){ return w.ticks[k]; }).length;
-        $("diNote_"+id).textContent=doItComplete(id,fields,checklist)?"✓ Saved. This goes on your certificate as evidence.":
-          (short?"Fill in "+short+" more box"+(short>1?"es":"")+". ":"")+(unticked?"Tick "+unticked+" more check"+(unticked>1?"s":"")+".":"");
+      /* A hint shows once the learner has typed something in the box, or pressed Check. */
+      function hint(f, force){
+        var el=$("di_"+id+"_"+f.k), h=$("di_"+id+"_"+f.k+"_h"), v=w.f[f.k]||"", p=fieldProblem(f,v);
+        var show=p && (force || v.trim().length>0);
+        h.textContent=show?p:""; h.classList.toggle("show",!!show); el.classList.toggle("needs-work",!!show);
+        el.setAttribute("aria-invalid",show?"true":"false");
       }
-      note();
+      function note(){
+        var short=fields.filter(function(f){ return fieldProblem(f,w.f[f.k]); }).length;
+        var unticked=checklist.length-Object.keys(w.ticks).filter(function(k){ return w.ticks[k]; }).length;
+        $("diNote_"+id).textContent=doItComplete(id,fields,checklist)?"✓ Saved in your learning record.":
+          (short?short+" box"+(short>1?"es":"")+" to finish. ":"")+(unticked?"Tick "+unticked+" more check"+(unticked>1?"s":"")+".":"");
+      }
+      $("diCheck_"+id).addEventListener("click",function(){
+        fields.forEach(function(f){ hint(f,true); });
+        var ok=doItComplete(id,fields,checklist), firstBad=fields.filter(function(f){ return fieldProblem(f,w.f[f.k]); })[0];
+        setFb("diFb_"+id,"di_"+id,ok,ok?"<b>That's done.</b> It's saved in your learning record.":
+          (firstBad?"<b>Not yet.</b> Read the notes under the boxes and add what they ask for.":"<b>Nearly.</b> Tick each check when it's true for your answers."),
+          [ok?"common-doit-done":(firstBad?"common-doit-not-yet":"common-doit-ticks")]);
+        if(!ok && firstBad) $("di_"+id+"_"+firstBad.k).focus();
+      });
+      fields.forEach(function(f){ hint(f); }); note();
     }};
 }
 function doItComplete(id,fields,checklist){
   var w=(state.work||{})[id]; if(!w || !w.f) return false;
-  return fields.every(function(f){ return (w.f[f.k]||"").trim().length>=(f.min||3); })
+  return fields.every(function(f){ return !fieldProblem(f, w.f[f.k]); })
     && checklist.every(function(_,i){ return w.ticks && w.ticks[i]; });
 }
 /* All the "Do it now" answers for this stage, in module order, for the certificate and tutor. */
@@ -268,11 +314,17 @@ var DOIT_FIELDS={};
 function registerDoIt(id, title, fields){ DOIT_FIELDS[id]={title:title, fields:fields}; }
 
 /* ---------- Remember last time ---------- */
+/* The question comes from further back, not from the end of the module just finished (December 2026):
+   Module 2 asks Module 1's first check, Module 3 asks Module 1's second, then two modules back each time.
+   It plays a short shared opening, then the original question's own recording. */
+var RECALL_FROM=[null,[0,0],[0,1],[1,1],[2,0],[3,1],[4,0]];
 function recallScreen(i){
-  if(i<1) return null;
-  var prev=C().quickChecks[i-1]; if(!prev) return null;
-  var item=prev[1], id="recall-"+MODULES[i].id;
-  return {t:"Remember Module "+i+"?", act:"recall", html:"<p class='muted'>One question from last time, to help it stick.</p><p class='q-text'>"+esc(item.q)+"</p>"
+  var src=RECALL_FROM[i]; if(!src) return null;
+  var set=C().quickChecks[src[0]]; if(!set || !set[src[1]]) return null;
+  var item=set[src[1]], id="recall-"+MODULES[i].id, srcMod=MODULES[src[0]].id, pre=(typeof STAGE_CLIP_PREFIX==="function"?STAGE_CLIP_PREFIX():"");
+  return {t:"Remember Module "+(src[0]+1)+"?", act:"recall", recallItem:item,
+    clips:function(){ return ["common-recall-intro", pre+srcMod+"-check-"+(src[1]+1)]; },
+    html:"<p class='muted'>A question from earlier in the course, to help it stick.</p><p class='q-text'>"+esc(item.q)+"</p>"
     +"<div class='options' id='rcBox' role='group' aria-label='Answers'>"+item.options.map(function(o,oi){
       return "<button type='button' class='option' data-opt='"+oi+"'><span class='letter' aria-hidden='true'>"+"ABC"[oi]+"</span>"+esc(o)+"</button>"; }).join("")
     +"</div>"+fbHtml("rcFb")+liveHtml("recall"),
@@ -282,9 +334,9 @@ function recallScreen(i){
         Array.prototype.forEach.call($("rcBox").querySelectorAll(".option"),function(c){
           c.classList.remove("picked-right","picked-wrong");
           if(parseInt(c.getAttribute("data-opt"),10)===oi) c.classList.add(oi===item.answer?"picked-right":"picked-wrong"); });
-        var ok=oi===item.answer, pre=(typeof STAGE_CLIP_PREFIX==="function"?STAGE_CLIP_PREFIX():"");
+        var ok=oi===item.answer;
         setFb("rcFb","recall",ok,ok?"<b>You remembered.</b> "+esc(item.why):"<b>Not quite.</b> Have another go.",
-          ok?["common-remembered",pre+MODULES[i-1].id+"-check-2-why"]:["common-try-again"],quiet);
+          ok?["common-remembered",pre+srcMod+"-check-"+(src[1]+1)+"-why"]:["common-try-again"],quiet);
       }
       var quiet=true; if(state.picks[id]!==undefined) show(state.picks[id]); quiet=false;
       $("rcBox").addEventListener("click",function(e){
@@ -314,4 +366,4 @@ function addActivities(lv, mods){
     };
   });
 }
-function F(k,label,min,long,ph){ return {k:k,label:label,min:min||3,long:!!long,ph:ph||""}; }
+function F(k,label,min,long,ph,kind){ return {k:k,label:label,min:min||3,long:!!long,ph:ph||"",kind:kind||""}; }

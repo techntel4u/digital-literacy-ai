@@ -260,7 +260,7 @@ R.m4=function(){
     one("Make it work for you","<p class='point-text'>Every phone and computer has settings that make it easier to use:</p><ul class='check-visual'><li>Bigger text</li><li>Dark mode</li><li>Read aloud</li><li>Live captions</li><li>Speak to type</li></ul>"),
     one("When something breaks",leadPic("assets/images/frozen-laptop.webp","A learner calmly restarting a laptop that has frozen, with a cup of tea beside him")+flowDiagram("Try these in order","",[["Check","Is it plugged in? Is the Wi-Fi on? Are you in the right account?"],["Restart","Close the app and open it. Then restart the device."],["Search","Type in the exact error message."],["Ask","Tell IT or your tutor what you've tried."]])),
     scenarioScreen("Your call: ten minutes to go","m4app","Your work is due in ten minutes and the app has frozen. What do you try first?",app,"m4"),
-    one(secT("In "),sectorBox("<p>You'll need these habits for "+esc(s.job)+".</p>",true)),
+    one(secT("In "),sectorBox("<p>"+esc(s.l1files)+"</p>",true)),
     one("Learn something new",para("There's a short video for almost anything you want to do on a computer. The help pages from the company that made the app are the most up to date.","If you ask an AI tool how to do it and the buttons don't match, its answer may be out of date.")),
     classifyScreen("Try it: good habit?","m4do","Should you do this? Tap your answer.",items,"m4")
    ]
@@ -302,7 +302,7 @@ R.m5=function(){
     one("Let a spreadsheet do the maths","<div class='mock-sheet'><table><caption class='sr'>A small spreadsheet of costs</caption><tr><th><span class='sr'>Row</span></th><th>A</th><th>B</th></tr><tr><th>1</th><td><b>Item</b></td><td><b>Cost (£)</b></td></tr><tr><th>2</th><td>Gloves</td><td>12.50</td></tr><tr><th>3</th><td>Notebook</td><td>8.00</td></tr><tr><th>4</th><td>Pens</td><td>4.75</td></tr><tr><th>5</th><td>Bus fares</td><td>20.00</td></tr><tr><th>6</th><td>Total</td><td class='hl'>?</td></tr></table></div><p>Each row is one thing. Each column is one kind of information. A formula starts with an equals sign.</p>"),
     scenarioScreen("Your call: the total","m5sum","You want the total cost in box B6, so it updates if a price changes. What do you type?",sum,"m5"),
     one("When to use a chart",leadPic("assets/images/table-to-chart.webp","A messy table of scribbles turning into a clear bar chart")+para("A bar chart is good for comparing things. A line chart shows how something changes over time.","Give it a title that says what it shows, such as 'Bus fares cost the most'.")),
-    one(secT("In "),sectorBox("<p>Clear documents matter when you're "+esc(s.job)+".</p>",true)),
+    one(secT("In "),sectorBox("<p>"+esc(s.l1docs)+"</p>",true)),
     classifyScreen("Try it: can everyone use it?","m5do","Should you do this? Tap your answer.",items,"m5")
    ]
   };
@@ -330,7 +330,7 @@ R.m6=function(){
   ];
   moduleRequirements.m6=[{id:"m6chan",count:1},{id:"m6link",count:1},{id:"m6do",count:items.length}];
   return {
-   intro:"The Professionalism course looks at what to say. This module is about where you say it, who can see it and how long it lasts.",
+   intro:"What you say matters, but so does where you say it. This module is about where you say it, who can see it and how long it lasts.",
    screens:[].concat(
     [one("Pick the right channel","<dl class='chan'><div><dt>Phone call</dt><dd>It's urgent, or you're running late.</dd></div><div><dt>Email</dt><dd>You need a record, or there's a file to send.</dd></div><div><dt>Chat</dt><dd>It's a quick question for your group.</dd></div><div><dt>Video call</dt><dd>You need to talk something through and can't meet.</dd></div></dl>"),
      scenarioScreen("Your call: something private","m6chan","You've had a problem at home and your work will be late. How do you tell your tutor?",chan,"m6"),
