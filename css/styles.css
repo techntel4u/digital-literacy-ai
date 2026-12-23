@@ -450,11 +450,11 @@ body{font-size:18px}
 .listen-btn[hidden]{display:none}
 
 /* ---------- certificate of completion ---------- */
-.certificate{container-type:inline-size;aspect-ratio:297/210;width:100%;margin:22px 0;background:#fffdf7;color:#16283c;
-  border:1.6cqw solid #0b2340;box-shadow:var(--shadow);position:relative;box-sizing:border-box}
+.certificate{container-type:inline-size;aspect-ratio:297/210;width:100%;margin:22px 0;background:#fff;color:#16283c;
+  border:1px solid #d9dee5;box-shadow:var(--shadow);position:relative;box-sizing:border-box}
 .certificate .cf-inner{position:absolute;inset:1.4cqw;border:.35cqw solid #f2a541;display:flex;flex-direction:column;align-items:center;
   justify-content:center;text-align:center;padding:1.8cqw 5cqw;
-  background:radial-gradient(circle at 50% 42%,rgba(14,124,134,.06),transparent 60%)}
+  background:#fff}
 .cf-org{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;letter-spacing:.32em;text-transform:uppercase;
   font-size:1.55cqw;color:#0a5c64}
 .cf-rule{width:14cqw;height:.3cqw;background:#f2a541;margin:1.4cqw auto 1.8cqw}
@@ -759,3 +759,5 @@ textarea,input[type=text]{width:100%}
 .record > summary::-webkit-details-marker{display:none}
 .record > summary::before{content:"▸";font-size:1.1rem;color:var(--teal-d)}
 .record[open] > summary::before{content:"▾"}
+
+@media print{.certificate{border:0!important;background:#fff!important}}
