@@ -144,7 +144,11 @@ var Narr = (function(){
           function off(){ document.removeEventListener("pointerdown", go, true); }
           document.addEventListener("pointerdown", go, true);
         };
-        if(screenBtn && !played && recorded(wsrc.clips())){ try{ sessionStorage.setItem("dlWelcomePlayed","1"); }catch(e){} start(wsrc, screenBtn); }
+        if(screenBtn && !played && recorded(wsrc.clips())){
+          /* Only count it as played once sound has really started, not when the browser blocked it. */
+          player.addEventListener("playing", function mark(){ player.removeEventListener("playing", mark); try{ sessionStorage.setItem("dlWelcomePlayed","1"); }catch(e){} });
+          start(wsrc, screenBtn);
+        }
       }
       else if(screenBtn && auto(wsrc)) start(wsrc, screenBtn);
     }
