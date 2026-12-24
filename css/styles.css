@@ -530,6 +530,7 @@ body{font-size:18px}
 .mock-bubble{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:14px 16px;overflow-wrap:anywhere}
 .mock-post{border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin:4px 0 16px}
 .mock-post b{color:var(--teal-d);font-size:.95rem}
+@media (prefers-color-scheme: dark){.mock-post b{color:#5fd3dd}}
 .mock-post .statement{margin:6px 0 0}
 .mock-sheet{overflow-x:auto;margin:0 0 14px}
 .mock-sheet table{border-collapse:collapse;width:100%;max-width:26rem;font-size:1rem}
@@ -639,12 +640,13 @@ button.mini:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .order-btns{display:flex;gap:6px}
 .spot-doc{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);line-height:1.9}
 .spot-doc.email{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.spot-doc.post{background:var(--soft,#f4f7fa)}
+.spot-doc.post{background:#f4f7fa}
+@media (prefers-color-scheme: dark){.spot-doc.post{background:var(--chip)}}
 .spot-part{display:inline;border:0;background:transparent;color:var(--ink);font:inherit;line-height:inherit;padding:2px 3px;border-radius:6px;text-align:left;cursor:pointer;
   text-decoration:underline dotted var(--muted);text-underline-offset:4px}
 .spot-part:hover{background:var(--good-bg)}
 .spot-part:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
-.spot-part.on{background:#ffe9b3;text-decoration:none;box-shadow:0 0 0 2px #e0a22a inset}
+.spot-part.on{background:#ffe9b3;color:#16283c;text-decoration:none;box-shadow:0 0 0 2px #e0a22a inset}
 .spot-part.hit{background:var(--good-bg);box-shadow:0 0 0 2px var(--good) inset}
 .spot-part.miss{background:var(--bad-bg);box-shadow:0 0 0 2px var(--bad) inset}
 .spot-part.false{background:transparent;box-shadow:0 0 0 2px var(--line) inset;text-decoration:line-through}
@@ -763,3 +765,14 @@ textarea,input[type=text]{width:100%}
 @media print{.certificate{border:0!important;background:#fff!important}}
 
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+@media (prefers-color-scheme: dark){.order-n,.record > summary::before{color:#5fd3dd}}
+/* Small phones: nothing runs off the side */
+.mock-sheet:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media(max-width:480px){
+  .set-row label{min-width:0;flex-basis:100%}
+  .set-row select,.mail-row select,.src-line select{width:100%;min-width:0;max-width:100%}
+  .order-item{grid-template-columns:auto minmax(0,1fr);gap:8px 12px}
+  .order-item .order-btns{grid-column:2}
+  .order-text{overflow-wrap:anywhere}
+}

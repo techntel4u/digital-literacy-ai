@@ -278,7 +278,7 @@ R.m2=function(){
    screens:[].concat(
     [catchUp("m2"),
      one("Why keep a record?",para("In a longer project, you might use AI many times over several weeks.","If your assessor asks how you made your work, a record lets you show them. It protects you.")),
-     one("What goes in an AI log",leadPic("assets/images/ai-log.webp","A student in a headscarf keeps a log on her laptop, with her notes and sticky notes beside her.")+"<div class='mock-sheet stack'><table><caption class='sr'>Two entries from an AI log</caption><tr><th>Date</th><th>Tool</th><th>What I asked</th><th>What I used</th><th>How I checked</th></tr><tr><td data-label='Date'>3 Feb</td><td data-label='Tool'>Gemini</td><td data-label='What I asked'>Ideas for survey questions</td><td data-label='What I used'>2 of 8 ideas, reworded</td><td data-label='How I checked'>Tutor approved the survey</td></tr><tr><td data-label='Date'>10 Feb</td><td data-label='Tool'>Copilot</td><td data-label='What I asked'>Explain what a median is</td><td data-label='What I used'>Nothing copied. Used it to understand</td><td data-label='How I checked'>Checked in my maths notes</td></tr></table></div><p class='muted'>Keep it in the same folder as the project.</p>"),
+     one("What goes in an AI log",leadPic("assets/images/ai-log.webp","A student in a headscarf keeps a log on her laptop, with her notes and sticky notes beside her.")+"<div class='mock-sheet stack' role='region' tabindex='0' aria-label='Table'><table><caption class='sr'>Two entries from an AI log</caption><tr><th>Date</th><th>Tool</th><th>What I asked</th><th>What I used</th><th>How I checked</th></tr><tr><td data-label='Date'>3 Feb</td><td data-label='Tool'>Gemini</td><td data-label='What I asked'>Ideas for survey questions</td><td data-label='What I used'>2 of 8 ideas, reworded</td><td data-label='How I checked'>Tutor approved the survey</td></tr><tr><td data-label='Date'>10 Feb</td><td data-label='Tool'>Copilot</td><td data-label='What I asked'>Explain what a median is</td><td data-label='What I used'>Nothing copied. Used it to understand</td><td data-label='How I checked'>Checked in my maths notes</td></tr></table></div><p class='muted'>Keep it in the same folder as the project.</p>"),
      one(secT("In "),sectorBox("<p>"+esc(s3().ai)+"</p>",true))],
     points("Evidence you can keep",[
      ["Screenshots","Of each chat, with the date showing."],
@@ -558,7 +558,7 @@ STAGE_CONTENT.l3y1.links=[
  [],
  [{title:"Contrast checker",src:"WebAIM",url:"https://webaim.org/resources/contrastchecker/"}],
  [],
- [{title:"Search the register of companies",src:"Companies House",url:"https://find-and-update.company-information.service.gov.uk/"},{title:"Report fraud",src:"Action Fraud",url:"https://www.actionfraud.police.uk/"}]
+ [{title:"Search the register of companies",src:"Companies House",url:"https://find-and-update.company-information.service.gov.uk/"},{title:"Report fraud or cyber crime",src:"Report Fraud",url:"https://www.reportfraud.police.uk/"}]
 ];
 /* "My next step": each module ends with one step the learner chooses to take from now on, or writes themselves. */
 STAGE_CONTENT.l3y1.nextSteps={
@@ -734,7 +734,7 @@ STAGE_CONTENT.l3y1.doIt=true;
       ["Get permission and check the budget","Check the supplier is real","Pay the approved way","Keep the order, invoice and receipt"],
       "Permission comes first, so you don't spend money you don't have. Then check who you're paying before any money moves.")]);
     after(L,"Bank details changed?",[spotScreen("Spot the scam signs","m7spot","This email arrives at the business where you're on placement. Find the warning signs.","email",[
-      {text:"Subject: URGENT – invoice overdue",bad:true,why:"Pressure to act fast is a classic scam sign."},
+      {text:"Subject: URGENT: invoice overdue",bad:true,why:"Pressure to act fast is a classic scam sign."},
       {text:"Dear Customer,",bad:true,why:"A real supplier who knows you usually uses your name."},
       {text:"Our bank details have changed.",bad:true,why:"The most common scam on businesses. Phone the supplier on a number you already have."},
       "Please pay invoice INV-2231 for £2,450",

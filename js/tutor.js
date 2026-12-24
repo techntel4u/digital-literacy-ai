@@ -32,7 +32,7 @@ function tutorPack(){
   else p("Each module has short screens with one idea each, activities with feedback, a review, two quick-check questions and a practical task called 'Do it for real'. A module is complete when the activities, the quick check and the task are done. Learners have to tick the task and write a short record of what they did.");
   p("The final check has 14 questions and the pass mark is "+PASS_MARK+". Anyone who doesn't pass is told which modules to go back to, then gets a different set of questions.");
   p("The printed certificate includes their self-ratings and "+(c.nextSteps?"the steps they chose":"what they wrote for each task")+", so you can keep it as evidence. Progress saves in the browser on the device they use. Nothing goes to Moodle or any other college system.");
-  p("This is a college programme. It uses the DfE Essential digital skills standards (December 2026) as a guide to level. It isn't an Essential Digital Skills qualification and doesn't cover every statement in the standards.");
+  p("This is a college programme. It uses the DfE Essential digital skills standards (July 2026) as a guide to level. It isn't an Essential Digital Skills qualification and doesn't cover every statement in the standards.");
   p("## How learners move up");
   p("The seven module names stay the same at every stage and the work gets harder. The DfE standards stop at Level 2, so the Level 3 and Level 4 stages are the college's own.");
   p("Ready now: "+STAGES.filter(function(x){return x.ready;}).map(function(x){return x.label;}).join(", ")+". The other stages are planned below.");
@@ -60,7 +60,7 @@ function tutorPack(){
   if(!c.nextSteps){ p("## Commitments (learners choose three)"); c.pledges.forEach(function(x){ p("- "+x); }); }
   p("## Sector examples");
   SECTORS.forEach(function(x){ p("### "+x.label); p("- AI mistake: "+x.aiSlip); p("- Claim to check: "+x.claim+". Look at "+x.source+"."); p("- Keep out of AI tools and posts: "+x.data+"."); });
-  p("## Sources"); p("- [Essential digital skills standards, DfE, December 2026](https://www.gov.uk/government/publications/essential-digital-skills-standards-2026)"); p("- [AI use in assessments, JCQ, revised 20 November 2026](https://www.jcq.org.uk/knowledge-hub/ai-use-in-assessments-your-role-in-protecting-the-integrity-of-qualifications/)"); p("- [Passkeys: what you need to know, NCSC](https://www.ncsc.gov.uk/information/passkeys-what-you-need-to-know)"); p("- [Report Fraud](https://www.reportfraud.police.uk/)");
+  p("## Sources"); p("- [Essential digital skills standards, DfE, July 2026](https://www.gov.uk/government/publications/essential-digital-skills-standards-2026)"); p("- [AI use in assessments, JCQ, revised 20 November 2026](https://www.jcq.org.uk/knowledge-hub/ai-use-in-assessments-your-role-in-protecting-the-integrity-of-qualifications/)"); p("- [Passkeys: what you need to know, NCSC](https://www.ncsc.gov.uk/information/passkeys-what-you-need-to-know)"); p("- [Report Fraud](https://www.reportfraud.police.uk/)");
   p("Checked 21 December 2026. Check the JCQ guidance again at the start of each year.");
   return L.join("\n\n").replace(/(\n\n)(?=- |\d+\. )/g,"\n");
 }

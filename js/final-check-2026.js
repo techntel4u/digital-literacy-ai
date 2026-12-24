@@ -108,3 +108,63 @@ swapQC("l3y1",6,1,"You bought supplies with the company card. What do you do wit
    plus time for each activity and Do it now task. Recalculate with the learner tests if modules change. */
 var MODULE_MINS={"entry": {"m1": 25, "m2": 22, "m3": 19, "m4": 25, "m5": 22, "m6": 24, "m7": 24}, "l1": {"m1": 30, "m2": 29, "m3": 24, "m4": 30, "m5": 30, "m6": 31, "m7": 30}, "l2": {"m1": 35, "m2": 34, "m3": 28, "m4": 29, "m5": 33, "m6": 32, "m7": 35}, "l3y1": {"m1": 30, "m2": 29, "m3": 25, "m4": 29, "m5": 27, "m6": 28, "m7": 29}, "l3y2": {"m1": 32, "m2": 28, "m3": 30, "m4": 26, "m5": 25, "m6": 29, "m7": 26}};
 function moduleMins(m){ var t=MODULE_MINS[state.level]; return (t && t[m.id]) || Math.round(m.mins*(C().pace||1)); }
+
+/* ---------------- Wrong answers that length can't give away (24 December 2026) ----------------
+   The right answer was so often the longest that choosing the longest every time passed some final checks.
+   Each line swaps one wrong answer for a fuller, more believable one. Right answers and their places don't change.
+   fuller(level, set, question, old wrong answer, new wrong answer). Set A or B is a final check, Q is the quick checks
+   (two per module). Questions count from 0. */
+function fuller(lv, set, n, from, to){
+  var s=STAGE_CONTENT[lv], q=set==="Q" ? s.quickChecks[Math.floor(n/2)][n%2] : s.quiz[set==="A"?0:1][n], at=q.options.indexOf(from);
+  if(at<0 || at===q.answer){ if(window.console) console.error("fuller: check "+lv+" "+set+n); return; }
+  q.options[at]=to;
+}
+[
+ ["entry","A",4,"Share it quickly.","Share it quickly to warn people."],
+ ["entry","A",7,"Buy a new computer.","Tap the screen many times until it works."],
+ ["entry","A",9,"Add more pictures.","Add more pictures to make it look good."],
+ ["entry","B",1,"Believe it.","Believe it, because it sounds sure."],
+ ["entry","B",4,"It is very important.","It is very important and you must be fast."],
+ ["entry","B",7,"Start again.","Start again and write it all a second time."],
+ ["entry","B",12,"Give the code.","Give the code, because the bank needs it."],
+
+ ["l1","Q",4,"Send it to someone who'll know","Share it with a friend and ask if they think it's true"],
+ ["l1","Q",9,"'Photo'","'A photo of a safety sign at work'"],
+
+ ["l2","A",0,"They copy each other","One searches the whole internet and the other makes everything up"],
+ ["l2","A",4,"Which one has more likes?","Which one has been shared by more people?"],
+ ["l2","A",5,"Nothing","Nothing, because the numbers on the chart are correct"],
+ ["l2","A",7,"Make a new account","Make a second account and save your new work there"],
+ ["l2","A",11,"'Good'","'Really good, well done, I liked all of it'"],
+ ["l2","A",12,"A normal check","A normal check to prove you're a real seller"],
+ ["l2","B",1,"It's definitely true","It's true, because two separate tools can't both be wrong"],
+ ["l2","B",3,"Use it only for the plan","Use it only for the plan, because that isn't marked"],
+ ["l2","B",5,"It used percentages","It should have asked about other subjects too"],
+ ["l2","B",6,"Tell them to use Google","Ask them to make a Google account so they can open it"],
+ ["l2","B",11,"Turn your camera off","Turn your camera off so nobody can see what you're doing"],
+ ["l2","B",12,"Nothing, it's old","Nothing, as long as you haven't noticed anything strange in your account"],
+ ["l2","B",13,"Allow it","Allow it, because the app won't work without them"],
+ ["l2","Q",3,"Asking AI to check your final draft","Asking AI to check your final draft and improve the wording"],
+ ["l2","Q",4,"How many people shared it","Whether other accounts are sharing the same headline"],
+ ["l2","Q",9,"It looks neater","It makes room for the labels and looks neater"],
+ ["l2","Q",13,"Wait and see","Wait a week to see if it happens again"],
+
+ ["l3y2","A",0,"Whether it works on phones","Whether it works on everyone's phone as well as on laptops"],
+ ["l3y2","A",2,"General advice on AI from the internet","The rules your college gave you for your last qualification"],
+ ["l3y2","A",3,"Only if you quote it word for word","Only if some of the original sentences are still the same"],
+ ["l3y2","A",4,"Who said it?","Has anyone else reported the same thing?"],
+ ["l3y2","A",5,"It should have used percentages","It should have given that result as a percentage"],
+ ["l3y2","A",7,"Let them work separately and send their part by email","Let them work separately and email their part to someone else to add"],
+ ["l3y2","A",9,"Leave it out, because it wasn't all yours","Leave it out, because employers only want to see work that's all yours"],
+ ["l3y2","A",11,"Yes, if it's only for your own notes","Yes, as long as it's only for your own notes and you delete it later"],
+ ["l3y2","B",0,"It can't read modern CVs","It won't be able to read CVs written in a modern layout"],
+ ["l3y2","B",2,"Saying which tool you used","Saying which tool and which version you used"],
+ ["l3y2","B",4,"1,000 people who replied to an online poll","10,000 people who chose to reply to a poll on social media"],
+ ["l3y2","B",5,"It has too few years to show","It covers too many years to show a clear pattern"],
+ ["l3y2","B",7,"Never switch mid-project","Say no, because you should never change tools once a project has started"],
+ ["l3y2","B",11,"Make the account private and keep it","Make the account private, so there's no need to delete the post"],
+ ["l3y2","Q",1,"It can't read applications written in different fonts","It can't read applications that are written in unusual fonts or layouts"],
+ ["l3y2","Q",7,"Word files are always more secure","Security: Word files are always safer than files made in other apps"],
+ ["l3y2","Q",11,"Look at your own profiles while logged in","Look through your own profiles while you're logged in to each one"],
+ ["l3y2","Q",12,"You've been paid for one week's holiday","You've been paid for one week, and the rest will come next month"]
+].forEach(function(x){ fuller(x[0],x[1],x[2],x[3],x[4]); });

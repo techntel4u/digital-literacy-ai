@@ -104,7 +104,7 @@ var STAGES = [
  {id:"l4", label:"Level 4 to HND", short:"LEVEL 4", sub:"Leading other people's digital work.", ready:false}
 ];
 
-/* Module names stay the same at every stage. dfe = areas of the DfE Essential digital skills standards (December 2026). */
+/* Module names stay the same at every stage. dfe = areas of the DfE Essential digital skills standards (July 2026). */
 var MODULES = [
  {id:"m1", title:"Understanding AI", mins:14, dfe:"Devices and information; safe and legal"},
  {id:"m2", title:"Using AI honestly", mins:15, dfe:"Creating and editing; safe and legal"},

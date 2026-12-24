@@ -24,7 +24,7 @@ Every screen has a Listen button. Until the narration is recorded, it uses the v
 
 ## What it is and isn't
 
-This is a college programme. It uses the DfE Essential digital skills standards (December 2026) as a guide to level. It isn't an Essential Digital Skills qualification, and it doesn't cover every statement in the standards.
+This is a college programme. It uses the DfE Essential digital skills standards (July 2026) as a guide to level. It isn't an Essential Digital Skills qualification, and it doesn't cover every statement in the standards.
 
 ## Before learners use it
 
