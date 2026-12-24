@@ -3,8 +3,6 @@
    Clips go in assets/audio/narration/<name>.mp3. Add each name to NARRATION_FILES to switch it on.
    A screen plays its recordings when all of them are listed. Otherwise the device's own voice reads it. */
 /* The December 2026 fixes ("Digital Literacy - Audio fixes December 2026.xlsx", 291 clips) are at the end of this list. */
-/* Taken out on 24 December 2026 until they're recorded again, because one answer in each changed:
-   entry-final-a-05, entry-final-a-08, entry-final-a-10, entry-final-b-02, entry-final-b-05, entry-final-b-08, entry-final-b-13, m3-check-1, m5-check-2, l2-final-a-01, l2-final-a-05, l2-final-a-06, l2-final-a-08, l2-final-a-12, l2-final-a-13, l2-final-b-02, l2-final-b-04, l2-final-b-06, l2-final-b-07, l2-final-b-12, l2-final-b-13, l2-final-b-14, l2-m2-check-2, l2-m3-check-1, l2-m5-check-2, l2-m7-check-2, l3y2-final-a-01, l3y2-final-a-03, l3y2-final-a-04, l3y2-final-a-05, l3y2-final-a-06, l3y2-final-a-08, l3y2-final-a-10, l3y2-final-a-12, l3y2-final-b-01, l3y2-final-b-03, l3y2-final-b-05, l3y2-final-b-06, l3y2-final-b-08, l3y2-final-b-12, l3y2-m1-check-2, l3y2-m4-check-2, l3y2-m6-check-2, l3y2-m7-check-1 */
 var NARRATION_FILES = [
   /* Feedback, shared with the Professionalism Programme where they match */
   "common-correct","common-good-choice","common-not-best","common-notquite-check-it-first",
@@ -705,7 +703,17 @@ var NARRATION_FILES = [
   "l3y2-fb-l3y2m6sim-how","sector-doit-l3y2-m2b-digital","sector-doit-l3y2-m2b-childcare","sector-doit-l3y2-m2b-health",
   "sector-doit-l3y2-m2b-construction","sector-doit-l3y2-m2b-engineering","sector-doit-l3y2-m2b-hairbeauty","sector-doit-l3y2-m2b-hospitality",
   "sector-doit-l3y2-m2b-creative","sector-doit-l3y2-m2b-sport","sector-doit-l3y2-m2b-travel","sector-doit-l3y2-m2b-uniformed",
-  "sector-doit-l3y2-m2b-education","sector-doit-l3y2-m2b-science","sector-doit-l3y2-m2b-general"
+  "sector-doit-l3y2-m2b-education","sector-doit-l3y2-m2b-science","sector-doit-l3y2-m2b-general",
+  /* Question clips recorded again on 24 December 2026, after one wrong answer in each was reworded */
+  "entry-final-a-05","entry-final-a-08","entry-final-a-10","entry-final-b-02","entry-final-b-05",
+  "entry-final-b-08","entry-final-b-13","m3-check-1","m5-check-2","l2-final-a-01",
+  "l2-final-a-05","l2-final-a-06","l2-final-a-08","l2-final-a-12","l2-final-a-13",
+  "l2-final-b-02","l2-final-b-04","l2-final-b-06","l2-final-b-07","l2-final-b-12",
+  "l2-final-b-13","l2-final-b-14","l2-m2-check-2","l2-m3-check-1","l2-m5-check-2",
+  "l2-m7-check-2","l3y2-final-a-01","l3y2-final-a-03","l3y2-final-a-04","l3y2-final-a-05",
+  "l3y2-final-a-06","l3y2-final-a-08","l3y2-final-a-10","l3y2-final-a-12","l3y2-final-b-01",
+  "l3y2-final-b-03","l3y2-final-b-05","l3y2-final-b-06","l3y2-final-b-08","l3y2-final-b-12",
+  "l3y2-m1-check-2","l3y2-m4-check-2","l3y2-m6-check-2","l3y2-m7-check-1"
 ];
 var NARRATION_BASE = "assets/audio/narration/";
 /* Screens where some words depend on the learner's sector. @ becomes the sector id. */
