@@ -498,7 +498,7 @@ body{font-size:18px}
 .share-actions .btn{min-width:230px;text-align:center;text-decoration:none}
 .share-actions .cred{margin:0 0 4px}
 .btn.linkedin{background:#0a66c2;color:#fff}
-@media(max-width:640px){ .share-grid{grid-template-columns:1fr} .share-grid img{max-width:300px} .share-actions .btn{width:100%} }
+@media(max-width:640px){ .share-grid{grid-template-columns:minmax(0,1fr)} .share-grid img{max-width:min(300px,100%)} .share-actions{min-width:0} .share-actions .btn{width:100%;min-width:0} }
 @media print{ .share-panel{display:none!important} }
 .verify-page{max-width:640px;margin:30px auto;text-align:left}
 .verify-logo{display:block;margin:0 0 10px;height:90px;width:auto}
